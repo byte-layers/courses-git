@@ -8,6 +8,15 @@ tags:
 difficulty: beginner
 duration: 10
 requires: "0.4.0"
+contract:
+  goal: "Distinguer intégration continue, livraison continue et déploiement continu, et dire ce que fait un pipeline."
+  level: beginner
+  profile: [newcomer, professional]
+  knows: ["ce qu'est une merge request (gitlab-merge-requests)"]
+  subject: [CI, livraison continue, déploiement continu, pipeline, étape, échec]
+  delivery: platform
+  validated_by: boris
+  validated_on: 2026-12-07
 ---
 
 L'intégration continue vérifie automatiquement chaque changement de code, et la livraison continue le rend prêt à déployer. Un pipeline est la suite d'étapes qui fait ce travail à votre place, à chaque envoi.
