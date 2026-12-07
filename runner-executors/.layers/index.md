@@ -1,6 +1,6 @@
 ---
 title: "Où installer un runner, quel executor choisir"
-description: "Où installer un runner, quel executor choisir, et ce que ce choix change pour les jobs : configuration, réseau, cache, accès à Docker."
+description: "Où installer un runner (machine, VM, conteneur), quel executor choisir, et le pour et le contre de chaque stratégie selon la situation."
 tags:
   - bit
   - gitlab
@@ -19,154 +19,134 @@ contract:
   validated_on: 2026-12-07
 ---
 
-L'équipe de la calculatrice installe son propre runner, puis ajoute une base PostgreSQL à ses tests. Chaque choix d'installation change ce que voient les jobs : les outils, le réseau, le cache, l'accès à l'hôte. Ce bit passe ces choix en revue, avec les pièges les plus courants.
+L'équipe de la calculatrice veut son propre runner. Deux questions se posent, qu'on mélange souvent : **où installer le runner**, et **où tourneront les jobs**. Ce bit les sépare, compare les stratégies courantes et aide à choisir selon la situation. Les réglages du runner (`config.toml`, réseau, cache, accès à Docker) sont le sujet du bit suivant.
 
-**Pour qui** : les profils techniques qui installent ou règlent un runner. Ils connaissent les briques de GitLab ([Les briques d'une instance GitLab](https://byte-layers.com/fr/bits/gitlab-architecture)) et les conteneurs (stack [Docker](https://byte-layers.com/fr/stacks/docker)).
+**Pour qui** : les profils techniques qui installent un runner. Ils connaissent les briques de GitLab ([Les briques d'une instance GitLab](https://byte-layers.com/fr/bits/gitlab-architecture)) et les conteneurs (stack [Docker](https://byte-layers.com/fr/stacks/docker)).
 
-> 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (executors, configuration avancée, services, build d'images Docker).
+> 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (executors et choix de l'executor, executor shell, installation en conteneur, docker-autoscaler, kubernetes).
 
 # Où installer un runner, quel executor choisir
 
-## 1 - Machine, VM ou conteneur
+## 1 - Deux questions : où vit le runner, où tourne le job
 
-Le runner de l'équipe de la calculatrice est un programme : il s'installe sur une machine, dans une VM ou dans un conteneur.
+Le runner est un programme qui demande du travail à GitLab. Il vit quelque part, et c'est son **executor** qui décide où chaque job s'exécute.
+
+```scene
+lesson: assets/runner-executors.scene.json
+step: deux-questions
+```
+
+La première question porte sur le runner : une machine, une VM ou un conteneur. La seconde porte sur le job : avec l'executor `shell`, il tourne au même endroit que le runner, avec les mêmes outils ; avec l'executor `docker`, le runner lance pour lui un **conteneur neuf**, depuis l'image que le job demande. Les deux réponses se combinent : un runner installé sur une VM peut lancer ses jobs en conteneurs.
+
+## 2 - Machine, VM ou conteneur
+
+Pour comparer les trois endroits, gardons une seule question : avec l'executor `shell`, quels outils un job utilise-t-il ?
 
 ```scene
 lesson: assets/runner-executors.scene.json
 step: lieu
 ```
 
-Sur une **machine**, il voit tout ce qui y est installé : pratique, mais rien ne sépare les jobs du reste. Dans une **VM**, il est isolé et se recrée à l'identique. Dans un **conteneur** (image `gitlab/gitlab-runner`), il démarre en une commande ; sa configuration et ses données viennent de l'hôte par des **montages**, sinon elles disparaissent avec le conteneur.
+L'équipe de la calculatrice hésite entre trois endroits. Sur une **machine** comme dans une **VM**, le runner est un service du système, et un job `shell` utilise les outils installés : `node`, `git`, `docker`. La VM ajoute une séparation : elle isole le runner de la machine qui la porte, et on la recrée à l'identique depuis son image.
 
-## 2 - L'executor décide où tourne le job
+Dans un **conteneur**, lancé depuis l'image `gitlab/gitlab-runner`, un job `shell` ne voit que les quelques outils de cette image.
 
-Le runner prend le job ; son **executor** décide où les commandes s'exécutent.
+Tout le reste vient de l'hôte par des **montages** : le dossier de configuration et, dans l'installation que montre la documentation, le **socket Docker** de l'hôte, `/var/run/docker.sock`. C'est ce socket qui permet au runner de lancer les jobs dans des conteneurs, avec l'executor `docker`. Un runner en conteneur s'utilise donc presque toujours avec cet executor.
+
+Il apporte ses propres questions : ce qui est monté, et ce que le runner peut faire du Docker de l'hôte.
+
+## 3 - L'executor décide où tourne le job
+
+Le runner prend le job ; son **executor** choisit où les commandes s'exécutent.
 
 ```scene
 lesson: assets/runner-executors.scene.json
 step: executors
 ```
 
-La documentation GitLab range `docker`, `kubernetes`, `docker-autoscaler` et `instance` (une VM entière par job) parmi les executors qu'elle fait évoluer ; `shell`, `ssh` et quelques autres y sont en **maintenance**. `kubernetes` sert quand on a déjà un cluster, `docker-autoscaler` quand le nombre de jobs varie beaucoup, `ssh` pour lancer les jobs sur une machine qu'on ne peut pas équiper d'un runner.
+La documentation GitLab sépare deux groupes. D'un côté, ceux qu'elle fait **évoluer** : `docker`, `kubernetes`, `docker-autoscaler` et `instance`, qui crée des VM à la demande et peut en donner une entière à chaque job (avec `max_use_count = 1`). De l'autre, ceux qui sont en **maintenance** : `shell`, `ssh` et quelques autres reçoivent les correctifs de sécurité, sans nouvelle fonctionnalité prévue.
 
-Pour la calculatrice, l'équipe choisit `docker`, le plus courant. Chaque job part d'un **conteneur neuf** : rien ne traîne d'un job à l'autre, et chaque job choisit son image. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
+Avec `docker`, chaque job tourne dans un conteneur isolé, créé depuis l'image choisie : rien ne traîne d'un job à l'autre. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
 
-## 3 - `config.toml` : monté, relu tout seul
+## 4 - Stratégies : pour et contre
 
-Tout le réglage du runner tient dans un fichier, `config.toml`.
-
-```scene
-lesson: assets/runner-executors.scene.json
-step: config
-```
-
-Pour un runner en conteneur, on monte un dossier de l'hôte sur `/etc/gitlab-runner` : `gitlab-runner register` y écrit le fichier. Si l'on monte le fichier seul, il doit exister **avant** le lancement, sinon Docker crée un dossier à sa place.
-
-Le runner vérifie le fichier toutes les 3 secondes et **relit** ses changements sans redémarrer, sauf quelques réglages comme `listen_address`.
-
-Le réglage global `concurrent` limite le nombre de jobs menés **en même temps**, tous runners du fichier confondus. Le fichier porte aussi le **jeton** du runner, qui commence par `glrt-` et suffit pour prendre les jobs du projet : il ne va jamais dans Git. On commite un `config.toml.example` sans jeton, et le vrai fichier est ignoré.
-
-```toml
-concurrent = 2
-
-[[runners]]
-  name = "calculatrice"
-  url = "https://gitlab.com"
-  token = "glrt-…"
-  executor = "docker"
-  [runners.docker]
-    image = "node:24-bookworm-slim"
-    volumes = ["/cache"]
-```
-
-## 4 - Le réseau du job
-
-Dans le conteneur d'un job, `localhost` désigne le job lui-même : ni l'hôte, ni un autre conteneur.
+Avant de choisir, l'équipe de la calculatrice compare cinq façons courantes d'installer un runner, chacune avec ce qu'elle apporte et ce qu'elle coûte.
 
 ```scene
 lesson: assets/runner-executors.scene.json
-step: reseau
+step: strategies
 ```
 
-Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`. Un conteneur lancé à part, par exemple avec Compose, vit sur un autre réseau : le job ne le joint pas par son nom, seulement par un port publié sur l'hôte. Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service.
+- **Runner sur une VM, executor `shell`** : rien de plus à installer que les outils des jobs. En contrepartie, la documentation juge cet executor **peu sûr** : les jobs tournent sous le même utilisateur, sans isolation, et peuvent lire le jeton du runner et le code d'autres projets. À réserver à un runner dédié à un seul projet de confiance.
+- **Runner sur une VM, executor `docker`** : un conteneur neuf par job, et chaque job choisit son image. Il faut installer et tenir à jour Docker sur la VM.
+- **Runner en conteneur, executor `docker`** : le runner s'installe en une commande et se met à jour en changeant de version d'image. Mais il reçoit le socket Docker de l'hôte : il a la main sur tout le Docker de cette machine.
+- **Executor `kubernetes`** : un **pod** par job, c'est-à-dire un ou plusieurs conteneurs que le cluster lance ensemble (stack [Kubernetes](https://byte-layers.com/fr/stacks/kubernetes)). Il faut un cluster, et régler ce que le runner a le droit d'y créer.
+- **Executor `docker-autoscaler`** : le runner crée des machines quand les jobs s'accumulent et les détruit ensuite. Il lui faut un groupe d'instances chez un cloud (AWS, Google Cloud, Azure), dont l'image contient Docker. Et un job qui change de machine ne retrouve son cache que s'il est **distribué**.
 
-## 5 - Cache local ou cache distribué
+> ⚖️ **Remarque.** Aucune stratégie n'est la bonne partout : chacune échange de la simplicité contre de l'isolation ou de l'élasticité. Une petite équipe commence souvent avec `docker` sur une seule machine, et passe à `docker-autoscaler` ou `kubernetes` quand la file de jobs s'allonge.
 
-Le cache évite à la calculatrice de tout réinstaller à chaque job. Reste à savoir où il est rangé : sur chaque runner, ou dans un stockage que tous partagent.
+## 5 - Quel executor, dans quelle situation
+
+Le choix part de la situation : ce que font les jobs, combien il y en a, ce qui existe déjà.
 
 ```scene
 lesson: assets/runner-executors.scene.json
-step: cache
+step: situations
 ```
 
-Chaque runner a un **cache local** : avec l'executor `docker`, un **volume** de sa machine, monté dans le job sous `/cache`. Un runner seul s'en contente. Dès que plusieurs runners servent un projet, ou que les machines sont créées à la demande, un job qui change de runner trouve un cache local vide et repart de zéro. On déclare alors un **cache distribué** dans `[runners.cache]`, un stockage objet (S3, GCS ou Azure) où tous les runners lisent et écrivent. C'est le cas le plus courant : les runners hébergés de gitlab.com partagent déjà un cache distribué, rangé dans Google Cloud Storage, et vous n'avez rien à régler. Le cache local compte surtout pour un runner installé seul, comme celui de l'équipe.
+La documentation destine `docker` aux environnements de build propres, en conteneurs ; `docker-autoscaler` aux charges qui varient ; `kubernetes` aux environnements cloud-native ; `instance` aux jobs qui ont besoin de l'hôte entier. `ssh` sert encore à lancer les jobs sur une machine distante, sans y faire tourner de runner : elle doit quand même avoir Git, Bash, et le programme `gitlab-runner` pour envoyer les artefacts.
 
-> 📖 [Cache des runners hébergés](https://docs.gitlab.com/ci/runners/hosted_runners/#caching-on-hosted-runners-for-gitlabcom) · [Cache distribué](https://docs.gitlab.com/runner/configuration/autoscale/#distributed-runners-caching)
+L'équipe de la calculatrice a un serveur à elle, des jobs variés et une image à construire : elle installe le runner en conteneur, avec l'executor `docker`. Pour construire son image, elle partira de `docker` ; la façon de donner Docker au job est un réglage du runner, vu dans le bit suivant. Le socket Docker monté donne au runner la main sur le Docker de ce serveur ; l'équipe l'accepte parce que le serveur ne sert qu'à elle et que personne d'autre n'y lance de jobs.
 
-## 6 - Socket monté ou Docker in Docker
-
-L'équipe veut maintenant construire l'image de la calculatrice dans un job : il lui faut un démon Docker. Deux façons de le donner, deux risques.
-
-```scene
-lesson: assets/runner-executors.scene.json
-step: socket-dind
-```
-
-Le **socket monté** (`/var/run/docker.sock` dans `volumes`) donne au job le démon **de l'hôte** : ses conteneurs naissent **frères** du runner, un job peut supprimer ceux des autres, et l'hôte est exposé à une élévation de privilèges. **Docker in Docker** lance un démon à part dans un service `docker:dind` : les conteneurs y naissent enfants, mais le runner doit être en mode `privileged`, qui donne presque tous les droits sur l'hôte.
-
-> ⚖️ **Remarque.** Aucune des deux n'est sûre sur un runner partagé entre équipes. Des outils construisent une image sans démon ni privilège : c'est le sujet de [Construire une image dans un conteneur](https://byte-layers.com/fr/bits/container-build-in-ci).
-
-## 7 - À vous de régler un runner
+## 6 - À vous de choisir
 
 ```quiz
-title: "Quel réglage ?"
+title: "Quelle stratégie ?"
 tracksProgress: false
 showNotice: false
 place: stage
 questions:
-  - prompt: "Un job lance ses tests avec un service postgres:18 et se connecte à localhost:5432. La connexion échoue. Pourquoi ?"
+  - prompt: "Un runner sert plusieurs équipes sur la même machine, avec l'executor shell. Quel risque ?"
     answers:
-      - "Le service n'a pas eu le temps de démarrer"
-      - "Dans le job, localhost est le job lui-même : il faut le nom postgres"
-      - "Le port d'un service est toujours 5433"
+      - "Les jobs sont plus lents qu'en conteneur"
+      - "Un job peut lire le code et le jeton utilisés par les jobs des autres"
+      - "Aucun : chaque job a son propre dossier"
     correct: 2
-    explanation: "Le service est un autre conteneur, joignable par son nom de service. localhost désigne le conteneur du job."
-  - prompt: "Deux runners servent le projet. Un job sur deux réinstalle toutes ses dépendances. Que faire ?"
+    explanation: "Avec shell, les jobs tournent sous le même utilisateur, sans isolation : la documentation le juge peu sûr."
+  - prompt: "Le nombre de jobs passe de 5 la nuit à 200 en journée. Quel executor ?"
     answers:
-      - "Augmenter concurrent"
-      - "Déclarer un cache distribué dans [runners.cache]"
-      - "Passer à l'executor shell"
+      - "shell, sur une grosse machine"
+      - "docker-autoscaler"
+      - "ssh"
     correct: 2
-    explanation: "Sans réglage, chaque runner a son cache local. Un cache distribué le rend commun aux deux."
-  - prompt: "Vous changez image dans config.toml, monté depuis l'hôte. Que faire ensuite ?"
+    explanation: "docker-autoscaler crée des machines quand les jobs s'accumulent et les détruit ensuite."
+  - prompt: "Vous lancez le runner dans un conteneur gitlab/gitlab-runner, executor docker, comme dans l'installation de la documentation. Que monte-t-elle pour qu'il lance les conteneurs des jobs ?"
     answers:
-      - "Rien : le runner relit le fichier en quelques secondes"
-      - "Recréer le runner dans GitLab"
-      - "Relancer gitlab-runner register"
+      - "Le socket Docker de l'hôte, /var/run/docker.sock"
+      - "Rien : l'image contient Docker"
+      - "Le dossier /cache"
     correct: 1
-    explanation: "Le runner surveille son fichier et applique la plupart des changements sans redémarrer."
-  - prompt: "Un runner partagé par plusieurs équipes monte /var/run/docker.sock. Quel risque ?"
+    explanation: "Le runner pilote le Docker de l'hôte par son socket : c'est l'installation de la documentation, et ce qui lui donne la main sur ce Docker."
+  - prompt: "L'entreprise a déjà un cluster Kubernetes, opéré par une autre équipe. Quel executor regarder en premier ?"
     answers:
-      - "Les jobs sont plus lents"
-      - "Un job peut agir sur les conteneurs des autres et sur l'hôte"
-      - "Aucun : les conteneurs sont isolés"
-    correct: 2
-    explanation: "Le job pilote le démon de l'hôte : ses conteneurs sont frères de tous les autres, et l'hôte est exposé."
+      - "kubernetes"
+      - "instance"
+      - "shell"
+    correct: 1
+    explanation: "L'executor kubernetes crée un pod par job dans le cluster existant."
 ```
 
 ## Récap
 
-- Un runner vit sur une **machine**, dans une **VM** ou dans un **conteneur** ; en conteneur, sa configuration est **montée** depuis l'hôte.
-- L'**executor** choisit où tourne le job : `docker` donne un conteneur neuf par job.
-- `config.toml` est relu **tout seul** ; `concurrent` limite les jobs menés ensemble.
-- Dans un job, `localhost` est le job ; un **service** se joint par son nom, un autre réseau par `network_mode`.
-- Le **cache distribué** est partagé par tous les runners (déjà le cas sur gitlab.com) ; sans lui, chaque runner n'a que son **cache local**.
-- **Socket monté** : conteneurs frères, hôte exposé ; **Docker in Docker** : démon à part, mais `privileged`.
-- Le jeton `glrt-` ne va jamais dans Git.
+- Deux questions séparées : **où vit le runner** (machine, VM, conteneur) et **où tourne le job** (son **executor**).
+- Machine ou VM : un job `shell` utilise les outils installés ; la VM isole et se recrée à l'identique.
+- Conteneur : le runner ne voit que son image ; configuration et **socket Docker** viennent de l'hôte par des montages, et il s'utilise avec l'executor `docker`.
+- `docker`, `kubernetes`, `docker-autoscaler`, `instance` évoluent ; `shell` et `ssh` sont en maintenance, et `shell` isole mal les jobs.
+- On choisit selon la situation : `docker` par défaut, `docker-autoscaler` pour une charge qui varie, `kubernetes` si le cluster existe.
 
-La suite : [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
+La suite : [Régler un runner : config.toml, réseau, cache, Docker](https://byte-layers.com/fr/bits/runner-configuration).
 
-> 📖 [Executors](https://docs.gitlab.com/runner/executors/) · [Configuration avancée, config.toml](https://docs.gitlab.com/runner/configuration/advanced-configuration/) · [Executor Docker](https://docs.gitlab.com/runner/executors/docker/) · [Services](https://docs.gitlab.com/ci/services/#accessing-the-services) · [Socket monté : problèmes connus](https://docs.gitlab.com/ci/docker/using_docker_build/#known-issues-with-docker-socket-binding) · [Enregistrer un runner](https://docs.gitlab.com/runner/register/)
+> 📖 [Executors et choix de l'executor](https://docs.gitlab.com/runner/executors/#selecting-the-executor) · [Executors en maintenance](https://docs.gitlab.com/runner/executors/#executors-in-maintenance-mode) · [Executor shell : sécurité](https://docs.gitlab.com/runner/executors/shell/#security) · [Runner en conteneur](https://docs.gitlab.com/runner/install/docker/#from-a-local-system-volume) · [docker-autoscaler](https://docs.gitlab.com/runner/executors/docker_autoscaler/) · [kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/)
 
 ```ack
 J'ai compris

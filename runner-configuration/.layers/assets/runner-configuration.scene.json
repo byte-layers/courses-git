@@ -1,0 +1,890 @@
+{
+ "format": "bl-scenes/0.3",
+ "id": "runner-configuration",
+ "title": "Régler un runner",
+ "lang": "fr",
+ "kit": "plan",
+ "legend": [
+  {
+   "tone": "g",
+   "label": "runner"
+  },
+  {
+   "tone": "b",
+   "label": "job, conteneur"
+  },
+  {
+   "tone": "v",
+   "label": "fichier, stockage"
+  },
+  {
+   "tone": "r",
+   "label": "risque"
+  }
+ ],
+ "entities": [
+  {
+   "id": "c-host",
+   "kind": "layer",
+   "at": [
+    0,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    31,
+    13,
+    1
+   ],
+   "title": "l'hôte"
+  },
+  {
+   "id": "c-file",
+   "kind": "node",
+   "at": [
+    -9,
+    1
+   ],
+   "tone": "v",
+   "size": [
+    10,
+    3,
+    1
+   ],
+   "in": "c-host",
+   "title": "config.toml",
+   "sub": "/srv/gitlab-runner/config",
+   "detail": "Le fichier vit sur l'hôte : il survit quand on recrée le conteneur du runner."
+  },
+  {
+   "id": "c-ctr",
+   "kind": "layer",
+   "at": [
+    7,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    14,
+    11.5,
+    1
+   ],
+   "in": "c-host",
+   "title": "conteneur gitlab-runner"
+  },
+  {
+   "id": "c-in",
+   "kind": "node",
+   "at": [
+    0,
+    -1.3
+   ],
+   "tone": "v",
+   "size": [
+    11,
+    3,
+    1
+   ],
+   "in": "c-ctr",
+   "title": "config.toml",
+   "sub": "/etc/gitlab-runner",
+   "detail": "Le même fichier, vu de l'intérieur du conteneur grâce au montage."
+  },
+  {
+   "id": "c-run",
+   "kind": "node",
+   "at": [
+    0,
+    3.8
+   ],
+   "tone": "g",
+   "size": [
+    11,
+    2.4,
+    1
+   ],
+   "in": "c-ctr",
+   "title": "runner"
+  },
+  {
+   "id": "n-net",
+   "kind": "layer",
+   "at": [
+    -7,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    13,
+    1
+   ],
+   "title": "réseau du job"
+  },
+  {
+   "id": "n-job",
+   "kind": "node",
+   "at": [
+    0,
+    -2.5
+   ],
+   "tone": "b",
+   "size": [
+    11,
+    2.8,
+    1
+   ],
+   "in": "n-net",
+   "title": "job test",
+   "sub": "localhost = lui-même",
+   "detail": "Dans le conteneur du job, `localhost` désigne le job lui-même, pas l'hôte ni un autre conteneur."
+  },
+  {
+   "id": "n-pg",
+   "kind": "node",
+   "at": [
+    0,
+    3.5
+   ],
+   "tone": "b",
+   "size": [
+    11,
+    2.8,
+    1
+   ],
+   "in": "n-net",
+   "title": "service postgres",
+   "sub": "nom d'hôte : postgres",
+   "detail": "Un **service** déclaré dans le job : un conteneur à côté, joignable par son nom."
+  },
+  {
+   "id": "n-cmp",
+   "kind": "layer",
+   "at": [
+    11,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    12,
+    13,
+    1
+   ],
+   "title": "réseau calculatrice_outils",
+   "sub": "network_mode"
+  },
+  {
+   "id": "n-api",
+   "kind": "node",
+   "at": [
+    0,
+    1.5
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.8,
+    1
+   ],
+   "in": "n-cmp",
+   "title": "api-historique",
+   "sub": "lancée par Compose",
+   "detail": "L'API d'historique de la calculatrice, lancée à part avec Compose. `network_mode` place les jobs sur son réseau."
+  },
+  {
+   "id": "k-a",
+   "kind": "layer",
+   "at": [
+    -9,
+    -1
+   ],
+   "tone": "n",
+   "size": [
+    13,
+    10,
+    1
+   ],
+   "title": "hôte A"
+  },
+  {
+   "id": "k-ra",
+   "kind": "node",
+   "at": [
+    0,
+    -1.5
+   ],
+   "tone": "g",
+   "size": [
+    9,
+    2.4,
+    1
+   ],
+   "in": "k-a",
+   "title": "runner A"
+  },
+  {
+   "id": "k-ca",
+   "kind": "node",
+   "at": [
+    0,
+    2.5
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "in": "k-a",
+   "title": "cache local",
+   "sub": "volume Docker",
+   "detail": "Sans réglage, le cache d'un runner Docker reste dans un volume de **sa** machine."
+  },
+  {
+   "id": "k-b",
+   "kind": "layer",
+   "at": [
+    9,
+    -1
+   ],
+   "tone": "n",
+   "size": [
+    13,
+    10,
+    1
+   ],
+   "title": "hôte B"
+  },
+  {
+   "id": "k-rb",
+   "kind": "node",
+   "at": [
+    0,
+    -1.5
+   ],
+   "tone": "g",
+   "size": [
+    9,
+    2.4,
+    1
+   ],
+   "in": "k-b",
+   "title": "runner B"
+  },
+  {
+   "id": "k-cb",
+   "kind": "node",
+   "at": [
+    0,
+    2.5
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "in": "k-b",
+   "title": "cache local",
+   "sub": "vide"
+  },
+  {
+   "id": "k-s3",
+   "kind": "node",
+   "at": [
+    0,
+    7.5
+   ],
+   "tone": "v",
+   "size": [
+    13,
+    2.6,
+    1
+   ],
+   "title": "cache distribué",
+   "sub": "S3, GCS ou Azure",
+   "detail": "Un stockage partagé, déclaré dans `[runners.cache]` : tous les runners y lisent et y écrivent."
+  },
+  {
+   "id": "s-sock",
+   "kind": "layer",
+   "at": [
+    -8.5,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    16,
+    14,
+    1
+   ],
+   "title": "socket monté",
+   "sub": "docker.sock"
+  },
+  {
+   "id": "s-d",
+   "kind": "node",
+   "at": [
+    0,
+    -3.5
+   ],
+   "tone": "n",
+   "size": [
+    12,
+    2.4,
+    1
+   ],
+   "in": "s-sock",
+   "title": "démon Docker de l'hôte"
+  },
+  {
+   "id": "s-job",
+   "kind": "node",
+   "at": [
+    -3.2,
+    1
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.6,
+    1
+   ],
+   "in": "s-sock",
+   "title": "job"
+  },
+  {
+   "id": "s-new",
+   "kind": "node",
+   "at": [
+    3.2,
+    1
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.6,
+    1
+   ],
+   "in": "s-sock",
+   "title": "conteneur",
+   "sub": "frère du job",
+   "detail": "Le conteneur créé par le job est lancé par le démon de l'hôte : il est **frère** du job et du runner, pas son enfant."
+  },
+  {
+   "id": "s-run",
+   "kind": "node",
+   "at": [
+    0,
+    5
+   ],
+   "tone": "g",
+   "size": [
+    12,
+    2.4,
+    1
+   ],
+   "in": "s-sock",
+   "title": "runner et autres jobs",
+   "detail": "Ils tournent sur le même démon : un job peut les voir, les arrêter ou les supprimer."
+  },
+  {
+   "id": "s-dind",
+   "kind": "layer",
+   "at": [
+    8.5,
+    0.5
+   ],
+   "tone": "n",
+   "size": [
+    16,
+    14,
+    1
+   ],
+   "title": "Docker in Docker",
+   "sub": "privileged"
+  },
+  {
+   "id": "s-job2",
+   "kind": "node",
+   "at": [
+    0,
+    -3.5
+   ],
+   "tone": "b",
+   "size": [
+    12,
+    2.4,
+    1
+   ],
+   "in": "s-dind",
+   "title": "job"
+  },
+  {
+   "id": "s-svc",
+   "kind": "layer",
+   "at": [
+    0,
+    2.5
+   ],
+   "tone": "n",
+   "size": [
+    13,
+    6.5,
+    1
+   ],
+   "in": "s-dind",
+   "title": "service docker:dind"
+  },
+  {
+   "id": "s-new2",
+   "kind": "node",
+   "at": [
+    0,
+    0.8
+   ],
+   "tone": "b",
+   "size": [
+    8,
+    2.4,
+    1
+   ],
+   "in": "s-svc",
+   "title": "conteneur",
+   "sub": "enfant",
+   "detail": "Le conteneur naît **dans** le service `docker:dind`, un démon Docker à part, qui demande le mode `privileged`."
+  }
+ ],
+ "steps": [
+  {
+   "id": "config",
+   "label": "config.toml",
+   "title": "Un fichier monté, relu tout seul",
+   "body": [
+    "Le réglage tient dans un fichier. Ici, un runner en conteneur, qui le reçoit de l'hôte par un montage."
+   ],
+   "show": [
+    "c-host",
+    "c-file"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-file",
+       "tone": "y"
+      }
+     ],
+     "say": "Le fichier `config.toml` vit **sur l'hôte**, dans un dossier qu'on monte entier."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      "c-ctr",
+      {
+       "id": "c-in",
+       "tone": "y"
+      },
+      "c-run"
+     ],
+     "link": [
+      {
+       "from": "c-file",
+       "to": "c-in",
+       "label": "monté"
+      },
+      {
+       "from": "c-in",
+       "to": "c-run"
+      }
+     ],
+     "set": [
+      {
+       "id": "c-file",
+       "tone": "v"
+      }
+     ],
+     "say": "Il est **monté** dans le conteneur du runner, à l'endroit où le runner le cherche."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-file",
+       "tone": "y",
+       "sub": "modifié"
+      },
+      {
+       "id": "c-in",
+       "tone": "v"
+      },
+      {
+       "id": "c-run",
+       "tone": "y",
+       "sub": "relu"
+      }
+     ],
+     "say": "On modifie le fichier sur l'hôte : le runner le **relit tout seul**, en quelques secondes."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-file",
+       "tone": "r",
+       "sub": "jeton glrt-"
+      },
+      {
+       "id": "c-run",
+       "tone": "g",
+       "sub": "prend les jobs"
+      }
+     ],
+     "say": "Il porte le **jeton** `glrt-` du runner : il reste sur l'hôte, jamais dans Git."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "reseau",
+   "label": "Réseau",
+   "title": "Qui le job peut-il joindre ?",
+   "body": [
+    "Dans un conteneur, `localhost` n'est que lui-même."
+   ],
+   "show": [
+    "n-net",
+    "n-job"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "n-pg",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "n-job",
+       "to": "n-pg"
+      }
+     ],
+     "say": "Les tests ont besoin d'une base : on déclare un **service** `postgres`."
+    },
+    {
+     "do": "wait",
+     "ms": 500
+    },
+    {
+     "do": "send",
+     "path": [
+      "n-job",
+      "n-pg"
+     ],
+     "label": "postgres:5432",
+     "explain": [
+      "Le job joint le service par son **nom** : `postgres`, pas `localhost`."
+     ]
+    },
+    {
+     "do": "scene",
+     "show": [
+      "n-cmp",
+      {
+       "id": "n-api",
+       "tone": "r"
+      }
+     ],
+     "set": [
+      {
+       "id": "n-pg",
+       "tone": "b"
+      }
+     ],
+     "say": "Un conteneur lancé à part vit sur un **autre réseau** : le job ne le voit pas."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "n-job",
+       "to": "n-api",
+       "dashed": true
+      }
+     ],
+     "set": [
+      {
+       "id": "n-api",
+       "tone": "y"
+      },
+      {
+       "id": "n-cmp",
+       "tone": "y"
+      }
+     ],
+     "say": "`network_mode` dans `config.toml` met les jobs **sur ce réseau** : ils le joignent par son nom."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "cache",
+   "label": "Cache",
+   "title": "Cache local ou cache distribué",
+   "body": [
+    "Chaque runner a son cache local ; un cache distribué est partagé par tous."
+   ],
+   "show": [
+    "k-a",
+    "k-ra",
+    "k-ca",
+    "k-b",
+    "k-rb",
+    "k-cb"
+   ],
+   "links": [
+    {
+     "from": "k-ra",
+     "to": "k-ca"
+    },
+    {
+     "from": "k-rb",
+     "to": "k-cb"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "k-ca",
+       "tone": "y",
+       "sub": "node_modules"
+      }
+     ],
+     "say": "Un job sur le runner A remplit son **cache** : `node_modules` est gardé sur l'hôte A."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "k-ca",
+       "tone": "v"
+      },
+      {
+       "id": "k-cb",
+       "tone": "r"
+      }
+     ],
+     "say": "Le job suivant part sur le runner B : son cache est **vide**, tout se réinstalle."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "k-s3",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "k-ra",
+       "to": "k-s3"
+      },
+      {
+       "from": "k-rb",
+       "to": "k-s3"
+      }
+     ],
+     "set": [
+      {
+       "id": "k-cb",
+       "tone": "v"
+      }
+     ],
+     "say": "Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres. Les runners hébergés de gitlab.com en ont déjà un."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "socket-dind",
+   "label": "Socket ou DinD",
+   "title": "Donner Docker à un job",
+   "body": [
+    "Deux façons de donner Docker à un job, deux risques différents."
+   ],
+   "show": [
+    "s-sock",
+    "s-d",
+    "s-job",
+    "s-run"
+   ],
+   "links": [
+    {
+     "from": "s-job",
+     "to": "s-d"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "s-d",
+       "tone": "y"
+      }
+     ],
+     "say": "**Socket monté** : le job parle au démon Docker **de l'hôte**."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "s-new",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "s-d",
+       "to": "s-new"
+      }
+     ],
+     "set": [
+      {
+       "id": "s-d",
+       "tone": "n"
+      }
+     ],
+     "say": "Ce qu'il lance est **frère** du job, à côté du runner et des autres jobs."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "s-new",
+       "tone": "b"
+      },
+      {
+       "id": "s-run",
+       "tone": "r"
+      }
+     ],
+     "say": "Un job peut donc arrêter les autres conteneurs, et **atteindre l'hôte**."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      "s-dind",
+      "s-job2",
+      "s-svc",
+      {
+       "id": "s-new2",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "s-job2",
+       "to": "s-svc"
+      }
+     ],
+     "set": [
+      {
+       "id": "s-run",
+       "tone": "g"
+      }
+     ],
+     "say": "**Docker in Docker** : un démon à part, dans un service ; les conteneurs y naissent **enfants**."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "s-new2",
+       "tone": "b"
+      },
+      {
+       "id": "s-dind",
+       "tone": "r"
+      }
+     ],
+     "say": "Mais ce service demande le mode **privileged** : il a presque tous les droits sur l'hôte."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  }
+ ]
+}

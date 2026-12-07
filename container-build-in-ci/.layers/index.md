@@ -12,7 +12,7 @@ contract:
   goal: "Expliquer pourquoi construire une image dans un job conteneurisé pose un problème d'isolation, et choisir une méthode selon le runner : BuildKit rootless, Buildah, DinD ou socket."
   level: intermediate
   profile: professional
-  knows: ["runner-executors", "Dockerfile (docker-dockerfile)"]
+  knows: ["runner-executors", "runner-configuration", "Dockerfile (docker-dockerfile)"]
   subject: ["isolation", "privileged", "socket Docker", "DinD", "services", "DOCKER_HOST", "kaniko (déprécié)", "BuildKit rootless", "Buildah", "seccomp", "AppArmor", "security_opt", "VM éphémère", "Kata", "gVisor", "Sysbox", "Buildpacks", "tag immuable", "CI_COMMIT_SHA", "signature"]
   delivery: platform
   validated_by: boris
@@ -21,7 +21,7 @@ contract:
 
 L'équipe de la calculatrice veut que son pipeline construise l'image de l'application à chaque commit. Le réflexe, `docker build` dans un job, bute sur une question d'isolation : un job tourne déjà dans un conteneur. Ce bit explique le problème, les deux raccourcis à éviter, et l'outil à choisir selon le runner.
 
-**Pour qui** : les profils techniques qui écrivent ou administrent la CI. Ils connaissent les executors et le mode `privileged` ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)) et savent écrire un Dockerfile ([Le Dockerfile](https://byte-layers.com/fr/skills/docker-dockerfile)).
+**Pour qui** : les profils techniques qui écrivent ou administrent la CI. Ils connaissent les executors ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)), le socket monté et le mode `privileged` ([Régler un runner](https://byte-layers.com/fr/bits/runner-configuration)) et savent écrire un Dockerfile ([Le Dockerfile](https://byte-layers.com/fr/skills/docker-dockerfile)).
 
 > 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (build d'images, Docker in Docker, BuildKit, kaniko, runners hébergés, registre), docs.docker.com (seccomp, AppArmor).
 
