@@ -1,0 +1,1150 @@
+{
+ "format": "bl-scenes/0.3",
+ "id": "review-apps",
+ "title": "Un environnement par branche",
+ "lang": "fr",
+ "kit": "plan",
+ "legend": [
+  {
+   "tone": "v",
+   "label": "branche, MR"
+  },
+  {
+   "tone": "b",
+   "label": "pipeline, outil"
+  },
+  {
+   "tone": "g",
+   "label": "environnement"
+  },
+  {
+   "tone": "r",
+   "label": "coût, problème"
+  }
+ ],
+ "entities": [
+  {
+   "id": "r-mr",
+   "kind": "node",
+   "at": [
+    -10,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    10,
+    3.2,
+    1
+   ],
+   "title": "merge request",
+   "sub": "touche % ajoutée"
+  },
+  {
+   "id": "r-rev",
+   "kind": "node",
+   "at": [
+    10,
+    -4
+   ],
+   "tone": "n",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "relectrice"
+  },
+  {
+   "id": "r-diff",
+   "kind": "node",
+   "at": [
+    10,
+    1.5
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "le code modifié",
+   "sub": "12 lignes"
+  },
+  {
+   "id": "r-app",
+   "kind": "node",
+   "at": [
+    10,
+    6.5
+   ],
+   "tone": "g",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "l'application",
+   "sub": "feat-pourcent",
+   "detail": "La version de la branche, déployée et ouverte dans le navigateur."
+  },
+  {
+   "id": "b-main",
+   "kind": "node",
+   "at": [
+    -11,
+    -5
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "main"
+  },
+  {
+   "id": "b-f1",
+   "kind": "node",
+   "at": [
+    -11,
+    0.5
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "feat-pourcent"
+  },
+  {
+   "id": "b-f2",
+   "kind": "node",
+   "at": [
+    -11,
+    6
+   ],
+   "tone": "v",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "fix-division"
+  },
+  {
+   "id": "b-prod",
+   "kind": "node",
+   "at": [
+    9,
+    -5
+   ],
+   "tone": "g",
+   "size": [
+    13,
+    2.6,
+    1
+   ],
+   "title": "production",
+   "sub": "calculatrice.example.com"
+  },
+  {
+   "id": "b-r1",
+   "kind": "node",
+   "at": [
+    9,
+    0.5
+   ],
+   "tone": "g",
+   "size": [
+    13,
+    2.6,
+    1
+   ],
+   "title": "review/feat-pourcent",
+   "sub": "feat-pourcent.review.example.com",
+   "detail": "Le nom vient de la branche (`$CI_COMMIT_REF_SLUG`) : un environnement par branche, créé par le pipeline."
+  },
+  {
+   "id": "b-r2",
+   "kind": "node",
+   "at": [
+    9,
+    6
+   ],
+   "tone": "g",
+   "size": [
+    13,
+    2.6,
+    1
+   ],
+   "title": "review/fix-division",
+   "sub": "fix-division.review.example.com"
+  },
+  {
+   "id": "a-env",
+   "kind": "node",
+   "at": [
+    0,
+    -4
+   ],
+   "tone": "g",
+   "size": [
+    14,
+    3,
+    1
+   ],
+   "title": "review/feat-pourcent",
+   "sub": "en ligne"
+  },
+  {
+   "id": "a-merge",
+   "kind": "node",
+   "at": [
+    -11,
+    3.5
+   ],
+   "tone": "v",
+   "size": [
+    8.5,
+    2.8,
+    1
+   ],
+   "title": "fusion",
+   "sub": "ou branche supprimée"
+  },
+  {
+   "id": "a-close",
+   "kind": "node",
+   "at": [
+    0,
+    3.5
+   ],
+   "tone": "v",
+   "size": [
+    8.5,
+    2.8,
+    1
+   ],
+   "title": "MR fermée",
+   "sub": "job on_stop"
+  },
+  {
+   "id": "a-time",
+   "kind": "node",
+   "at": [
+    11,
+    3.5
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.8,
+    1
+   ],
+   "title": "délai",
+   "sub": "auto_stop_in",
+   "detail": "Passé ce délai sans nouveau déploiement, GitLab arrête l'environnement (vérifié une fois par heure)."
+  },
+  {
+   "id": "o-0",
+   "kind": "node",
+   "at": [
+    -10.4,
+    -3
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/menu"
+  },
+  {
+   "id": "o-1",
+   "kind": "node",
+   "at": [
+    -5.2,
+    -3
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/pourcent"
+  },
+  {
+   "id": "o-2",
+   "kind": "node",
+   "at": [
+    0.0,
+    -3
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/theme"
+  },
+  {
+   "id": "o-3",
+   "kind": "node",
+   "at": [
+    5.200000000000001,
+    -3
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/logo"
+  },
+  {
+   "id": "o-4",
+   "kind": "node",
+   "at": [
+    10.4,
+    -3
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/racine"
+  },
+  {
+   "id": "o-5",
+   "kind": "node",
+   "at": [
+    -10.4,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/export"
+  },
+  {
+   "id": "o-6",
+   "kind": "node",
+   "at": [
+    -5.2,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/aide"
+  },
+  {
+   "id": "o-7",
+   "kind": "node",
+   "at": [
+    0.0,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/tva"
+  },
+  {
+   "id": "o-8",
+   "kind": "node",
+   "at": [
+    5.200000000000001,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/copie"
+  },
+  {
+   "id": "o-9",
+   "kind": "node",
+   "at": [
+    10.4,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    4.8,
+    2.6,
+    1
+   ],
+   "title": "review/zoom"
+  },
+  {
+   "id": "u-p1",
+   "kind": "node",
+   "at": [
+    -11,
+    -4
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "déploiement 1",
+   "sub": "commit A"
+  },
+  {
+   "id": "u-p2",
+   "kind": "node",
+   "at": [
+    -11,
+    3
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "déploiement 2",
+   "sub": "commit B"
+  },
+  {
+   "id": "u-env",
+   "kind": "node",
+   "at": [
+    10,
+    -0.5
+   ],
+   "tone": "g",
+   "size": [
+    12,
+    3,
+    1
+   ],
+   "title": "review/feat-pourcent",
+   "sub": "resource_group"
+  },
+  {
+   "id": "d-mr",
+   "kind": "node",
+   "at": [
+    -12,
+    -4.5
+   ],
+   "tone": "v",
+   "size": [
+    7.5,
+    2.6,
+    1
+   ],
+   "title": "merge request"
+  },
+  {
+   "id": "d-tf",
+   "kind": "node",
+   "at": [
+    -3,
+    -4.5
+   ],
+   "tone": "b",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "title": "Terraform",
+   "sub": "crée la machine"
+  },
+  {
+   "id": "d-an",
+   "kind": "node",
+   "at": [
+    6.5,
+    -4.5
+   ],
+   "tone": "b",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "title": "Ansible",
+   "sub": "configure"
+  },
+  {
+   "id": "d-vm",
+   "kind": "node",
+   "at": [
+    6.5,
+    3
+   ],
+   "tone": "g",
+   "size": [
+    11,
+    3,
+    1
+   ],
+   "title": "machine de review",
+   "sub": "l'application tourne",
+   "detail": "Une vraie machine, créée pour la merge request, configurée, puis détruite quand on n'en a plus besoin."
+  }
+ ],
+ "steps": [
+  {
+   "id": "relire",
+   "label": "Relire",
+   "title": "Relire en voyant tourner",
+   "body": [
+    "Lire un changement ne dit pas toujours ce qu'il fait à l'écran."
+   ],
+   "show": [
+    "r-mr",
+    "r-rev"
+   ],
+   "links": [
+    {
+     "from": "r-rev",
+     "to": "r-mr"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "r-diff",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "r-rev",
+       "to": "r-diff"
+      }
+     ],
+     "say": "La relectrice lit le **code** de la merge request."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "r-diff",
+       "tone": "r"
+      }
+     ],
+     "say": "Mais la touche % s'affiche-t-elle au bon endroit ? Le code ne le montre pas."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "r-app",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "r-rev",
+       "to": "r-app"
+      }
+     ],
+     "set": [
+      {
+       "id": "r-diff",
+       "tone": "v"
+      }
+     ],
+     "say": "Avec une **review app**, elle ouvre la version de la branche et **essaie** la touche."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "par-branche",
+   "label": "Par branche",
+   "title": "Un environnement par branche",
+   "body": [
+    "Le nom de l'environnement vient de la branche, son adresse aussi."
+   ],
+   "show": [
+    "b-main",
+    "b-f1",
+    "b-f2",
+    "b-prod"
+   ],
+   "links": [
+    {
+     "from": "b-main",
+     "to": "b-prod"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "b-prod",
+       "tone": "y"
+      }
+     ],
+     "say": "`main` a son environnement fixe : la **production**."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "b-r1",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "b-f1",
+       "to": "b-r1"
+      }
+     ],
+     "set": [
+      {
+       "id": "b-prod",
+       "tone": "g"
+      }
+     ],
+     "say": "Chaque branche obtient le sien, **nommé d'après elle**."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "b-r2",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "b-f2",
+       "to": "b-r2"
+      }
+     ],
+     "set": [
+      {
+       "id": "b-r1",
+       "tone": "g"
+      }
+     ],
+     "say": "Une autre branche, un autre environnement, une **autre adresse**."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "arret",
+   "label": "S'arrêter",
+   "title": "Trois façons de s'arrêter",
+   "body": [
+    "Un environnement de review est fait pour disparaître."
+   ],
+   "show": [
+    "a-env"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "a-merge",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "a-merge",
+       "to": "a-env"
+      }
+     ],
+     "set": [
+      {
+       "id": "a-env",
+       "tone": "n",
+       "sub": "arrêté"
+      }
+     ],
+     "say": "La branche est **fusionnée** ou supprimée : GitLab arrête l'environnement."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "a-close",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "a-close",
+       "to": "a-env"
+      }
+     ],
+     "set": [
+      {
+       "id": "a-merge",
+       "tone": "v"
+      }
+     ],
+     "say": "Le job `on_stop` démonte l'application, à la fusion comme à la **fermeture** de la merge request."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "a-time",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "a-time",
+       "to": "a-env"
+      }
+     ],
+     "set": [
+      {
+       "id": "a-close",
+       "tone": "v"
+      }
+     ],
+     "say": "Personne n'y touche plus : passé le **délai** `auto_stop_in`, il s'arrête aussi."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "oublis",
+   "label": "Oubliés",
+   "title": "Le coût des environnements oubliés",
+   "body": [
+    "Un environnement qui tourne consomme, même si plus personne ne le regarde."
+   ],
+   "show": [
+    "o-0",
+    "o-1"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "hud": [
+      {
+       "label": "environnements",
+       "value": "2"
+      }
+     ],
+     "say": "Deux branches, deux environnements."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "show": [
+      "o-2",
+      "o-3",
+      "o-4",
+      "o-5",
+      "o-6",
+      "o-7",
+      "o-8",
+      "o-9"
+     ],
+     "hud": [
+      {
+       "label": "environnements",
+       "value": "10",
+       "tone": "r"
+      }
+     ],
+     "say": "Des semaines plus tard, les branches sont oubliées, leurs environnements **tournent encore**."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "o-0",
+       "tone": "r"
+      },
+      {
+       "id": "o-1",
+       "tone": "r"
+      },
+      {
+       "id": "o-2",
+       "tone": "r"
+      },
+      {
+       "id": "o-3",
+       "tone": "r"
+      },
+      {
+       "id": "o-4",
+       "tone": "r"
+      },
+      {
+       "id": "o-5",
+       "tone": "r"
+      },
+      {
+       "id": "o-6",
+       "tone": "r"
+      },
+      {
+       "id": "o-7",
+       "tone": "r"
+      },
+      {
+       "id": "o-8",
+       "tone": "r"
+      },
+      {
+       "id": "o-9",
+       "tone": "r"
+      }
+     ],
+     "say": "Chacun occupe une machine, de la mémoire, parfois une base : la facture monte."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "hide": [
+      "o-2",
+      "o-3",
+      "o-4",
+      "o-5",
+      "o-6",
+      "o-7",
+      "o-8",
+      "o-9"
+     ],
+     "set": [
+      {
+       "id": "o-0",
+       "tone": "g"
+      },
+      {
+       "id": "o-1",
+       "tone": "g"
+      }
+     ],
+     "hud": [
+      {
+       "label": "environnements",
+       "value": "2",
+       "tone": "g"
+      }
+     ],
+     "say": "Avec un **arrêt automatique**, il ne reste que les branches actives."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "un-a-la-fois",
+   "label": "Un à la fois",
+   "title": "Un déploiement à la fois",
+   "body": [
+    "Deux déploiements simultanés vers le même environnement le laissent dans un état mélangé."
+   ],
+   "show": [
+    "u-p1",
+    "u-p2",
+    "u-env"
+   ],
+   "links": [
+    {
+     "from": "u-p1",
+     "to": "u-env"
+    },
+    {
+     "from": "u-p2",
+     "to": "u-env",
+     "dashed": true
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "u-p1",
+       "tone": "y"
+      },
+      {
+       "id": "u-p2",
+       "tone": "y"
+      }
+     ],
+     "say": "Deux commits coup sur coup : **deux** déploiements vers le même environnement."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "u-p2",
+       "tone": "n",
+       "sub": "attend la ressource"
+      }
+     ],
+     "say": "Avec `resource_group`, le premier déploie, le second **attend** son tour."
+    },
+    {
+     "do": "wait",
+     "ms": 500
+    },
+    {
+     "do": "send",
+     "path": [
+      "u-p1",
+      "u-env"
+     ],
+     "label": "commit A",
+     "explain": [
+      "Le premier déploiement va jusqu'au bout."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "u-p1",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "u-p2",
+       "tone": "y",
+       "sub": "commit B"
+      }
+     ],
+     "say": "Puis le second passe."
+    },
+    {
+     "do": "send",
+     "path": [
+      "u-p2",
+      "u-env"
+     ],
+     "label": "commit B"
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "u-p2",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "say": "L'environnement n'est jamais à moitié l'un, à moitié l'autre."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "a-la-demande",
+   "label": "À la demande",
+   "title": "Une vraie infrastructure, à la demande",
+   "body": [
+    "La review app peut aussi être une vraie machine, créée puis détruite par le pipeline."
+   ],
+   "show": [
+    "d-mr",
+    "d-tf"
+   ],
+   "links": [
+    {
+     "from": "d-mr",
+     "to": "d-tf"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "d-vm",
+       "tone": "n",
+       "sub": "créée, vide"
+      }
+     ],
+     "link": [
+      {
+       "from": "d-tf",
+       "to": "d-vm"
+      }
+     ],
+     "set": [
+      {
+       "id": "d-tf",
+       "tone": "y"
+      }
+     ],
+     "say": "La merge request lance **Terraform**, qui crée une machine."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "d-an",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "d-tf",
+       "to": "d-an"
+      },
+      {
+       "from": "d-an",
+       "to": "d-vm"
+      }
+     ],
+     "set": [
+      {
+       "id": "d-tf",
+       "tone": "b"
+      },
+      {
+       "id": "d-vm",
+       "tone": "g",
+       "sub": "l'application tourne"
+      }
+     ],
+     "say": "**Ansible** la configure et y installe l'application."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "d-an",
+       "tone": "b"
+      },
+      {
+       "id": "d-tf",
+       "tone": "y"
+      },
+      {
+       "id": "d-vm",
+       "tone": "n",
+       "sub": "détruite"
+      }
+     ],
+     "say": "À la fusion, le job d'arrêt demande à Terraform de **détruire** la machine."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  }
+ ]
+}

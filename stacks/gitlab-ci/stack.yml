@@ -9,6 +9,8 @@ layers:
     contents:
       - { slug: ci-cd-why, role: read-first }
       - { slug: gitlab-runner, role: read-first }
+      - { slug: gitlab-architecture }
+      - { slug: runner-executors }
   - title: "Premier pipeline"
     summary: "Écrire et découper un pipeline"
     contents:
@@ -21,3 +23,12 @@ layers:
       - { slug: gitlab-ci-essentials }
       - { slug: gitlab-ci-quality-gate }
       - { slug: gitlab-ci-challenge, role: proof }
+  - title: "Accélérer"
+    summary: "Quand un job démarre : stages, needs, pipelines annulés"
+    contents:
+      - { slug: pipeline-dag }
+  - title: "Livrer"
+    summary: "Construire l'image dans la CI, une review app par branche"
+    contents:
+      - { slug: container-build-in-ci }
+      - { slug: review-apps }
