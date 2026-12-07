@@ -1,0 +1,1118 @@
+{
+ "format": "bl-scenes/0.3",
+ "id": "pipeline-dag",
+ "title": "Stages ou DAG",
+ "lang": "fr",
+ "kit": "plan",
+ "legend": [
+  {
+   "tone": "n",
+   "label": "attend"
+  },
+  {
+   "tone": "y",
+   "label": "en cours"
+  },
+  {
+   "tone": "g",
+   "label": "fini"
+  },
+  {
+   "tone": "r",
+   "label": "annulé, plus lent"
+  }
+ ],
+ "entities": [
+  {
+   "id": "st-s-install",
+   "kind": "layer",
+   "at": [
+    -11,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage install"
+  },
+  {
+   "id": "st-install",
+   "kind": "node",
+   "at": [
+    0,
+    -4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "st-s-install",
+   "title": "install",
+   "sub": "1 min"
+  },
+  {
+   "id": "st-s-test",
+   "kind": "layer",
+   "at": [
+    0,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage test"
+  },
+  {
+   "id": "st-lint",
+   "kind": "node",
+   "at": [
+    0,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "st-s-test",
+   "title": "lint",
+   "sub": "1 min"
+  },
+  {
+   "id": "st-unit",
+   "kind": "node",
+   "at": [
+    0,
+    4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "st-s-test",
+   "title": "unit",
+   "sub": "4 min"
+  },
+  {
+   "id": "st-s-package",
+   "kind": "layer",
+   "at": [
+    11,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage package"
+  },
+  {
+   "id": "st-docs",
+   "kind": "node",
+   "at": [
+    0,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "st-s-package",
+   "title": "docs",
+   "sub": "1 min"
+  },
+  {
+   "id": "st-image",
+   "kind": "node",
+   "at": [
+    0,
+    -4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "st-s-package",
+   "title": "image",
+   "sub": "2 min"
+  },
+  {
+   "id": "nd-s-install",
+   "kind": "layer",
+   "at": [
+    -11,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage install"
+  },
+  {
+   "id": "nd-install",
+   "kind": "node",
+   "at": [
+    0,
+    -4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "nd-s-install",
+   "title": "install",
+   "sub": "1 min"
+  },
+  {
+   "id": "nd-s-test",
+   "kind": "layer",
+   "at": [
+    0,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage test"
+  },
+  {
+   "id": "nd-lint",
+   "kind": "node",
+   "at": [
+    0,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "nd-s-test",
+   "title": "lint",
+   "sub": "1 min"
+  },
+  {
+   "id": "nd-unit",
+   "kind": "node",
+   "at": [
+    0,
+    4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "nd-s-test",
+   "title": "unit",
+   "sub": "4 min"
+  },
+  {
+   "id": "nd-s-package",
+   "kind": "layer",
+   "at": [
+    11,
+    1
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    14,
+    1
+   ],
+   "title": "stage package"
+  },
+  {
+   "id": "nd-docs",
+   "kind": "node",
+   "at": [
+    0,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "nd-s-package",
+   "title": "docs",
+   "sub": "1 min"
+  },
+  {
+   "id": "nd-image",
+   "kind": "node",
+   "at": [
+    0,
+    -4
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "nd-s-package",
+   "title": "image",
+   "sub": "2 min"
+  },
+  {
+   "id": "ne-s-install",
+   "kind": "layer",
+   "at": [
+    -11,
+    3
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    18,
+    1
+   ],
+   "title": "stage install"
+  },
+  {
+   "id": "ne-install",
+   "kind": "node",
+   "at": [
+    0,
+    -6
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-install",
+   "title": "install",
+   "sub": "1 min"
+  },
+  {
+   "id": "ne-s-test",
+   "kind": "layer",
+   "at": [
+    0,
+    3
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    18,
+    1
+   ],
+   "title": "stage test"
+  },
+  {
+   "id": "ne-lint",
+   "kind": "node",
+   "at": [
+    0,
+    -2
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-test",
+   "title": "lint",
+   "sub": "1 min"
+  },
+  {
+   "id": "ne-unit",
+   "kind": "node",
+   "at": [
+    0,
+    2
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-test",
+   "title": "unit",
+   "sub": "4 min"
+  },
+  {
+   "id": "ne-s-package",
+   "kind": "layer",
+   "at": [
+    11,
+    3
+   ],
+   "tone": "n",
+   "size": [
+    10,
+    18,
+    1
+   ],
+   "title": "stage package"
+  },
+  {
+   "id": "ne-docs",
+   "kind": "node",
+   "at": [
+    0,
+    -2
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-package",
+   "title": "docs",
+   "sub": "1 min"
+  },
+  {
+   "id": "ne-image",
+   "kind": "node",
+   "at": [
+    0,
+    -6
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-package",
+   "title": "image",
+   "sub": "2 min"
+  },
+  {
+   "id": "ne-scan",
+   "kind": "node",
+   "at": [
+    0,
+    6.5
+   ],
+   "tone": "n",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "ne-s-test",
+   "title": "secrets",
+   "sub": "needs: []",
+   "detail": "Un scan qui lit seulement le dépôt : il n'a besoin d'aucun autre job."
+  },
+  {
+   "id": "it-p1",
+   "kind": "layer",
+   "at": [
+    0,
+    -4.5
+   ],
+   "tone": "n",
+   "size": [
+    31,
+    6.5,
+    1
+   ],
+   "title": "pipeline du commit A"
+  },
+  {
+   "id": "it-p2",
+   "kind": "layer",
+   "at": [
+    0,
+    4.5
+   ],
+   "tone": "n",
+   "size": [
+    31,
+    6.5,
+    1
+   ],
+   "title": "pipeline du commit B"
+  },
+  {
+   "id": "it-p1-install",
+   "kind": "node",
+   "at": [
+    -10,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p1",
+   "title": "install"
+  },
+  {
+   "id": "it-p1-unit",
+   "kind": "node",
+   "at": [
+    0,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p1",
+   "title": "unit",
+   "sub": "interruptible"
+  },
+  {
+   "id": "it-p1-deploy",
+   "kind": "node",
+   "at": [
+    10,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p1",
+   "title": "deploy",
+   "sub": "interruptible: false"
+  },
+  {
+   "id": "it-p2-install",
+   "kind": "node",
+   "at": [
+    -10,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p2",
+   "title": "install"
+  },
+  {
+   "id": "it-p2-unit",
+   "kind": "node",
+   "at": [
+    0,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p2",
+   "title": "unit",
+   "sub": "interruptible"
+  },
+  {
+   "id": "it-p2-deploy",
+   "kind": "node",
+   "at": [
+    10,
+    0.8
+   ],
+   "tone": "n",
+   "size": [
+    8.5,
+    2.4,
+    1
+   ],
+   "in": "it-p2",
+   "title": "deploy",
+   "sub": "interruptible: false"
+  }
+ ],
+ "steps": [
+  {
+   "id": "stages",
+   "label": "Stages",
+   "title": "Tout le stage attend",
+   "body": [
+    "Sans autre consigne, un stage ne commence que quand le précédent est fini."
+   ],
+   "show": [
+    "st-s-install",
+    "st-s-test",
+    "st-s-package",
+    "st-install",
+    "st-lint",
+    "st-unit",
+    "st-docs",
+    "st-image"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-install",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "0 min"
+      }
+     ],
+     "say": "Minute 0 : **install** tourne seul."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-install",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "st-lint",
+       "tone": "y",
+       "sub": "en cours"
+      },
+      {
+       "id": "st-unit",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "1 min"
+      }
+     ],
+     "say": "Minute 1 : install fini, le stage **test** démarre : lint et unit."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-lint",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "st-docs",
+       "tone": "n",
+       "sub": "attend unit"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "2 min"
+      }
+     ],
+     "say": "Minute 2 : lint a fini, mais **docs attend** : unit n'a pas fini son stage."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-unit",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "st-docs",
+       "tone": "y",
+       "sub": "en cours"
+      },
+      {
+       "id": "st-image",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "5 min"
+      }
+     ],
+     "say": "Minute 5 : unit fini ; **package** démarre enfin."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-docs",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "st-image",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "7 min",
+       "tone": "r"
+      }
+     ],
+     "say": "Minute 7 : le pipeline est fini."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "needs",
+   "label": "needs",
+   "title": "Partir dès que ses besoins sont prêts",
+   "body": [
+    "Avec `needs`, un job attend seulement les jobs qu'il nomme."
+   ],
+   "show": [
+    "nd-s-install",
+    "nd-s-test",
+    "nd-s-package",
+    "nd-install",
+    "nd-lint",
+    "nd-unit",
+    "nd-docs",
+    "nd-image"
+   ],
+   "links": [
+    {
+     "from": "nd-install",
+     "to": "nd-lint"
+    },
+    {
+     "from": "nd-install",
+     "to": "nd-unit"
+    },
+    {
+     "from": "nd-lint",
+     "to": "nd-docs"
+    },
+    {
+     "from": "nd-install",
+     "to": "nd-image"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "nd-install",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "0 min"
+      }
+     ],
+     "say": "Chaque flèche est un **besoin** : docs a besoin de lint, image d'install."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "nd-install",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "nd-lint",
+       "tone": "y",
+       "sub": "en cours"
+      },
+      {
+       "id": "nd-unit",
+       "tone": "y",
+       "sub": "en cours"
+      },
+      {
+       "id": "nd-image",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "1 min"
+      }
+     ],
+     "say": "Minute 1 : install fini ; lint, unit **et image** partent ensemble."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "nd-lint",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "nd-docs",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "2 min"
+      }
+     ],
+     "say": "Minute 2 : lint fini, **docs part** sans attendre unit."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "nd-docs",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "nd-image",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "3 min"
+      }
+     ],
+     "say": "Minute 3 : docs et image ont fini."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "nd-unit",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "5 min",
+       "tone": "g"
+      }
+     ],
+     "say": "Minute 5 : unit fini, le pipeline aussi : **5 minutes au lieu de 7**."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "needs-vide",
+   "label": "needs: []",
+   "title": "Partir tout de suite",
+   "body": [
+    "Une liste vide : le job n'attend personne."
+   ],
+   "show": [
+    "ne-s-install",
+    "ne-s-test",
+    "ne-s-package",
+    "ne-install",
+    "ne-lint",
+    "ne-unit",
+    "ne-docs",
+    "ne-image",
+    "ne-scan"
+   ],
+   "links": [
+    {
+     "from": "ne-install",
+     "to": "ne-lint"
+    },
+    {
+     "from": "ne-install",
+     "to": "ne-unit"
+    },
+    {
+     "from": "ne-lint",
+     "to": "ne-docs"
+    },
+    {
+     "from": "ne-install",
+     "to": "ne-image"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "ne-scan",
+       "tone": "y",
+       "sub": "needs: []"
+      }
+     ],
+     "say": "Le job **secrets** est rangé dans le stage test, mais déclare `needs: []`."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "ne-install",
+       "tone": "y",
+       "sub": "en cours"
+      },
+      {
+       "id": "ne-scan",
+       "tone": "y",
+       "sub": "en cours"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "0 min"
+      }
+     ],
+     "say": "Minute 0 : il démarre **avec install**, dès la création du pipeline."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "ne-install",
+       "tone": "g",
+       "sub": "fini"
+      },
+      {
+       "id": "ne-scan",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "hud": [
+      {
+       "label": "temps",
+       "value": "1 min"
+      }
+     ],
+     "say": "Minute 1 : il a déjà fini."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "interruptible",
+   "label": "interruptible",
+   "title": "Annuler un pipeline dépassé",
+   "body": [
+    "Un nouveau commit sur la même branche rend l'ancien pipeline inutile."
+   ],
+   "show": [
+    "it-p1",
+    "it-p1-install",
+    "it-p1-unit",
+    "it-p1-deploy"
+   ],
+   "links": [
+    {
+     "from": "it-p1-install",
+     "to": "it-p1-unit"
+    },
+    {
+     "from": "it-p1-unit",
+     "to": "it-p1-deploy"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "it-p1-install",
+       "tone": "g"
+      },
+      {
+       "id": "it-p1-unit",
+       "tone": "y"
+      }
+     ],
+     "say": "Le pipeline du commit A teste encore."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "show": [
+      "it-p2",
+      {
+       "id": "it-p2-install",
+       "tone": "y"
+      },
+      "it-p2-unit",
+      "it-p2-deploy"
+     ],
+     "link": [
+      {
+       "from": "it-p2-install",
+       "to": "it-p2-unit"
+      },
+      {
+       "from": "it-p2-unit",
+       "to": "it-p2-deploy"
+      }
+     ],
+     "say": "Le commit B arrive sur la même branche : **un nouveau pipeline** démarre."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "it-p1-unit",
+       "tone": "r",
+       "sub": "annulé"
+      },
+      {
+       "id": "it-p1",
+       "tone": "r"
+      }
+     ],
+     "say": "Les tests de A sont **interruptibles** : GitLab annule A, ses minutes ne sont plus perdues."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "it-p1-deploy",
+       "tone": "y"
+      }
+     ],
+     "say": "Mais si `deploy`, non interruptible, avait **déjà démarré**, A irait jusqu'au bout."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  }
+ ]
+}
