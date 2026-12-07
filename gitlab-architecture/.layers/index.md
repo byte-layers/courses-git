@@ -122,7 +122,7 @@ lesson: assets/gitlab-architecture.scene.json
 step: offres
 ```
 
-Sur **gitlab.com**, l'instance tourne chez GitLab ; ses runners hébergés prennent les jobs, ou votre runner, si vous en installez un. Une instance **installée chez vous**, en version libre (**GitLab CE**) ou commerciale (**GitLab EE**), ne reçoit pas les runners hébergés : il faut les vôtres. Trois combinaisons existent donc : gitlab.com avec ses runners hébergés, gitlab.com avec votre runner, votre instance avec vos runners. Choisir l'instance ne choisit pas les runners. L'équipe de la calculatrice, sur gitlab.com, utilise les deux.
+Sur **gitlab.com**, l'instance tourne chez GitLab ; ses runners hébergés prennent les jobs, ou votre runner, si vous en installez un. Une instance **installée chez vous**, en version libre (**GitLab CE**) ou commerciale (**GitLab EE**), ne reçoit pas les runners hébergés : il faut les vôtres. Trois combinaisons existent donc : gitlab.com avec ses runners hébergés, gitlab.com avec votre runner, votre instance avec vos runners. Sur gitlab.com, le runner reste à choisir ; sur votre instance, ce sont les vôtres. L'équipe de la calculatrice, sur gitlab.com, utilise les deux.
 
 > ⚖️ **Remarque.** Installer son instance garde tout chez soi, au prix de l'entretien : une instance complète réunit tous ces services sur vos serveurs, avec leurs sauvegardes et leurs mises à jour.
 
