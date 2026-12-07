@@ -1,0 +1,535 @@
+{
+ "format": "bl-scenes/0.3",
+ "id": "ci-cd-why",
+ "title": "CI/CD : automatiser les tests et la livraison",
+ "lang": "fr",
+ "kit": "plan",
+ "legend": [
+  {
+   "tone": "v",
+   "label": "code, version"
+  },
+  {
+   "tone": "b",
+   "label": "automatique"
+  },
+  {
+   "tone": "n",
+   "label": "décision"
+  },
+  {
+   "tone": "g",
+   "label": "production"
+  },
+  {
+   "tone": "r",
+   "label": "échec"
+  }
+ ],
+ "entities": [
+  {
+   "id": "c-d1",
+   "kind": "node",
+   "at": [
+    -12,
+    -3.5
+   ],
+   "tone": "v",
+   "size": [
+    7.5,
+    2.8,
+    1
+   ],
+   "title": "poste 1"
+  },
+  {
+   "id": "c-d2",
+   "kind": "node",
+   "at": [
+    -12,
+    3.5
+   ],
+   "tone": "v",
+   "size": [
+    7.5,
+    2.8,
+    1
+   ],
+   "title": "poste 2"
+  },
+  {
+   "id": "c-ci",
+   "kind": "node",
+   "at": [
+    0,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    8,
+    3.2,
+    1
+   ],
+   "title": "intégration continue",
+   "sub": "construire, tester",
+   "detail": "À chaque changement envoyé, une machine **construit** l'application et lance les **tests**, toujours de la même façon."
+  },
+  {
+   "id": "c-main",
+   "kind": "node",
+   "at": [
+    12,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    8,
+    3.2,
+    1
+   ],
+   "title": "branche principale",
+   "sub": "le code commun"
+  },
+  {
+   "id": "k-ci",
+   "kind": "node",
+   "at": [
+    -11.7,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    3,
+    1
+   ],
+   "title": "intégration",
+   "sub": "construire, tester"
+  },
+  {
+   "id": "k-ver",
+   "kind": "node",
+   "at": [
+    -3.9,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    5.4,
+    3,
+    1
+   ],
+   "title": "version prête"
+  },
+  {
+   "id": "k-gate",
+   "kind": "node",
+   "at": [
+    3.9,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    5.4,
+    3,
+    1
+   ],
+   "title": "décision",
+   "sub": "un humain valide",
+   "detail": "Quelqu'un choisit **quand** la version part en production : un bouton, une date, un accord du métier."
+  },
+  {
+   "id": "k-prod",
+   "kind": "node",
+   "at": [
+    11.7,
+    0
+   ],
+   "tone": "g",
+   "size": [
+    5.4,
+    3,
+    1
+   ],
+   "title": "production"
+  },
+  {
+   "id": "p-build",
+   "kind": "node",
+   "at": [
+    -11.7,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.8,
+    1
+   ],
+   "title": "construire"
+  },
+  {
+   "id": "p-test",
+   "kind": "node",
+   "at": [
+    -3.9,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.8,
+    1
+   ],
+   "title": "tester"
+  },
+  {
+   "id": "p-qual",
+   "kind": "node",
+   "at": [
+    3.9,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.8,
+    1
+   ],
+   "title": "contrôler",
+   "detail": "Contrôler la **qualité** : le style du code, la couverture des tests, les failles connues."
+  },
+  {
+   "id": "p-dep",
+   "kind": "node",
+   "at": [
+    11.7,
+    0
+   ],
+   "tone": "b",
+   "size": [
+    5.4,
+    2.8,
+    1
+   ],
+   "title": "livrer"
+  },
+  {
+   "id": "p-push",
+   "kind": "node",
+   "at": [
+    -11.7,
+    -5
+   ],
+   "tone": "v",
+   "size": [
+    5.4,
+    2.4,
+    1
+   ],
+   "title": "git push"
+  }
+ ],
+ "steps": [
+  {
+   "id": "ci",
+   "label": "Intégrer",
+   "title": "Chaque changement, vérifié",
+   "body": [
+    "Deux personnes envoient leurs changements, souvent."
+   ],
+   "show": [
+    "c-d1",
+    "c-d2",
+    "c-ci",
+    "c-main"
+   ],
+   "links": [
+    {
+     "from": "c-d1",
+     "to": "c-ci"
+    },
+    {
+     "from": "c-d2",
+     "to": "c-ci"
+    },
+    {
+     "from": "c-ci",
+     "to": "c-main"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "send",
+     "path": [
+      "c-d1",
+      "c-ci",
+      "c-main"
+     ],
+     "label": "changement",
+     "explain": [
+      "Le poste 1 envoie un **petit changement** ; la CI le construit et le teste.",
+      "Les tests passent : le changement **rejoint** le code commun."
+     ]
+    },
+    {
+     "do": "send",
+     "path": [
+      "c-d2",
+      "c-ci"
+     ],
+     "label": "changement",
+     "explain": [
+      "Le poste 2 envoie le sien, vérifié de la même façon."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-ci",
+       "tone": "r",
+       "sub": "test en échec"
+      }
+     ],
+     "say": "Un test **échoue** : le changement casse quelque chose."
+    },
+    {
+     "do": "send",
+     "path": [
+      "c-ci",
+      "c-d2"
+     ],
+     "label": "à corriger",
+     "explain": [
+      "La personne le sait **en quelques minutes**, et corrige tant que c'est frais."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-ci",
+       "tone": "b",
+       "sub": "construire, tester"
+      },
+      {
+       "id": "c-main",
+       "tone": "y"
+      }
+     ],
+     "say": "Le code commun reste **toujours en état de marche**."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "livraison",
+   "label": "Livrer ou déployer",
+   "title": "Livraison continue, déploiement continu",
+   "body": [
+    "La différence tient à la dernière marche."
+   ],
+   "show": [
+    "k-ci",
+    "k-ver",
+    "k-gate",
+    "k-prod"
+   ],
+   "links": [
+    {
+     "from": "k-ci",
+     "to": "k-ver"
+    },
+    {
+     "from": "k-ver",
+     "to": "k-gate"
+    },
+    {
+     "from": "k-gate",
+     "to": "k-prod"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "send",
+     "path": [
+      "k-ci",
+      "k-ver"
+     ],
+     "label": "changement",
+     "explain": [
+      "Chaque changement vérifié devient une **version prête** à déployer."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "k-gate",
+       "tone": "y"
+      }
+     ],
+     "say": "**Livraison continue** : la version attend qu'un **humain** décide."
+    },
+    {
+     "do": "send",
+     "path": [
+      "k-ver",
+      "k-gate",
+      "k-prod"
+     ],
+     "label": "version",
+     "explain": [
+      "La version est prête ; quelqu'un valide.",
+      "Elle part en production **quand on l'a choisi**."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "k-gate",
+       "tone": "b",
+       "title": "automatique",
+       "sub": "si tests réussis"
+      }
+     ],
+     "say": "**Déploiement continu** : la décision devient **automatique**."
+    },
+    {
+     "do": "send",
+     "path": [
+      "k-ci",
+      "k-ver",
+      "k-gate",
+      "k-prod"
+     ],
+     "label": "changement",
+     "explain": [
+      "Un changement vérifié…",
+      "…passe la marche sans attendre…",
+      "…et arrive en production en quelques minutes."
+     ]
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "pipeline",
+   "label": "Le pipeline",
+   "title": "Des étapes qui s'enchaînent, ou s'arrêtent",
+   "body": [
+    "Le pipeline est écrit dans un fichier du dépôt."
+   ],
+   "show": [
+    "p-push",
+    "p-build",
+    "p-test",
+    "p-qual",
+    "p-dep"
+   ],
+   "links": [
+    {
+     "from": "p-push",
+     "to": "p-build"
+    },
+    {
+     "from": "p-build",
+     "to": "p-test"
+    },
+    {
+     "from": "p-test",
+     "to": "p-qual"
+    },
+    {
+     "from": "p-qual",
+     "to": "p-dep"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "send",
+     "path": [
+      "p-push",
+      "p-build",
+      "p-test",
+      "p-qual",
+      "p-dep"
+     ],
+     "label": "changement",
+     "explain": [
+      "Un `git push` **déclenche** le pipeline.",
+      "On **construit** l'application.",
+      "On la **teste**.",
+      "On **contrôle** sa qualité ; tout est vert, on livre."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "p-dep",
+       "tone": "g"
+      }
+     ],
+     "say": "Un autre changement arrive…"
+    },
+    {
+     "do": "send",
+     "path": [
+      "p-push",
+      "p-build",
+      "p-test"
+     ],
+     "label": "changement",
+     "explain": [
+      "Construit, puis testé…",
+      "…et un test échoue."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "p-test",
+       "tone": "r",
+       "sub": "échec"
+      },
+      {
+       "id": "p-qual",
+       "dim": true
+      },
+      {
+       "id": "p-dep",
+       "dim": true
+      }
+     ],
+     "say": "Une étape **échoue** : les suivantes **ne se lancent pas**."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  }
+ ]
+}
