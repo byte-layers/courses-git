@@ -96,18 +96,25 @@ step_a = {
 }
 
 # ---------- 3. Où tournent les runners
+# Trois planches côte à côte : gitlab.com et ses runners, votre runner pour gitlab.com, puis GitLab CE installé
+# chez vous avec vos runners (retour de Boris du 2026-12-07 : montrer aussi le cas tout chez vous).
 h_ents = [
-    ent("h-com", "layer", (-8.5, 0), (15, 13), "n", title="chez GitLab", sub="gitlab.com"),
-    ent("h-gl", "node", (0, -2.4), (11, 2.6), "b", parent="h-com", title="gitlab.com"),
-    ent("h-run", "node", (0, 3.2), (11, 2.6), "g", parent="h-com", title="runner hébergé", sub="saas-linux-small-amd64",
+    ent("h-com", "layer", (-11, 0), (10.5, 13), "n", title="chez GitLab", sub="gitlab.com"),
+    ent("h-gl", "node", (0, -2.4), (9, 2.6), "b", parent="h-com", title="gitlab.com", sub="l'instance"),
+    ent("h-run", "node", (0, 3.2), (9, 2.6), "g", parent="h-com", title="runner hébergé", sub="saas-linux-small-amd64",
         detail="Les **runners hébergés** de gitlab.com : rien à installer, mais des minutes de calcul comptées par mois."),
-    ent("h-you", "layer", (8.5, 0), (15, 13), "n", title="chez vous", sub="votre machine"),
-    ent("h-mine", "node", (0, 0.4), (11, 2.6), "g", parent="h-you", title="runner à vous", sub="tag « local »",
+    ent("h-you", "layer", (0, 0), (10.5, 13), "n", title="chez vous", sub="votre machine"),
+    ent("h-mine", "node", (0, 0.4), (9, 2.6), "g", parent="h-you", title="runner à vous", sub="tag « local »",
         detail="Un runner que vous installez : il exécute les jobs sur **votre** machine, avec votre réseau et vos outils."),
+    ent("h-self", "layer", (11, 0), (10.5, 13), "n", title="tout chez vous", sub="vos serveurs"),
+    ent("h-ce", "node", (0, -2.4), (9, 2.6), "b", parent="h-self", title="votre instance", sub="GitLab CE",
+        detail="**GitLab CE**, la version libre (ou **EE**, commerciale), installée sur vos serveurs : à vous de l'entretenir."),
+    ent("h-ce-run", "node", (0, 3.2), (9, 2.6), "g", parent="h-self", title="vos runners", sub="sur vos machines",
+        detail="Les runners hébergés ne servent que gitlab.com : une instance installée chez vous n'a que les runners que vous lui donnez."),
 ]
 step_h = {
     "id": "hebergement", "label": "Où ça tourne", "title": "Les runners de GitLab, ou les vôtres",
-    "body": ["Un même projet peut confier ses jobs aux runners de GitLab ou à un runner installé chez vous."],
+    "body": ["Sur gitlab.com, les jobs vont aux runners de GitLab ou au vôtre ; une instance installée chez vous n'a que les vôtres."],
     "show": ["h-com", "h-gl", "h-run"],
     "links": [L("h-run", "h-gl")],
     "script": [
@@ -119,6 +126,11 @@ step_h = {
         wait(700),
         scene(say="Les **tags** orientent : `test` demande le tag « local » et part chez vous ; `lint`, sans tag, part sur un runner hébergé.",
               set=[{"id": "h-mine", "tone": "y", "sub": "prend test (tag local)"}, {"id": "h-run", "tone": "y", "sub": "prend lint (sans tag)"}]),
+        wait(1500),
+        scene(say="Si vous installez **GitLab CE** chez vous, les runners hébergés n'y viennent pas : ce sont **vos runners** qui prennent les jobs.",
+              show=["h-self", "h-ce", "h-ce-run"], link=[L("h-ce-run", "h-ce")],
+              set=[{"id": "h-mine", "tone": "g", "sub": "tag « local »"}, {"id": "h-run", "tone": "g", "sub": "saas-linux-small-amd64"},
+                   {"id": "h-ce-run", "tone": "y"}]),
         wait(3000),
     ],
 }

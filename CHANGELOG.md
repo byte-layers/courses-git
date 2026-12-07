@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-architecture v3 — 2026-12-07
+
+- Section 3 : la scène « Où ça tourne » gagne une troisième planche, « tout chez vous » : GitLab CE installé sur vos serveurs avec vos runners (retour de Boris) ; le texte le dit aussi et renvoie à la section 6.
+
 ## gitlab-architecture v2 — 2026-12-07
 
 - Section 6 : la scène « Instance et runners » n'est plus une matrice (case « pas proposé » et en-têtes de colonne mal lus, retour de Boris) ; trois lignes, chacune l'instance à gauche et le runner qui vient la chercher à droite.

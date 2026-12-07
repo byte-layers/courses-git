@@ -58,7 +58,7 @@ lesson: assets/gitlab-architecture.scene.json
 step: hebergement
 ```
 
-Les **runners hébergés** de gitlab.com tournent chez GitLab : rien à installer, mais des minutes de calcul comptées chaque mois. Un **runner à vous**, comme celui de l'équipe de la calculatrice, tourne sur votre machine : il atteint votre réseau et vos outils, et ses minutes ne sont pas comptées. Les deux peuvent servir le même projet ; les **tags** de chaque job décident lequel le prend.
+Les **runners hébergés** de gitlab.com tournent chez GitLab : rien à installer, mais des minutes de calcul comptées chaque mois. Un **runner à vous**, comme celui de l'équipe de la calculatrice, tourne sur votre machine : il atteint votre réseau et vos outils, et ses minutes ne sont pas comptées. Les deux peuvent servir le même projet ; les **tags** de chaque job décident lequel le prend. Si vous installez GitLab chez vous (**GitLab CE**, la version libre), les runners hébergés n'y viennent pas : seuls vos runners prennent les jobs. La section 6 reprend ces trois cas.
 
 ## 4 - Instance, groupe, projet : la portée d'un runner
 
