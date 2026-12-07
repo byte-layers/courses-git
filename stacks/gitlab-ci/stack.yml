@@ -11,6 +11,7 @@ layers:
       - { slug: gitlab-runner, role: read-first }
       - { slug: gitlab-architecture }
       - { slug: runner-executors }
+      - { slug: runner-configuration }
   - title: "Premier pipeline"
     summary: "Écrire et découper un pipeline"
     contents:

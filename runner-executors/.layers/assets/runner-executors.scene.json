@@ -7,61 +7,147 @@
  "legend": [
   {
    "tone": "g",
-   "label": "runner"
+   "label": "runner, avantage"
   },
   {
    "tone": "b",
-   "label": "job, conteneur"
+   "label": "job, executor"
   },
   {
    "tone": "v",
-   "label": "fichier, stockage"
+   "label": "outils, montage"
   },
   {
    "tone": "r",
-   "label": "risque"
+   "label": "inconvénient"
   }
  ],
  "entities": [
+  {
+   "id": "q-gl",
+   "kind": "node",
+   "at": [
+    0,
+    -7
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.4,
+    1
+   ],
+   "title": "GitLab",
+   "sub": "les jobs en attente"
+  },
+  {
+   "id": "q-host",
+   "kind": "layer",
+   "at": [
+    0,
+    2
+   ],
+   "tone": "n",
+   "size": [
+    30,
+    12,
+    1
+   ],
+   "title": "là où vit le runner",
+   "sub": "machine, VM ou conteneur"
+  },
+  {
+   "id": "q-run",
+   "kind": "node",
+   "at": [
+    -8,
+    -1
+   ],
+   "tone": "g",
+   "size": [
+    10,
+    2.8,
+    1
+   ],
+   "in": "q-host",
+   "title": "runner",
+   "sub": "prend les jobs",
+   "detail": "Le **runner** est un programme : il demande du travail à GitLab et rend les résultats."
+  },
+  {
+   "id": "q-sh",
+   "kind": "node",
+   "at": [
+    -8,
+    3.5
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.6,
+    1
+   ],
+   "in": "q-host",
+   "title": "job",
+   "sub": "executor shell",
+   "detail": "Avec `shell`, le job tourne au même endroit que le runner, avec les mêmes outils."
+  },
+  {
+   "id": "q-dk",
+   "kind": "node",
+   "at": [
+    8,
+    1.2
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.6,
+    1
+   ],
+   "in": "q-host",
+   "title": "job",
+   "sub": "executor docker : un conteneur",
+   "detail": "Avec `docker`, le runner lance un **conteneur neuf** pour le job, depuis l'image que le job demande."
+  },
   {
    "id": "w-m",
    "kind": "layer",
    "at": [
     -11,
-    0
+    0.5
    ],
    "tone": "n",
    "size": [
     10,
-    10,
+    15,
     1
    ],
    "title": "une machine"
   },
   {
-   "id": "w-rm",
+   "id": "w-m-r",
    "kind": "node",
    "at": [
     0,
-    -1.2
+    -3.6
    ],
    "tone": "g",
    "size": [
     8,
-    2.8,
+    2.6,
     1
    ],
    "in": "w-m",
    "title": "runner",
-   "sub": "installé sur le système",
-   "detail": "Le runner est un service du système : il voit tout ce qui est installé sur la machine."
+   "sub": "service du système",
+   "detail": "Le runner est un service de la machine."
   },
   {
-   "id": "w-xm",
+   "id": "w-m-t",
    "kind": "node",
    "at": [
     0,
-    2.6
+    0.4
    ],
    "tone": "v",
    "size": [
@@ -70,49 +156,49 @@
     1
    ],
    "in": "w-m",
-   "title": "node, git, docker…",
-   "sub": "outils de la machine",
-   "detail": "Les jobs voient et utilisent ces outils, et peuvent les modifier."
+   "title": "outils de la machine",
+   "sub": "node, git, docker…",
+   "detail": "Un job `shell` utilise les outils installés sur la machine, et peut les modifier pour les suivants."
   },
   {
    "id": "w-v",
    "kind": "layer",
    "at": [
     0,
-    0
+    0.5
    ],
    "tone": "n",
    "size": [
     10,
-    10,
+    15,
     1
    ],
    "title": "une VM"
   },
   {
-   "id": "w-rv",
+   "id": "w-v-r",
    "kind": "node",
    "at": [
     0,
-    -1.2
+    -3.6
    ],
    "tone": "g",
    "size": [
     8,
-    2.8,
+    2.6,
     1
    ],
    "in": "w-v",
    "title": "runner",
-   "sub": "dans une machine virtuelle",
-   "detail": "Une **VM** isole le runner du reste ; on la recrée à l'identique si elle se dégrade."
+   "sub": "service de la VM",
+   "detail": "Le runner est un service de la VM, isolée de la machine qui la porte."
   },
   {
-   "id": "w-xv",
+   "id": "w-v-t",
    "kind": "node",
    "at": [
     0,
-    2.6
+    0.4
    ],
    "tone": "v",
    "size": [
@@ -121,49 +207,49 @@
     1
    ],
    "in": "w-v",
-   "title": "image de VM",
-   "sub": "recréée à l'identique",
-   "detail": "La VM se reconstruit depuis son image : rien ne déborde sur la machine qui la porte."
+   "title": "outils de la VM",
+   "sub": "node, git, docker…",
+   "detail": "Les mêmes outils que sur une machine, mais dans une VM qu'on recrée à l'identique depuis son image."
   },
   {
    "id": "w-c",
    "kind": "layer",
    "at": [
     11,
-    0
+    0.5
    ],
    "tone": "n",
    "size": [
     10,
-    10,
+    15,
     1
    ],
    "title": "un conteneur"
   },
   {
-   "id": "w-rc",
+   "id": "w-c-r",
    "kind": "node",
    "at": [
     0,
-    -1.2
+    -3.6
    ],
    "tone": "g",
    "size": [
     8,
-    2.8,
+    2.6,
     1
    ],
    "in": "w-c",
    "title": "runner",
    "sub": "image gitlab-runner",
-   "detail": "Le runner tourne dans un conteneur : sa configuration vient d'un dossier **monté** depuis l'hôte."
+   "detail": "Le runner tourne dans un conteneur, lancé depuis l'image `gitlab/gitlab-runner`."
   },
   {
-   "id": "w-xc",
+   "id": "w-c-t",
    "kind": "node",
    "at": [
     0,
-    2.6
+    0.4
    ],
    "tone": "v",
    "size": [
@@ -172,90 +258,107 @@
     1
    ],
    "in": "w-c",
-   "title": "config.toml, données",
-   "sub": "montées depuis l'hôte",
-   "detail": "Sans montage, la configuration disparaît avec le conteneur."
+   "title": "outils de l'image",
+   "sub": "peu d'outils",
+   "detail": "Un job `shell` ne voit que l'image du runner, pas les outils de l'hôte."
+  },
+  {
+   "id": "w-c-m",
+   "kind": "node",
+   "at": [
+    0,
+    4.4
+   ],
+   "tone": "v",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "w-c",
+   "title": "montés depuis l'hôte",
+   "sub": "config, docker.sock",
+   "detail": "La configuration et le **socket Docker** de l'hôte entrent par des **montages**. Avec le socket, le runner lance les conteneurs des jobs sur l'hôte : c'est l'installation de la documentation."
   },
   {
    "id": "e-run",
    "kind": "node",
    "at": [
     0,
-    -6
+    -7.5
    ],
    "tone": "g",
    "size": [
     9,
-    2.8,
+    2.6,
     1
    ],
    "title": "runner",
    "sub": "config.toml : executor"
   },
   {
-   "id": "e-sh",
-   "kind": "node",
+   "id": "e-act",
+   "kind": "layer",
    "at": [
-    -13.2,
-    2
+    -5.5,
+    2.5
    ],
-   "tone": "b",
+   "tone": "n",
    "size": [
-    6,
-    3,
+    21,
+    12,
     1
    ],
-   "title": "shell",
-   "sub": "sur la machine du runner",
-   "detail": "Les commandes tournent directement sur la machine du runner, avec ses outils. En maintenance chez GitLab."
+   "title": "évoluent"
   },
   {
-   "id": "e-ssh",
-   "kind": "node",
+   "id": "e-mnt",
+   "kind": "layer",
    "at": [
-    -6.6,
-    2
+    11.5,
+    2.5
    ],
-   "tone": "b",
+   "tone": "n",
    "size": [
-    6,
-    3,
+    10,
+    12,
     1
    ],
-   "title": "ssh",
-   "sub": "sur une autre machine",
-   "detail": "Le runner se connecte en SSH à une autre machine et y lance les commandes. En maintenance."
+   "title": "en maintenance",
+   "sub": "correctifs de sécurité"
   },
   {
    "id": "e-dk",
    "kind": "node",
    "at": [
-    0.0,
-    2
+    -5,
+    -2
    ],
    "tone": "b",
    "size": [
-    6,
-    3,
+    9,
+    2.8,
     1
    ],
+   "in": "e-act",
    "title": "docker",
    "sub": "un conteneur par job",
-   "detail": "Chaque job tourne dans un **conteneur neuf**, créé à partir de l'image choisie par le job."
+   "detail": "Chaque job tourne dans un **conteneur isolé**, créé à partir de l'image choisie par le job."
   },
   {
    "id": "e-k8s",
    "kind": "node",
    "at": [
-    6.599999999999998,
-    2
+    5,
+    -2
    ],
    "tone": "b",
    "size": [
-    6,
-    3,
+    9,
+    2.8,
     1
    ],
+   "in": "e-act",
    "title": "kubernetes",
    "sub": "un pod par job",
    "detail": "Chaque job devient un **pod** dans un cluster Kubernetes."
@@ -264,466 +367,622 @@
    "id": "e-as",
    "kind": "node",
    "at": [
-    13.2,
-    2
+    -5,
+    3
    ],
    "tone": "b",
    "size": [
-    6,
-    3,
+    9,
+    2.8,
     1
    ],
+   "in": "e-act",
    "title": "docker-autoscaler",
+   "sub": "des machines à la demande",
+   "detail": "Le runner crée des machines quand les jobs s'accumulent, et lance les jobs en conteneurs dessus."
+  },
+  {
+   "id": "e-in",
+   "kind": "node",
+   "at": [
+    5,
+    3
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.8,
+    1
+   ],
+   "in": "e-act",
+   "title": "instance",
    "sub": "des VM à la demande",
-   "detail": "Le runner crée des machines quand les jobs s'accumulent, et les détruit après."
+   "detail": "Le runner crée des VM ; avec `max_use_count = 1`, chaque job a la sienne, entière."
   },
   {
-   "id": "c-host",
-   "kind": "layer",
-   "at": [
-    0,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    31,
-    13,
-    1
-   ],
-   "title": "l'hôte"
-  },
-  {
-   "id": "c-file",
-   "kind": "node",
-   "at": [
-    -9,
-    1
-   ],
-   "tone": "v",
-   "size": [
-    10,
-    3,
-    1
-   ],
-   "in": "c-host",
-   "title": "config.toml",
-   "sub": "/srv/gitlab-runner",
-   "detail": "Le fichier vit sur l'hôte : il survit quand on recrée le conteneur du runner."
-  },
-  {
-   "id": "c-ctr",
-   "kind": "layer",
-   "at": [
-    7,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    14,
-    11.5,
-    1
-   ],
-   "in": "c-host",
-   "title": "conteneur gitlab-runner"
-  },
-  {
-   "id": "c-in",
+   "id": "e-sh",
    "kind": "node",
    "at": [
     0,
-    -1.3
-   ],
-   "tone": "v",
-   "size": [
-    11,
-    3,
-    1
-   ],
-   "in": "c-ctr",
-   "title": "config.toml",
-   "sub": "/etc/gitlab-runner",
-   "detail": "Le même fichier, vu de l'intérieur du conteneur grâce au montage."
-  },
-  {
-   "id": "c-run",
-   "kind": "node",
-   "at": [
-    0,
-    3.8
-   ],
-   "tone": "g",
-   "size": [
-    11,
-    2.4,
-    1
-   ],
-   "in": "c-ctr",
-   "title": "runner"
-  },
-  {
-   "id": "n-net",
-   "kind": "layer",
-   "at": [
-    -7,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    17,
-    13,
-    1
-   ],
-   "title": "réseau du job"
-  },
-  {
-   "id": "n-job",
-   "kind": "node",
-   "at": [
-    0,
-    -2.5
-   ],
-   "tone": "b",
-   "size": [
-    11,
-    2.8,
-    1
-   ],
-   "in": "n-net",
-   "title": "job test",
-   "sub": "localhost = lui-même",
-   "detail": "Dans le conteneur du job, `localhost` désigne le job lui-même, pas l'hôte ni un autre conteneur."
-  },
-  {
-   "id": "n-pg",
-   "kind": "node",
-   "at": [
-    0,
-    3.5
-   ],
-   "tone": "b",
-   "size": [
-    11,
-    2.8,
-    1
-   ],
-   "in": "n-net",
-   "title": "service postgres",
-   "sub": "nom d'hôte : postgres",
-   "detail": "Un **service** déclaré dans le job : un conteneur à côté, joignable par son nom."
-  },
-  {
-   "id": "n-cmp",
-   "kind": "layer",
-   "at": [
-    11,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    12,
-    13,
-    1
-   ],
-   "title": "réseau « outils »",
-   "sub": "network_mode"
-  },
-  {
-   "id": "n-api",
-   "kind": "node",
-   "at": [
-    0,
-    1.5
-   ],
-   "tone": "b",
-   "size": [
-    9,
-    2.8,
-    1
-   ],
-   "in": "n-cmp",
-   "title": "api-fictive",
-   "sub": "déjà lancée",
-   "detail": "Un conteneur lancé à part, par exemple avec Compose. `network_mode` place les jobs sur son réseau."
-  },
-  {
-   "id": "k-a",
-   "kind": "layer",
-   "at": [
-    -9,
-    -1
-   ],
-   "tone": "n",
-   "size": [
-    13,
-    10,
-    1
-   ],
-   "title": "hôte A"
-  },
-  {
-   "id": "k-ra",
-   "kind": "node",
-   "at": [
-    0,
-    -1.5
-   ],
-   "tone": "g",
-   "size": [
-    9,
-    2.4,
-    1
-   ],
-   "in": "k-a",
-   "title": "runner A"
-  },
-  {
-   "id": "k-ca",
-   "kind": "node",
-   "at": [
-    0,
-    2.5
-   ],
-   "tone": "v",
-   "size": [
-    9,
-    2.6,
-    1
-   ],
-   "in": "k-a",
-   "title": "cache local",
-   "sub": "volume Docker",
-   "detail": "Sans réglage, le cache d'un runner Docker reste dans un volume de **sa** machine."
-  },
-  {
-   "id": "k-b",
-   "kind": "layer",
-   "at": [
-    9,
-    -1
-   ],
-   "tone": "n",
-   "size": [
-    13,
-    10,
-    1
-   ],
-   "title": "hôte B"
-  },
-  {
-   "id": "k-rb",
-   "kind": "node",
-   "at": [
-    0,
-    -1.5
-   ],
-   "tone": "g",
-   "size": [
-    9,
-    2.4,
-    1
-   ],
-   "in": "k-b",
-   "title": "runner B"
-  },
-  {
-   "id": "k-cb",
-   "kind": "node",
-   "at": [
-    0,
-    2.5
-   ],
-   "tone": "v",
-   "size": [
-    9,
-    2.6,
-    1
-   ],
-   "in": "k-b",
-   "title": "cache local",
-   "sub": "vide"
-  },
-  {
-   "id": "k-s3",
-   "kind": "node",
-   "at": [
-    0,
-    7.5
-   ],
-   "tone": "v",
-   "size": [
-    13,
-    2.6,
-    1
-   ],
-   "title": "cache distribué",
-   "sub": "S3, GCS ou Azure",
-   "detail": "Un stockage partagé, déclaré dans `[runners.cache]` : tous les runners y lisent et y écrivent."
-  },
-  {
-   "id": "s-sock",
-   "kind": "layer",
-   "at": [
-    -8.5,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    16,
-    14,
-    1
-   ],
-   "title": "socket monté",
-   "sub": "docker.sock"
-  },
-  {
-   "id": "s-d",
-   "kind": "node",
-   "at": [
-    0,
-    -3.5
-   ],
-   "tone": "n",
-   "size": [
-    12,
-    2.4,
-    1
-   ],
-   "in": "s-sock",
-   "title": "démon Docker de l'hôte"
-  },
-  {
-   "id": "s-job",
-   "kind": "node",
-   "at": [
-    -3.2,
-    1
-   ],
-   "tone": "b",
-   "size": [
-    5.4,
-    2.6,
-    1
-   ],
-   "in": "s-sock",
-   "title": "job"
-  },
-  {
-   "id": "s-new",
-   "kind": "node",
-   "at": [
-    3.2,
-    1
-   ],
-   "tone": "b",
-   "size": [
-    5.4,
-    2.6,
-    1
-   ],
-   "in": "s-sock",
-   "title": "conteneur",
-   "sub": "frère du job",
-   "detail": "Le conteneur créé par le job est lancé par le démon de l'hôte : il est **frère** du job et du runner, pas son enfant."
-  },
-  {
-   "id": "s-run",
-   "kind": "node",
-   "at": [
-    0,
-    5
-   ],
-   "tone": "g",
-   "size": [
-    12,
-    2.4,
-    1
-   ],
-   "in": "s-sock",
-   "title": "runner et autres jobs",
-   "detail": "Ils tournent sur le même démon : un job peut les voir, les arrêter ou les supprimer."
-  },
-  {
-   "id": "s-dind",
-   "kind": "layer",
-   "at": [
-    8.5,
-    0.5
-   ],
-   "tone": "n",
-   "size": [
-    16,
-    14,
-    1
-   ],
-   "title": "Docker in Docker",
-   "sub": "privileged"
-  },
-  {
-   "id": "s-job2",
-   "kind": "node",
-   "at": [
-    0,
-    -3.5
-   ],
-   "tone": "b",
-   "size": [
-    12,
-    2.4,
-    1
-   ],
-   "in": "s-dind",
-   "title": "job"
-  },
-  {
-   "id": "s-svc",
-   "kind": "layer",
-   "at": [
-    0,
-    2.5
-   ],
-   "tone": "n",
-   "size": [
-    13,
-    6.5,
-    1
-   ],
-   "in": "s-dind",
-   "title": "service docker:dind"
-  },
-  {
-   "id": "s-new2",
-   "kind": "node",
-   "at": [
-    0,
-    0.8
+    -2
    ],
    "tone": "b",
    "size": [
     8,
+    2.8,
+    1
+   ],
+   "in": "e-mnt",
+   "title": "shell",
+   "sub": "sur la machine du runner",
+   "detail": "Les commandes tournent directement sur la machine du runner, avec ses outils. En maintenance."
+  },
+  {
+   "id": "e-ssh",
+   "kind": "node",
+   "at": [
+    0,
+    3
+   ],
+   "tone": "b",
+   "size": [
+    8,
+    2.8,
+    1
+   ],
+   "in": "e-mnt",
+   "title": "ssh",
+   "sub": "sur une autre machine",
+   "detail": "Le runner se connecte en SSH à une machine qui a Git et Bash, et y lance les commandes. En maintenance."
+  },
+  {
+   "id": "st-1",
+   "kind": "layer",
+   "at": [
+    0,
+    -8.0
+   ],
+   "tone": "n",
+   "size": [
+    32,
+    3.8,
+    1
+   ],
+   "title": "runner sur une VM, executor shell"
+  },
+  {
+   "id": "st-1-p",
+   "kind": "node",
+   "at": [
+    -5.5,
+    0.4
+   ],
+   "tone": "g",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-1",
+   "title": "pas de Docker à installer",
+   "sub": "les outils de la VM, tout simplement",
+   "detail": "Le runner exécute les commandes directement : les outils déjà installés suffisent."
+  },
+  {
+   "id": "st-1-c",
+   "kind": "node",
+   "at": [
+    8.5,
+    0.4
+   ],
+   "tone": "r",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-1",
+   "title": "jobs mal isolés",
+   "sub": "ils voient le jeton et le code des autres",
+   "detail": "La documentation GitLab juge l'executor `shell` **peu sûr** : les jobs tournent sous le même utilisateur, sans isolation, et peuvent lire le code d'autres projets."
+  },
+  {
+   "id": "st-2",
+   "kind": "layer",
+   "at": [
+    0,
+    -3.9000000000000004
+   ],
+   "tone": "n",
+   "size": [
+    32,
+    3.8,
+    1
+   ],
+   "title": "runner sur une VM, executor docker"
+  },
+  {
+   "id": "st-2-p",
+   "kind": "node",
+   "at": [
+    -5.5,
+    0.4
+   ],
+   "tone": "g",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-2",
+   "title": "un conteneur par job",
+   "sub": "chaque job choisit son image",
+   "detail": "Chaque job part d'un conteneur neuf, depuis l'image qu'il demande : rien ne traîne d'un job à l'autre."
+  },
+  {
+   "id": "st-2-c",
+   "kind": "node",
+   "at": [
+    8.5,
+    0.4
+   ],
+   "tone": "r",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-2",
+   "title": "Docker à entretenir",
+   "sub": "sur la VM, en plus du runner",
+   "detail": "L'executor `docker` demande Docker installé sur la machine du runner."
+  },
+  {
+   "id": "st-3",
+   "kind": "layer",
+   "at": [
+    0,
+    0.1999999999999993
+   ],
+   "tone": "n",
+   "size": [
+    32,
+    3.8,
+    1
+   ],
+   "title": "runner en conteneur, executor docker"
+  },
+  {
+   "id": "st-3-p",
+   "kind": "node",
+   "at": [
+    -5.5,
+    0.4
+   ],
+   "tone": "g",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-3",
+   "title": "installé en une commande",
+   "sub": "mis à jour en changeant d'image",
+   "detail": "Le runner lui-même est une image : `gitlab/gitlab-runner`. Mettre à jour, c'est changer de version d'image."
+  },
+  {
+   "id": "st-3-c",
+   "kind": "node",
+   "at": [
+    8.5,
+    0.4
+   ],
+   "tone": "r",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-3",
+   "title": "socket de l'hôte monté",
+   "sub": "le runner pilote le Docker de l'hôte",
+   "detail": "Pour lancer les conteneurs des jobs, le runner reçoit le socket Docker de l'hôte : il a la main sur tout le Docker de l'hôte."
+  },
+  {
+   "id": "st-4",
+   "kind": "layer",
+   "at": [
+    0,
+    4.299999999999999
+   ],
+   "tone": "n",
+   "size": [
+    32,
+    3.8,
+    1
+   ],
+   "title": "executor kubernetes"
+  },
+  {
+   "id": "st-4-p",
+   "kind": "node",
+   "at": [
+    -5.5,
+    0.4
+   ],
+   "tone": "g",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-4",
+   "title": "un pod par job",
+   "sub": "dans un cluster déjà là",
+   "detail": "Le runner crée un **pod** par job dans le cluster."
+  },
+  {
+   "id": "st-4-c",
+   "kind": "node",
+   "at": [
+    8.5,
+    0.4
+   ],
+   "tone": "r",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-4",
+   "title": "un cluster à opérer",
+   "sub": "et ses droits à régler",
+   "detail": "Il faut un cluster, et régler ce que le runner a le droit d'y créer."
+  },
+  {
+   "id": "st-5",
+   "kind": "layer",
+   "at": [
+    0,
+    8.399999999999999
+   ],
+   "tone": "n",
+   "size": [
+    32,
+    3.8,
+    1
+   ],
+   "title": "executor docker-autoscaler"
+  },
+  {
+   "id": "st-5-p",
+   "kind": "node",
+   "at": [
+    -5.5,
+    0.4
+   ],
+   "tone": "g",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-5",
+   "title": "des machines à la demande",
+   "sub": "selon le nombre de jobs",
+   "detail": "Le runner crée des machines quand les jobs s'accumulent, et les détruit après."
+  },
+  {
+   "id": "st-5-c",
+   "kind": "node",
+   "at": [
+    8.5,
+    0.4
+   ],
+   "tone": "r",
+   "size": [
+    12.5,
+    2.2,
+    1
+   ],
+   "in": "st-5",
+   "title": "un groupe de VM chez un cloud",
+   "sub": "et un cache distribué à prévoir",
+   "detail": "Il lui faut un groupe d'instances chez un cloud ; un job qui change de machine retrouve son cache seulement s'il est distribué."
+  },
+  {
+   "id": "si-1",
+   "kind": "node",
+   "at": [
+    -6,
+    -8.5
+   ],
+   "tone": "n",
+   "size": [
+    17,
     2.4,
     1
    ],
-   "in": "s-svc",
-   "title": "conteneur",
-   "sub": "enfant",
-   "detail": "Le conteneur naît **dans** le service `docker:dind`, un démon Docker à part, qui demande le mode `privileged`."
+   "title": "une équipe, un serveur, des jobs variés"
+  },
+  {
+   "id": "si-1-e",
+   "kind": "node",
+   "at": [
+    10,
+    -8.5
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "docker",
+   "detail": "Le cas le plus courant : un conteneur neuf par job, une image par job."
+  },
+  {
+   "id": "si-2",
+   "kind": "node",
+   "at": [
+    -6,
+    -5.1
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    2.4,
+    1
+   ],
+   "title": "des images à construire"
+  },
+  {
+   "id": "si-2-e",
+   "kind": "node",
+   "at": [
+    10,
+    -5.1
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "docker",
+   "detail": "Avec `docker`, puis un outil de build sans démon ou un réglage Docker du runner (bit suivant)."
+  },
+  {
+   "id": "si-3",
+   "kind": "node",
+   "at": [
+    -6,
+    -1.7000000000000002
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    2.4,
+    1
+   ],
+   "title": "un nombre de jobs qui varie beaucoup"
+  },
+  {
+   "id": "si-3-e",
+   "kind": "node",
+   "at": [
+    10,
+    -1.7000000000000002
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "docker-autoscaler",
+   "detail": "La documentation le destine aux charges qui varient."
+  },
+  {
+   "id": "si-4",
+   "kind": "node",
+   "at": [
+    -6,
+    1.6999999999999993
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    2.4,
+    1
+   ],
+   "title": "un cluster Kubernetes déjà en place"
+  },
+  {
+   "id": "si-4-e",
+   "kind": "node",
+   "at": [
+    10,
+    1.6999999999999993
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "kubernetes",
+   "detail": "La documentation le destine aux environnements cloud-native."
+  },
+  {
+   "id": "si-5",
+   "kind": "node",
+   "at": [
+    -6,
+    5.1
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    2.4,
+    1
+   ],
+   "title": "un job qui a besoin de l'hôte entier"
+  },
+  {
+   "id": "si-5-e",
+   "kind": "node",
+   "at": [
+    10,
+    5.1
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "instance",
+   "detail": "Des VM créées à la demande ; avec `max_use_count = 1`, une VM entière par job."
+  },
+  {
+   "id": "si-6",
+   "kind": "node",
+   "at": [
+    -6,
+    8.5
+   ],
+   "tone": "n",
+   "size": [
+    17,
+    2.4,
+    1
+   ],
+   "title": "des jobs sur une machine distante"
+  },
+  {
+   "id": "si-6-e",
+   "kind": "node",
+   "at": [
+    10,
+    8.5
+   ],
+   "tone": "b",
+   "size": [
+    10,
+    2.4,
+    1
+   ],
+   "title": "ssh",
+   "detail": "Le runner s'y connecte en SSH ; la machine doit avoir Git, Bash et le programme `gitlab-runner` pour les artefacts. En maintenance chez GitLab."
   }
  ],
  "steps": [
+  {
+   "id": "deux-questions",
+   "label": "Deux questions",
+   "title": "Où vit le runner, où tourne le job",
+   "body": [
+    "Le runner vit quelque part ; son executor décide où tourne chaque job."
+   ],
+   "show": [
+    "q-gl",
+    "q-host",
+    "q-run"
+   ],
+   "links": [
+    {
+     "from": "q-run",
+     "to": "q-gl"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "q-run",
+       "tone": "y"
+      }
+     ],
+     "say": "Première question : **où vit le runner**. Il demande du travail à GitLab depuis cet endroit."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "q-sh",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "q-run",
+       "to": "q-sh"
+      }
+     ],
+     "set": [
+      {
+       "id": "q-run",
+       "tone": "g"
+      }
+     ],
+     "say": "Seconde question : **où tourne le job**. Avec `shell`, au même endroit que le runner."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "q-dk",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "q-run",
+       "to": "q-dk"
+      }
+     ],
+     "set": [
+      {
+       "id": "q-sh",
+       "tone": "b"
+      }
+     ],
+     "say": "Avec `docker`, dans un **conteneur neuf** que le runner lance pour lui."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
   {
    "id": "lieu",
    "label": "Où l'installer",
    "title": "Machine, VM ou conteneur",
    "body": [
-    "Le même runner peut vivre à trois endroits ; chacun change ce que voient les jobs."
+    "Dans chaque colonne, la même question : avec quels outils tourne un job `shell` ?"
    ],
    "show": [
     "w-m",
-    "w-rm",
+    "w-m-r",
     "w-v",
-    "w-rv",
+    "w-v-r",
     "w-c",
-    "w-rc"
+    "w-c-r"
    ],
    "script": [
     {
@@ -733,76 +992,90 @@
     {
      "do": "scene",
      "show": [
-      "w-xm"
-     ],
-     "link": [
       {
-       "from": "w-rm",
-       "to": "w-xm"
-      }
-     ],
-     "set": [
-      {
-       "id": "w-rm",
+       "id": "w-m-t",
        "tone": "y"
       }
      ],
-     "say": "Sur une **machine** : le runner et ses jobs voient tous les outils installés."
+     "link": [
+      {
+       "from": "w-m-r",
+       "to": "w-m-t"
+      }
+     ],
+     "say": "Sur une **machine**, un job `shell` utilise les outils de la machine, sans rien qui le sépare du reste."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 800
     },
     {
      "do": "scene",
      "show": [
-      "w-xv"
+      {
+       "id": "w-v-t",
+       "tone": "y"
+      }
      ],
      "link": [
       {
-       "from": "w-xv",
-       "to": "w-rv"
+       "from": "w-v-r",
+       "to": "w-v-t"
       }
      ],
      "set": [
       {
-       "id": "w-rm",
-       "tone": "g"
-      },
-      {
-       "id": "w-rv",
-       "tone": "y"
+       "id": "w-m-t",
+       "tone": "v"
       }
      ],
-     "say": "Dans une **VM** : isolé, et recréé à l'identique depuis son image."
+     "say": "Dans une **VM**, ce sont les outils de la VM : la même chose, mais isolée et recréée à l'identique."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 800
     },
     {
      "do": "scene",
      "show": [
-      "w-xc"
+      {
+       "id": "w-c-t",
+       "tone": "y"
+      }
      ],
      "link": [
       {
-       "from": "w-xc",
-       "to": "w-rc",
-       "label": "monté"
+       "from": "w-c-r",
+       "to": "w-c-t"
       }
      ],
      "set": [
       {
-       "id": "w-rv",
-       "tone": "g"
-      },
+       "id": "w-v-t",
+       "tone": "v"
+      }
+     ],
+     "say": "Dans un **conteneur**, un job `shell` ne voit que l'image du runner."
+    },
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "show": [
       {
-       "id": "w-rc",
+       "id": "w-c-m",
        "tone": "y"
       }
      ],
-     "say": "Dans un **conteneur** : sa configuration et ses données viennent de l'hôte, par des **montages**."
+     "set": [
+      {
+       "id": "w-c-t",
+       "tone": "v"
+      }
+     ],
+     "say": "Le reste vient de l'hôte par des **montages** : la configuration, et le **socket Docker** pour lancer les jobs en conteneurs."
     },
     {
      "do": "wait",
@@ -818,7 +1091,19 @@
     "Le runner prend le job ; son executor choisit où les commandes s'exécutent."
    ],
    "show": [
-    "e-run"
+    "e-run",
+    "e-act",
+    "e-mnt"
+   ],
+   "links": [
+    {
+     "from": "e-run",
+     "to": "e-act"
+    },
+    {
+     "from": "e-run",
+     "to": "e-mnt"
+    }
    ],
    "script": [
     {
@@ -829,69 +1114,11 @@
      "do": "scene",
      "show": [
       {
-       "id": "e-sh",
-       "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "e-run",
-       "to": "e-sh"
-      }
-     ],
-     "say": "**shell** : directement sur la machine du runner."
-    },
-    {
-     "do": "wait",
-     "ms": 600
-    },
-    {
-     "do": "scene",
-     "show": [
-      {
-       "id": "e-ssh",
-       "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "e-run",
-       "to": "e-ssh"
-      }
-     ],
-     "set": [
-      {
-       "id": "e-sh",
-       "tone": "b"
-      }
-     ],
-     "say": "**ssh** : sur une autre machine, par une connexion SSH."
-    },
-    {
-     "do": "wait",
-     "ms": 600
-    },
-    {
-     "do": "scene",
-     "show": [
-      {
        "id": "e-dk",
        "tone": "y"
       }
      ],
-     "link": [
-      {
-       "from": "e-run",
-       "to": "e-dk"
-      }
-     ],
-     "set": [
-      {
-       "id": "e-ssh",
-       "tone": "b"
-      }
-     ],
-     "say": "**docker** : un conteneur neuf pour chaque job, le plus courant."
+     "say": "**docker** : un conteneur isolé pour chaque job, le plus courant."
     },
     {
      "do": "wait",
@@ -903,12 +1130,6 @@
       {
        "id": "e-k8s",
        "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "e-run",
-       "to": "e-k8s"
       }
      ],
      "set": [
@@ -931,12 +1152,6 @@
        "tone": "y"
       }
      ],
-     "link": [
-      {
-       "from": "e-run",
-       "to": "e-as"
-      }
-     ],
      "set": [
       {
        "id": "e-k8s",
@@ -947,342 +1162,23 @@
     },
     {
      "do": "wait",
-     "ms": 3000
-    }
-   ]
-  },
-  {
-   "id": "config",
-   "label": "config.toml",
-   "title": "Un fichier monté, relu tout seul",
-   "body": [
-    "Le réglage du runner tient dans un fichier, monté depuis l'hôte."
-   ],
-   "show": [
-    "c-host",
-    "c-file"
-   ],
-   "script": [
-    {
-     "do": "wait",
-     "ms": 800
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "c-file",
-       "tone": "y"
-      }
-     ],
-     "say": "Le fichier `config.toml` vit **sur l'hôte**, dans un dossier qu'on monte entier."
-    },
-    {
-     "do": "wait",
-     "ms": 700
-    },
-    {
-     "do": "scene",
-     "show": [
-      "c-ctr",
-      {
-       "id": "c-in",
-       "tone": "y"
-      },
-      "c-run"
-     ],
-     "link": [
-      {
-       "from": "c-file",
-       "to": "c-in",
-       "label": "monté"
-      },
-      {
-       "from": "c-in",
-       "to": "c-run"
-      }
-     ],
-     "set": [
-      {
-       "id": "c-file",
-       "tone": "v"
-      }
-     ],
-     "say": "Il est **monté** dans le conteneur du runner, à l'endroit où le runner le cherche."
-    },
-    {
-     "do": "wait",
-     "ms": 700
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "c-file",
-       "tone": "y",
-       "sub": "modifié"
-      },
-      {
-       "id": "c-in",
-       "tone": "v"
-      },
-      {
-       "id": "c-run",
-       "tone": "y",
-       "sub": "relu"
-      }
-     ],
-     "say": "On modifie le fichier sur l'hôte : le runner le **relit tout seul**, en quelques secondes."
-    },
-    {
-     "do": "wait",
-     "ms": 700
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "c-file",
-       "tone": "r",
-       "sub": "jeton glrt-"
-      },
-      {
-       "id": "c-run",
-       "tone": "g",
-       "sub": "prend les jobs"
-      }
-     ],
-     "say": "Il porte le **jeton** `glrt-` du runner : il reste sur l'hôte, jamais dans Git."
-    },
-    {
-     "do": "wait",
-     "ms": 3000
-    }
-   ]
-  },
-  {
-   "id": "reseau",
-   "label": "Réseau",
-   "title": "Qui le job peut-il joindre ?",
-   "body": [
-    "Dans un conteneur, `localhost` n'est que lui-même."
-   ],
-   "show": [
-    "n-net",
-    "n-job"
-   ],
-   "script": [
-    {
-     "do": "wait",
-     "ms": 800
+     "ms": 600
     },
     {
      "do": "scene",
      "show": [
       {
-       "id": "n-pg",
+       "id": "e-in",
        "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "n-job",
-       "to": "n-pg"
-      }
-     ],
-     "say": "Les tests ont besoin d'une base : on déclare un **service** `postgres`."
-    },
-    {
-     "do": "wait",
-     "ms": 500
-    },
-    {
-     "do": "send",
-     "path": [
-      "n-job",
-      "n-pg"
-     ],
-     "label": "postgres:5432",
-     "explain": [
-      "Le job joint le service par son **nom** : `postgres`, pas `localhost`."
-     ]
-    },
-    {
-     "do": "scene",
-     "show": [
-      "n-cmp",
-      {
-       "id": "n-api",
-       "tone": "r"
       }
      ],
      "set": [
       {
-       "id": "n-pg",
+       "id": "e-as",
        "tone": "b"
       }
      ],
-     "say": "Un conteneur lancé à part vit sur un **autre réseau** : le job ne le voit pas."
-    },
-    {
-     "do": "wait",
-     "ms": 800
-    },
-    {
-     "do": "scene",
-     "link": [
-      {
-       "from": "n-job",
-       "to": "n-api",
-       "dashed": true
-      }
-     ],
-     "set": [
-      {
-       "id": "n-api",
-       "tone": "y"
-      },
-      {
-       "id": "n-cmp",
-       "tone": "y"
-      }
-     ],
-     "say": "`network_mode` dans `config.toml` met les jobs **sur ce réseau** : ils le joignent par son nom."
-    },
-    {
-     "do": "wait",
-     "ms": 3000
-    }
-   ]
-  },
-  {
-   "id": "cache",
-   "label": "Cache",
-   "title": "Cache local ou cache distribué",
-   "body": [
-    "Chaque runner a son cache local ; un cache distribué est partagé par tous."
-   ],
-   "show": [
-    "k-a",
-    "k-ra",
-    "k-ca",
-    "k-b",
-    "k-rb",
-    "k-cb"
-   ],
-   "links": [
-    {
-     "from": "k-ra",
-     "to": "k-ca"
-    },
-    {
-     "from": "k-rb",
-     "to": "k-cb"
-    }
-   ],
-   "script": [
-    {
-     "do": "wait",
-     "ms": 800
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "k-ca",
-       "tone": "y",
-       "sub": "node_modules"
-      }
-     ],
-     "say": "Un job sur le runner A remplit son **cache** : `node_modules` est gardé sur l'hôte A."
-    },
-    {
-     "do": "wait",
-     "ms": 700
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "k-ca",
-       "tone": "v"
-      },
-      {
-       "id": "k-cb",
-       "tone": "r"
-      }
-     ],
-     "say": "Le job suivant part sur le runner B : son cache est **vide**, tout se réinstalle."
-    },
-    {
-     "do": "wait",
-     "ms": 700
-    },
-    {
-     "do": "scene",
-     "show": [
-      {
-       "id": "k-s3",
-       "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "k-ra",
-       "to": "k-s3"
-      },
-      {
-       "from": "k-rb",
-       "to": "k-s3"
-      }
-     ],
-     "set": [
-      {
-       "id": "k-cb",
-       "tone": "v"
-      }
-     ],
-     "say": "Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres. Les runners hébergés de gitlab.com en ont déjà un."
-    },
-    {
-     "do": "wait",
-     "ms": 3000
-    }
-   ]
-  },
-  {
-   "id": "socket-dind",
-   "label": "Socket ou DinD",
-   "title": "Lancer des conteneurs depuis un job",
-   "body": [
-    "Deux façons de donner Docker à un job, deux risques différents."
-   ],
-   "show": [
-    "s-sock",
-    "s-d",
-    "s-job",
-    "s-run"
-   ],
-   "links": [
-    {
-     "from": "s-job",
-     "to": "s-d"
-    }
-   ],
-   "script": [
-    {
-     "do": "wait",
-     "ms": 800
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "s-d",
-       "tone": "y"
-      }
-     ],
-     "say": "**Socket monté** : le job parle au démon Docker **de l'hôte**."
+     "say": "**instance** : des VM à la demande, jusqu'à une VM entière par job."
     },
     {
      "do": "wait",
@@ -1292,88 +1188,367 @@
      "do": "scene",
      "show": [
       {
-       "id": "s-new",
+       "id": "e-sh",
        "tone": "y"
-      }
-     ],
-     "link": [
-      {
-       "from": "s-d",
-       "to": "s-new"
       }
      ],
      "set": [
       {
-       "id": "s-d",
+       "id": "e-in",
+       "tone": "b"
+      }
+     ],
+     "say": "En **maintenance** : **shell**, directement sur la machine du runner."
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "e-ssh",
+       "tone": "y"
+      }
+     ],
+     "set": [
+      {
+       "id": "e-sh",
+       "tone": "b"
+      }
+     ],
+     "say": "Et **ssh**, sur une autre machine jointe en SSH."
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "strategies",
+   "label": "Stratégies",
+   "title": "Pour et contre",
+   "body": [
+    "Une ligne par stratégie : à gauche ce qu'elle donne, à droite ce qu'elle coûte."
+   ],
+   "show": [
+    "st-1",
+    "st-1-p",
+    "st-1-c"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "st-1",
+       "tone": "y"
+      }
+     ],
+     "say": "Sur une **VM avec shell** : simple, mais les jobs se voient entre eux."
+    },
+    {
+     "do": "wait",
+     "ms": 1100
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "st-2",
+       "tone": "y"
+      },
+      "st-2-p",
+      "st-2-c"
+     ],
+     "set": [
+      {
+       "id": "st-1",
        "tone": "n"
       }
      ],
-     "say": "Ce qu'il lance est **frère** du job, à côté du runner et des autres jobs."
+     "say": "Sur une **VM avec docker** : un conteneur neuf par job, au prix de Docker à entretenir."
     },
     {
      "do": "wait",
-     "ms": 600
+     "ms": 1100
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "st-3",
+       "tone": "y"
+      },
+      "st-3-p",
+      "st-3-c"
+     ],
+     "set": [
+      {
+       "id": "st-2",
+       "tone": "n"
+      }
+     ],
+     "say": "Le **runner en conteneur** s'installe en une commande, mais tient le Docker de l'hôte par son socket."
+    },
+    {
+     "do": "wait",
+     "ms": 1100
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "st-4",
+       "tone": "y"
+      },
+      "st-4-p",
+      "st-4-c"
+     ],
+     "set": [
+      {
+       "id": "st-3",
+       "tone": "n"
+      }
+     ],
+     "say": "**kubernetes** : un pod par job, si l'on a déjà un cluster à opérer."
+    },
+    {
+     "do": "wait",
+     "ms": 1100
+    },
+    {
+     "do": "scene",
+     "show": [
+      {
+       "id": "st-5",
+       "tone": "y"
+      },
+      "st-5-p",
+      "st-5-c"
+     ],
+     "set": [
+      {
+       "id": "st-4",
+       "tone": "n"
+      }
+     ],
+     "say": "**docker-autoscaler** : des machines à la demande, chez un cloud."
+    },
+    {
+     "do": "wait",
+     "ms": 1100
     },
     {
      "do": "scene",
      "set": [
       {
-       "id": "s-new",
-       "tone": "b"
-      },
-      {
-       "id": "s-run",
-       "tone": "r"
+       "id": "st-5",
+       "tone": "n"
       }
      ],
-     "say": "Un job peut donc arrêter les autres conteneurs, et **atteindre l'hôte**."
+     "say": "Aucune n'est la bonne partout : chacune échange de la simplicité contre de l'isolation ou de l'élasticité."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "situations",
+   "label": "Situations",
+   "title": "Quel executor, dans quelle situation",
+   "body": [
+    "À gauche, la situation ; à droite, l'executor que la documentation y destine."
+   ],
+   "show": [
+    "si-1",
+    "si-1-e"
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 800
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "si-1",
+       "to": "si-1-e"
+      }
+     ],
+     "set": [
+      {
+       "id": "si-1-e",
+       "tone": "y"
+      }
+     ],
+     "say": "Une équipe, un serveur, des jobs variés : **docker**."
+    },
+    {
+     "do": "wait",
+     "ms": 900
     },
     {
      "do": "scene",
      "show": [
-      "s-dind",
-      "s-job2",
-      "s-svc",
+      "si-2",
       {
-       "id": "s-new2",
+       "id": "si-2-e",
        "tone": "y"
       }
      ],
      "link": [
       {
-       "from": "s-job2",
-       "to": "s-svc"
+       "from": "si-2",
+       "to": "si-2-e"
       }
      ],
      "set": [
       {
-       "id": "s-run",
-       "tone": "g"
+       "id": "si-1-e",
+       "tone": "b"
       }
      ],
-     "say": "**Docker in Docker** : un démon à part, dans un service ; les conteneurs y naissent **enfants**."
+     "say": "Des images à construire : **docker**."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "si-3",
+      {
+       "id": "si-3-e",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "si-3",
+       "to": "si-3-e"
+      }
+     ],
+     "set": [
+      {
+       "id": "si-2-e",
+       "tone": "b"
+      }
+     ],
+     "say": "Un nombre de jobs qui varie beaucoup : **docker-autoscaler**."
+    },
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "si-4",
+      {
+       "id": "si-4-e",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "si-4",
+       "to": "si-4-e"
+      }
+     ],
+     "set": [
+      {
+       "id": "si-3-e",
+       "tone": "b"
+      }
+     ],
+     "say": "Un cluster Kubernetes déjà en place : **kubernetes**."
+    },
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "si-5",
+      {
+       "id": "si-5-e",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "si-5",
+       "to": "si-5-e"
+      }
+     ],
+     "set": [
+      {
+       "id": "si-4-e",
+       "tone": "b"
+      }
+     ],
+     "say": "Un job qui a besoin de l'hôte entier : **instance**."
+    },
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "si-6",
+      {
+       "id": "si-6-e",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "si-6",
+       "to": "si-6-e"
+      }
+     ],
+     "set": [
+      {
+       "id": "si-5-e",
+       "tone": "b"
+      }
+     ],
+     "say": "Des jobs sur une machine distante : **ssh**."
+    },
+    {
+     "do": "wait",
+     "ms": 900
     },
     {
      "do": "scene",
      "set": [
       {
-       "id": "s-new2",
+       "id": "si-6-e",
        "tone": "b"
       },
       {
-       "id": "s-dind",
-       "tone": "r"
+       "id": "si-1-e",
+       "tone": "y"
+      },
+      {
+       "id": "si-2-e",
+       "tone": "y"
       }
      ],
-     "say": "Mais ce service demande le mode **privileged** : il a presque tous les droits sur l'hôte."
+     "say": "L'équipe de la calculatrice : un serveur à elle, des jobs variés, une image à construire. Ce sera **docker**, avec le runner en conteneur."
     },
     {
      "do": "wait",

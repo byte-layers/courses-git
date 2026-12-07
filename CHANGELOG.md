@@ -2,6 +2,15 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## runner-executors v3, runner-configuration v1, container-build-in-ci v2, stack gitlab-ci v4 — 2026-12-07
+
+Découpage validé par Boris (retour sur runner-executors : un bit répondait à deux questions à la fois).
+
+- `runner-executors` v3 : où installer un runner et quel executor choisir. Deux questions séparées (où vit le runner, où tourne le job) ; scène « Machine, VM ou conteneur » refaite pour comparer la même chose dans les trois colonnes ; executors en deux groupes (évoluent, en maintenance), `instance` ajouté ; nouvelles sections « Pour et contre » (cinq stratégies) et « Quel executor, dans quelle situation » ; quiz par situations.
+- `runner-configuration` v1 (nouveau) : config.toml (où il vit, relu tout seul, jeton), réseau du job, cache local ou distribué, donner Docker à un job (socket monté ou DinD), avec un extrait de réglage par section.
+- `container-build-in-ci` v2 : prérequis `runner-configuration` ajouté.
+- Stack `gitlab-ci` v4 : `runner-configuration` dans la couche « Comprendre ».
+
 ## runner-executors v2 — 2026-12-07
 
 - Section 5 « Cache local ou cache distribué » (ex « Le cache appartient au runner ») : le cache distribué est présenté comme le cas courant (déjà en place sur les runners hébergés de gitlab.com, GCS), le cache local comme celui d'un runner seul ; récap, scène et explication du quiz alignés (retour de Boris).
