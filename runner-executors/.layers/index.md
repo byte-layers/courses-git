@@ -29,7 +29,7 @@ L'équipe de la calculatrice installe son propre runner, puis ajoute une base Po
 
 ## 1 - Machine, VM ou conteneur
 
-Un runner est un programme : il s'installe sur une machine, dans une VM ou dans un conteneur.
+Le runner de l'équipe de la calculatrice est un programme : il s'installe sur une machine, dans une VM ou dans un conteneur.
 
 ```scene
 lesson: assets/runner-executors.scene.json
@@ -49,7 +49,7 @@ step: executors
 
 La documentation GitLab range `docker`, `kubernetes`, `docker-autoscaler` et `instance` (une VM entière par job) parmi les executors qu'elle fait évoluer ; `shell`, `ssh` et quelques autres y sont en **maintenance**. `kubernetes` sert quand on a déjà un cluster, `docker-autoscaler` quand le nombre de jobs varie beaucoup, `ssh` pour lancer les jobs sur une machine qu'on ne peut pas équiper d'un runner.
 
-Pour la calculatrice, l'équipe choisit `docker`, le plus courant : chaque job part d'un **conteneur neuf** : rien ne traîne d'un job à l'autre, et chaque job choisit son image. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
+Pour la calculatrice, l'équipe choisit `docker`, le plus courant. Chaque job part d'un **conteneur neuf** : rien ne traîne d'un job à l'autre, et chaque job choisit son image. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
 
 ## 3 - `config.toml` : monté, relu tout seul
 
@@ -88,11 +88,11 @@ lesson: assets/runner-executors.scene.json
 step: reseau
 ```
 
-Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`. Un conteneur lancé à part, par exemple avec Compose, vit sur un autre réseau : le job ne le voit pas. Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service.
+Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`. Un conteneur lancé à part, par exemple avec Compose, vit sur un autre réseau : le job ne le joint pas par son nom, seulement par un port publié sur l'hôte. Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service.
 
 ## 5 - Le cache appartient au runner
 
-Le cache évite de tout réinstaller à chaque job, mais il a une adresse : la machine du runner.
+Le cache évite à la calculatrice de tout réinstaller à chaque job, mais il a une adresse : la machine du runner.
 
 ```scene
 lesson: assets/runner-executors.scene.json

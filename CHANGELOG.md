@@ -2,6 +2,18 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-architecture v1, runner-executors v1, pipeline-dag v1, container-build-in-ci v1, review-apps v1, stack gitlab-ci v3 — 2026-12-07
+
+Étapes 3 à 8 du parcours GitOps J1 (bits). Contrats validés par Boris le 2026-12-07 ; relecture notée
+`layers-content-review` (grille v4) par un agent neuf pour chacun, corrections appliquées.
+
+- `gitlab-architecture` : briques d'une instance, polling, runners hébergés ou à vous, portée, tags, offres.
+- `runner-executors` : où installer un runner, executors, `config.toml`, réseau, cache, socket ou DinD.
+- `pipeline-dag` : stages, `needs`, `needs: []`, `interruptible`.
+- `container-build-in-ci` : isolation, BuildKit rootless, Buildah, seccomp, tags immuables (suit GitLab, pas le J1, sur `seccomp:unconfined`).
+- `review-apps` : environnements dynamiques, arrêt, `resource_group`, infrastructure à la demande.
+- Stack `gitlab-ci` v3 : ces bits dans « Comprendre », et deux couches « Accélérer » et « Livrer ». Les labs des étapes 4 à 9 viendront après leur rejeu sur gitlab.com.
+
 ## ci-cd-why v2 — 2026-12-07
 
 Refonte pour le parcours GitOps J1 (stack `devops-intro` de byte-layers/courses-devops). Contrat validé par Boris le
