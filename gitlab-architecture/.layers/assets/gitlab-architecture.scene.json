@@ -460,136 +460,157 @@
    "detail": "Déclaré dans un projet : il ne sert que lui, sauf si on l'active ailleurs."
   },
   {
-   "id": "o-h1",
-   "kind": "node",
-   "at": [
-    -5,
-    -8.4
-   ],
-   "tone": "n",
-   "size": [
-    10.5,
-    2.0,
-    1
-   ],
-   "title": "runners de GitLab"
-  },
-  {
-   "id": "o-h2",
-   "kind": "node",
-   "at": [
-    7,
-    -8.4
-   ],
-   "tone": "n",
-   "size": [
-    10.5,
-    2.0,
-    1
-   ],
-   "title": "runners à vous"
-  },
-  {
-   "id": "o-com",
+   "id": "o-r1",
    "kind": "layer",
    "at": [
-    1,
-    -3.4
+    0,
+    -6.4
    ],
    "tone": "n",
    "size": [
-    26,
-    6,
+    30,
+    5.6,
     1
    ],
-   "title": "instance gitlab.com"
+   "title": "1 · tout chez GitLab"
   },
   {
-   "id": "o-1",
+   "id": "o-1i",
    "kind": "node",
    "at": [
-    -6,
-    0.6
+    -7.5,
+    0.7
    ],
-   "tone": "g",
+   "tone": "b",
    "size": [
-    10.5,
+    12,
     2.6,
     1
    ],
-   "in": "o-com",
-   "title": "tout chez GitLab",
-   "sub": "rien à installer",
-   "detail": "Les runners hébergés tournent chez GitLab pour gitlab.com : il suffit de pousser son code."
+   "in": "o-r1",
+   "title": "gitlab.com",
+   "sub": "instance chez GitLab",
+   "detail": "L'instance tourne chez GitLab : rien à installer ni à entretenir."
   },
   {
-   "id": "o-2",
+   "id": "o-1r",
    "kind": "node",
    "at": [
-    6,
-    0.6
+    7.5,
+    0.7
    ],
    "tone": "g",
    "size": [
-    10.5,
+    12,
     2.6,
     1
    ],
-   "in": "o-com",
-   "title": "code chez GitLab",
-   "sub": "jobs chez vous",
-   "detail": "Le code reste sur gitlab.com, mais les jobs tournent sur votre machine : votre réseau, vos outils, sans minutes comptées."
+   "in": "o-r1",
+   "title": "runner hébergé",
+   "sub": "fourni par GitLab",
+   "detail": "Les **runners hébergés** de gitlab.com : rien à installer, des minutes de calcul comptées par mois."
   },
   {
-   "id": "o-self",
+   "id": "o-r2",
    "kind": "layer",
    "at": [
-    1,
-    3.4
+    0,
+    0
    ],
    "tone": "n",
    "size": [
-    26,
-    6,
+    30,
+    5.6,
     1
    ],
-   "title": "instance chez vous"
+   "title": "2 · code chez GitLab, jobs chez vous"
   },
   {
-   "id": "o-3",
+   "id": "o-2i",
    "kind": "node",
    "at": [
-    -6,
-    0.6
+    -7.5,
+    0.7
    ],
-   "tone": "n",
+   "tone": "b",
    "size": [
-    10.5,
+    12,
     2.6,
     1
    ],
-   "in": "o-self",
-   "title": "pas proposé",
-   "sub": "réservés à gitlab.com",
-   "detail": "Les runners hébergés par GitLab servent gitlab.com (et son offre dédiée), pas une instance que vous installez."
+   "in": "o-r2",
+   "title": "gitlab.com",
+   "sub": "instance chez GitLab",
+   "detail": "La même instance gitlab.com que dans la ligne 1."
   },
   {
-   "id": "o-4",
+   "id": "o-2r",
    "kind": "node",
    "at": [
-    6,
-    0.6
+    7.5,
+    0.7
    ],
    "tone": "g",
    "size": [
-    10.5,
+    12,
     2.6,
     1
    ],
-   "in": "o-self",
-   "title": "tout chez vous",
+   "in": "o-r2",
+   "title": "votre runner",
+   "sub": "sur votre machine",
+   "detail": "Un runner que vous installez : il appelle gitlab.com et exécute les jobs chez vous, avec votre réseau et vos outils."
+  },
+  {
+   "id": "o-r3",
+   "kind": "layer",
+   "at": [
+    0,
+    6.4
+   ],
+   "tone": "n",
+   "size": [
+    30,
+    5.6,
+    1
+   ],
+   "title": "3 · tout chez vous"
+  },
+  {
+   "id": "o-3i",
+   "kind": "node",
+   "at": [
+    -7.5,
+    0.7
+   ],
+   "tone": "b",
+   "size": [
+    12,
+    2.6,
+    1
+   ],
+   "in": "o-r3",
+   "title": "votre instance",
    "sub": "GitLab CE ou EE",
-   "detail": "**GitLab CE** (libre) ou **EE** (commercial) sur vos serveurs, avec vos runners : tout reste chez vous, et tout est à entretenir."
+   "detail": "**GitLab CE** (libre) ou **EE** (commercial) installé sur vos serveurs : tout reste chez vous, et tout est à entretenir."
+  },
+  {
+   "id": "o-3r",
+   "kind": "node",
+   "at": [
+    7.5,
+    0.7
+   ],
+   "tone": "g",
+   "size": [
+    12,
+    2.6,
+    1
+   ],
+   "in": "o-r3",
+   "title": "vos runners",
+   "sub": "sur vos machines",
+   "detail": "Les runners hébergés de GitLab ne servent que gitlab.com : une instance installée chez vous a besoin des vôtres."
   }
  ],
  "steps": [
@@ -1101,19 +1122,20 @@
   {
    "id": "offres",
    "label": "Instance et runners",
-   "title": "Deux choix indépendants",
+   "title": "Trois combinaisons",
    "body": [
-    "Où vit l'instance, et où tournent les jobs : deux questions séparées."
+    "À gauche, où vit l'instance ; à droite, le runner qui vient y chercher les jobs."
    ],
    "show": [
-    "o-h1",
-    "o-h2",
-    "o-com",
-    "o-1",
-    "o-2",
-    "o-self",
-    "o-3",
-    "o-4"
+    "o-r1",
+    "o-1i",
+    "o-1r"
+   ],
+   "links": [
+    {
+     "from": "o-1r",
+     "to": "o-1i"
+    }
    ],
    "script": [
     {
@@ -1124,7 +1146,7 @@
      "do": "scene",
      "set": [
       {
-       "id": "o-1",
+       "id": "o-1r",
        "tone": "y"
       }
      ],
@@ -1132,65 +1154,85 @@
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 900
     },
     {
      "do": "scene",
+     "show": [
+      "o-r2",
+      "o-2i",
+      {
+       "id": "o-2r",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "o-2r",
+       "to": "o-2i"
+      }
+     ],
      "set": [
       {
-       "id": "o-1",
+       "id": "o-1r",
        "tone": "g"
-      },
-      {
-       "id": "o-2",
-       "tone": "y"
       }
      ],
      "say": "gitlab.com avec **votre runner** : le code chez GitLab, les jobs chez vous."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 900
     },
     {
      "do": "scene",
-     "set": [
+     "show": [
+      "o-r3",
       {
-       "id": "o-2",
-       "tone": "g"
-      },
-      {
-       "id": "o-3",
+       "id": "o-3i",
        "tone": "y"
+      },
+      "o-3r"
+     ],
+     "link": [
+      {
+       "from": "o-3r",
+       "to": "o-3i"
       }
      ],
-     "say": "Une **instance installée** chez vous ne reçoit pas les runners de GitLab : il faut les vôtres."
+     "set": [
+      {
+       "id": "o-2r",
+       "tone": "g"
+      }
+     ],
+     "say": "Une **instance installée chez vous**, CE ou EE, ne reçoit pas les runners hébergés : elle a les vôtres."
     },
     {
      "do": "wait",
-     "ms": 700
+     "ms": 900
     },
     {
      "do": "scene",
      "set": [
       {
-       "id": "o-3",
-       "tone": "n"
+       "id": "o-3i",
+       "tone": "b"
       },
       {
-       "id": "o-1",
+       "id": "o-1r",
        "tone": "y"
       },
       {
-       "id": "o-2",
+       "id": "o-2r",
        "tone": "y"
       },
       {
-       "id": "o-4",
+       "id": "o-3r",
        "tone": "y"
       }
      ],
-     "say": "GitLab est dans **trois cases** : gitlab.com avec l'un ou l'autre runner, ou installé chez vous avec les vôtres."
+     "say": "Sur gitlab.com, le runner reste à choisir ; sur votre instance, ce sont forcément les vôtres."
     },
     {
      "do": "wait",

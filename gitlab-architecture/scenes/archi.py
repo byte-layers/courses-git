@@ -159,36 +159,48 @@ step_p = {
     ],
 }
 
-# ---------- 6. Où vit l'instance, où vivent les runners
-Q = [("o-com", "instance gitlab.com", -3.4,
-      [("o-1", "tout chez GitLab", "rien à installer", "g"), ("o-2", "code chez GitLab", "jobs chez vous", "g")]),
-     ("o-self", "instance chez vous", 3.4,
-      [("o-3", "pas proposé", "réservés à gitlab.com", "n"), ("o-4", "tout chez vous", "GitLab CE ou EE", "g")])]
-o_ents = [ent("o-h1", "node", (-5, -8.4), (10.5, 2.0), "n", title="runners de GitLab"),
-          ent("o-h2", "node", (7, -8.4), (10.5, 2.0), "n", title="runners à vous")]
-for lid, lt, y, cells in Q:
-    o_ents.append(ent(lid, "layer", (1, y), (26, 6), "n", title=lt))
-    o_ents += [ent(cid, "node", (-6 + 12 * k, 0.6), (10.5, 2.6), tone, parent=lid, title=ct, sub=cs)
-               for k, (cid, ct, cs, tone) in enumerate(cells)]
-o_ents[3]["detail"] = "Les runners hébergés tournent chez GitLab pour gitlab.com : il suffit de pousser son code."
-o_ents[4]["detail"] = "Le code reste sur gitlab.com, mais les jobs tournent sur votre machine : votre réseau, vos outils, sans minutes comptées."
-o_ents[6]["detail"] = "Les runners hébergés par GitLab servent gitlab.com (et son offre dédiée), pas une instance que vous installez."
-o_ents[7]["detail"] = "**GitLab CE** (libre) ou **EE** (commercial) sur vos serveurs, avec vos runners : tout reste chez vous, et tout est à entretenir."
+# ---------- 6. Où vit l'instance, où tournent les jobs
+# Trois combinaisons, une par ligne ; chaque ligne dit en toutes lettres l'instance (à gauche) et le runner
+# qui vient la chercher (à droite). Pas de matrice : une case vide ou des en-têtes de colonne se lisaient mal.
+ROWS = [("o-r1", "1 · tout chez GitLab", -6.4,
+         ("o-1i", "gitlab.com", "instance chez GitLab",
+          "L'instance tourne chez GitLab : rien à installer ni à entretenir."),
+         ("o-1r", "runner hébergé", "fourni par GitLab",
+          "Les **runners hébergés** de gitlab.com : rien à installer, des minutes de calcul comptées par mois.")),
+        ("o-r2", "2 · code chez GitLab, jobs chez vous", 0,
+         ("o-2i", "gitlab.com", "instance chez GitLab",
+          "La même instance gitlab.com que dans la ligne 1."),
+         ("o-2r", "votre runner", "sur votre machine",
+          "Un runner que vous installez : il appelle gitlab.com et exécute les jobs chez vous, avec votre réseau et vos outils.")),
+        ("o-r3", "3 · tout chez vous", 6.4,
+         ("o-3i", "votre instance", "GitLab CE ou EE",
+          "**GitLab CE** (libre) ou **EE** (commercial) installé sur vos serveurs : tout reste chez vous, et tout est à entretenir."),
+         ("o-3r", "vos runners", "sur vos machines",
+          "Les runners hébergés de GitLab ne servent que gitlab.com : une instance installée chez vous a besoin des vôtres."))]
+o_ents = []
+for lid, lt, y, inst, run in ROWS:
+    o_ents.append(ent(lid, "layer", (0, y), (30, 5.6), "n", title=lt))
+    for (cid, ct, cs, det), x, tone in ((inst, -7.5, "b"), (run, 7.5, "g")):
+        o_ents.append(ent(cid, "node", (x, 0.7), (12, 2.6), tone, parent=lid, title=ct, sub=cs, detail=det))
 step_o = {
-    "id": "offres", "label": "Instance et runners", "title": "Deux choix indépendants",
-    "body": ["Où vit l'instance, et où tournent les jobs : deux questions séparées."],
-    "show": [e["id"] for e in o_ents],
+    "id": "offres", "label": "Instance et runners", "title": "Trois combinaisons",
+    "body": ["À gauche, où vit l'instance ; à droite, le runner qui vient y chercher les jobs."],
+    "show": ["o-r1", "o-1i", "o-1r"],
+    "links": [L("o-1r", "o-1i")],
     "script": [
         wait(800),
-        scene(say="gitlab.com et ses **runners hébergés** : rien à installer.", set=[{"id": "o-1", "tone": "y"}]),
-        wait(700),
-        scene(say="gitlab.com avec **votre runner** : le code chez GitLab, les jobs chez vous.", set=[{"id": "o-1", "tone": "g"}, {"id": "o-2", "tone": "y"}]),
-        wait(700),
-        scene(say="Une **instance installée** chez vous ne reçoit pas les runners de GitLab : il faut les vôtres.",
-              set=[{"id": "o-2", "tone": "g"}, {"id": "o-3", "tone": "y"}]),
-        wait(700),
-        scene(say="GitLab est dans **trois cases** : gitlab.com avec l'un ou l'autre runner, ou installé chez vous avec les vôtres.",
-              set=[{"id": "o-3", "tone": "n"}, {"id": "o-1", "tone": "y"}, {"id": "o-2", "tone": "y"}, {"id": "o-4", "tone": "y"}]),
+        scene(say="gitlab.com et ses **runners hébergés** : rien à installer.", set=[{"id": "o-1r", "tone": "y"}]),
+        wait(900),
+        scene(say="gitlab.com avec **votre runner** : le code chez GitLab, les jobs chez vous.",
+              show=["o-r2", "o-2i", "o-2r"], link=[L("o-2r", "o-2i")],
+              set=[{"id": "o-1r", "tone": "g"}, {"id": "o-2r", "tone": "y"}]),
+        wait(900),
+        scene(say="Une **instance installée chez vous**, CE ou EE, ne reçoit pas les runners hébergés : elle a les vôtres.",
+              show=["o-r3", "o-3i", "o-3r"], link=[L("o-3r", "o-3i")],
+              set=[{"id": "o-2r", "tone": "g"}, {"id": "o-3i", "tone": "y"}]),
+        wait(900),
+        scene(say="Sur gitlab.com, le runner reste à choisir ; sur votre instance, ce sont forcément les vôtres.",
+              set=[{"id": "o-3i", "tone": "b"}, {"id": "o-1r", "tone": "y"}, {"id": "o-2r", "tone": "y"}, {"id": "o-3r", "tone": "y"}]),
         wait(3500),
     ],
 }

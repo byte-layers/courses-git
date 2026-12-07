@@ -2,6 +2,11 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-architecture v2 — 2026-12-07
+
+- Section 6 : la scène « Instance et runners » n'est plus une matrice (case « pas proposé » et en-têtes de colonne mal lus, retour de Boris) ; trois lignes, chacune l'instance à gauche et le runner qui vient la chercher à droite.
+- Texte : « Sur gitlab.com, le runner reste à choisir ; sur votre instance, ce sont les vôtres. »
+
 ## gitlab-architecture v1, runner-executors v1, pipeline-dag v1, container-build-in-ci v1, review-apps v1, stack gitlab-ci v3 — 2026-12-07
 
 Étapes 3 à 8 du parcours GitOps J1 (bits). Contrats validés par Boris le 2026-12-07 ; relecture notée
