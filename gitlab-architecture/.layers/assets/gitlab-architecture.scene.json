@@ -249,12 +249,12 @@
    "id": "h-com",
    "kind": "layer",
    "at": [
-    -8.5,
+    -11,
     0
    ],
    "tone": "n",
    "size": [
-    15,
+    10.5,
     13,
     1
    ],
@@ -270,12 +270,13 @@
    ],
    "tone": "b",
    "size": [
-    11,
+    9,
     2.6,
     1
    ],
    "in": "h-com",
-   "title": "gitlab.com"
+   "title": "gitlab.com",
+   "sub": "l'instance"
   },
   {
    "id": "h-run",
@@ -286,7 +287,7 @@
    ],
    "tone": "g",
    "size": [
-    11,
+    9,
     2.6,
     1
    ],
@@ -299,12 +300,12 @@
    "id": "h-you",
    "kind": "layer",
    "at": [
-    8.5,
+    0,
     0
    ],
    "tone": "n",
    "size": [
-    15,
+    10.5,
     13,
     1
    ],
@@ -320,7 +321,7 @@
    ],
    "tone": "g",
    "size": [
-    11,
+    9,
     2.6,
     1
    ],
@@ -328,6 +329,58 @@
    "title": "runner à vous",
    "sub": "tag « local »",
    "detail": "Un runner que vous installez : il exécute les jobs sur **votre** machine, avec votre réseau et vos outils."
+  },
+  {
+   "id": "h-self",
+   "kind": "layer",
+   "at": [
+    11,
+    0
+   ],
+   "tone": "n",
+   "size": [
+    10.5,
+    13,
+    1
+   ],
+   "title": "tout chez vous",
+   "sub": "vos serveurs"
+  },
+  {
+   "id": "h-ce",
+   "kind": "node",
+   "at": [
+    0,
+    -2.4
+   ],
+   "tone": "b",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "in": "h-self",
+   "title": "votre instance",
+   "sub": "GitLab CE",
+   "detail": "**GitLab CE**, la version libre (ou **EE**, commerciale), installée sur vos serveurs : à vous de l'entretenir."
+  },
+  {
+   "id": "h-ce-run",
+   "kind": "node",
+   "at": [
+    0,
+    3.2
+   ],
+   "tone": "g",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "in": "h-self",
+   "title": "vos runners",
+   "sub": "sur vos machines",
+   "detail": "Les runners hébergés ne servent que gitlab.com : une instance installée chez vous n'a que les runners que vous lui donnez."
   },
   {
    "id": "p-inst",
@@ -887,7 +940,7 @@
    "label": "Où ça tourne",
    "title": "Les runners de GitLab, ou les vôtres",
    "body": [
-    "Un même projet peut confier ses jobs aux runners de GitLab ou à un runner installé chez vous."
+    "Sur gitlab.com, les jobs vont aux runners de GitLab ou au vôtre ; une instance installée chez vous n'a que les vôtres."
    ],
    "show": [
     "h-com",
@@ -961,6 +1014,40 @@
       }
      ],
      "say": "Les **tags** orientent : `test` demande le tag « local » et part chez vous ; `lint`, sans tag, part sur un runner hébergé."
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "scene",
+     "show": [
+      "h-self",
+      "h-ce",
+      {
+       "id": "h-ce-run",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "h-ce-run",
+       "to": "h-ce"
+      }
+     ],
+     "set": [
+      {
+       "id": "h-mine",
+       "tone": "g",
+       "sub": "tag « local »"
+      },
+      {
+       "id": "h-run",
+       "tone": "g",
+       "sub": "saas-linux-small-amd64"
+      }
+     ],
+     "say": "Si vous installez **GitLab CE** chez vous, les runners hébergés n'y viennent pas : ce sont **vos runners** qui prennent les jobs."
     },
     {
      "do": "wait",
