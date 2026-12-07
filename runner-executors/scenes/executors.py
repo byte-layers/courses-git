@@ -169,8 +169,8 @@ k_ents = [
         detail="Un stockage partagé, déclaré dans `[runners.cache]` : tous les runners y lisent et y écrivent."),
 ]
 step_k = {
-    "id": "cache", "label": "Cache", "title": "Le cache appartient au runner",
-    "body": ["Le cache d'un job reste sur la machine du runner qui l'a fait, sauf cache partagé."],
+    "id": "cache", "label": "Cache", "title": "Cache local ou cache distribué",
+    "body": ["Chaque runner a son cache local ; un cache distribué est partagé par tous."],
     "show": ["k-a", "k-ra", "k-ca", "k-b", "k-rb", "k-cb"],
     "links": [L("k-ra", "k-ca"), L("k-rb", "k-cb")],
     "script": [
@@ -179,7 +179,7 @@ step_k = {
         wait(700),
         scene(say="Le job suivant part sur le runner B : son cache est **vide**, tout se réinstalle.", set=[{"id": "k-ca", "tone": "v"}, {"id": "k-cb", "tone": "r"}]),
         wait(700),
-        scene(say="Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres.", show=["k-s3"],
+        scene(say="Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres. Les runners hébergés de gitlab.com en ont déjà un.", show=["k-s3"],
               link=[L("k-ra", "k-s3"), L("k-rb", "k-s3")], set=[{"id": "k-cb", "tone": "v"}, {"id": "k-s3", "tone": "y"}]),
         wait(3000),
     ],
