@@ -15,11 +15,15 @@
   },
   {
    "tone": "r",
-   "label": "hôte exposé"
+   "label": "risque, défaut"
   },
   {
    "tone": "v",
    "label": "image, réglage"
+  },
+  {
+   "tone": "y",
+   "label": "en service"
   }
  ],
  "entities": [
@@ -1080,8 +1084,7 @@
      "link": [
       {
        "from": "t-prod",
-       "to": "t-a",
-       "label": "retour"
+       "to": "t-a"
       }
      ],
      "set": [

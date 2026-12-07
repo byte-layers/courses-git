@@ -195,7 +195,7 @@ step_t = {
               set=[{"id": "t-a", "tone": "v"}, {"id": "t-b", "tone": "y"}]),
         wait(700),
         scene(say="La version du mardi a un défaut : on **redéploie le tag du lundi**, identique à l'octet près.",
-              unlink=[{"from": "t-prod", "to": "t-b"}], link=[L("t-prod", "t-a", label="retour")],
+              unlink=[{"from": "t-prod", "to": "t-b"}], link=[L("t-prod", "t-a")],
               set=[{"id": "t-b", "tone": "r"}, {"id": "t-a", "tone": "y"}]),
         wait(3000),
     ],
@@ -204,7 +204,8 @@ step_t = {
 lesson = {
     "format": "bl-scenes/0.3", "id": "container-build-in-ci", "title": "Construire une image dans un conteneur", "lang": "fr", "kit": "plan",
     "legend": [{"tone": "b", "label": "build, job"}, {"tone": "g", "label": "sans privilège"},
-               {"tone": "r", "label": "hôte exposé"}, {"tone": "v", "label": "image, réglage"}],
+               {"tone": "r", "label": "risque, défaut"}, {"tone": "v", "label": "image, réglage"},
+               {"tone": "y", "label": "en service"}],
     "entities": c_ents + r_ents + k_ents + s_ents + o_ents + t_ents,
     "steps": merge_show_set([step_c, step_r, step_k, step_s, step_o, step_t]),
 }

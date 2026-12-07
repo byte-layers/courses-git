@@ -748,7 +748,7 @@
        "tone": "v"
       }
      ],
-     "say": "La merge request est **fermée** : le job `on_stop` démonte l'application."
+     "say": "Le job `on_stop` démonte l'application, à la fusion comme à la **fermeture** de la merge request."
     },
     {
      "do": "wait",
@@ -1010,7 +1010,7 @@
        "sub": "commit B"
       }
      ],
-     "say": "Puis le second passe : l'environnement n'est jamais à moitié l'un, à moitié l'autre."
+     "say": "Puis le second passe."
     },
     {
      "do": "send",
@@ -1019,6 +1019,17 @@
       "u-env"
      ],
      "label": "commit B"
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "u-p2",
+       "tone": "g",
+       "sub": "fini"
+      }
+     ],
+     "say": "L'environnement n'est jamais à moitié l'un, à moitié l'autre."
     },
     {
      "do": "wait",

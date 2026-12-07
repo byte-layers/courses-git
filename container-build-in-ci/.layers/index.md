@@ -47,7 +47,7 @@ lesson: assets/container-build-in-ci.scene.json
 step: raccourcis
 ```
 
-Le **socket monté** (`/var/run/docker.sock`) fait piloter au job le démon Docker de l'hôte : qui pilote ce démon contrôle l'hôte. **Docker in Docker** lance un démon à part dans un service, mais ce service exige le mode `privileged` sur le runner. Voici le job type de la documentation GitLab :
+Le **socket monté** (`/var/run/docker.sock`) fait piloter au job le démon Docker de l'hôte : qui pilote ce démon contrôle l'hôte. **Docker in Docker** lance un démon à part dans un **service** : un conteneur que GitLab démarre à côté du job, joignable par son nom, ici `docker`. Ce service exige le mode `privileged` sur le runner. Voici le job type de la documentation GitLab :
 
 ```yaml
 build:
@@ -60,7 +60,7 @@ build:
     - docker build -t calculatrice .
 ```
 
-Sans `privileged = true` dans le `config.toml` du runner, le service ne démarre pas.
+Le client `docker` du job joint le démon par la variable `DOCKER_HOST` (`tcp://docker:2376`), que l'image `docker` règle seule quand le service répond ; `DOCKER_TLS_CERTDIR` fait chiffrer cet échange. Sans `privileged = true` dans le `config.toml` du runner, le service ne démarre pas.
 
 ## 3 - Choisir selon le runner
 
@@ -73,7 +73,7 @@ step: choisir
 
 Sur un **runner partagé** que vous n'administrez pas, comme ceux de gitlab.com : **BuildKit rootless**, le moteur de build de Docker utilisé seul, sans root. Sur **votre runner** Docker : **Buildah**, ou BuildKit avec un profil seccomp adapté. Sur **Kubernetes** : **Buildah rootless**, dans le pod du job. Aucun ne demande `privileged` ni le socket de l'hôte.
 
-Pour classer un outil de build, on se pose cinq questions : marche-t-il **sans démon** permanent ? **sans root** ? **isole-t-il l'hôte** ? **isole-t-il le job** de ce qu'il construit ? demande-t-il un **réglage du runner**, donc d'en être l'administrateur ?
+Pour classer un outil de build, trois questions suffisent : lui faut-il un **démon** Docker ? le mode `privileged` ? un **réglage du runner**, donc d'en être l'administrateur ?
 
 | Outil | Démon Docker | `privileged` | Réglage du runner |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Pour classer un outil de build, on se pose cinq questions : marche-t-il **sans d
 | Socket monté | celui de l'hôte | non | monter `docker.sock` |
 | BuildKit rootless | non, lancé dans le job le temps du build | non | aucun sur gitlab.com ; parfois un profil seccomp ailleurs |
 | Buildah | non | non | aucun dans l'exemple GitLab |
-| kaniko (fork) | non | non | aucun, mais non soutenu par GitLab |
+| kaniko (fork communautaire, voir partie 5) | non | non | aucun, mais non soutenu par GitLab |
 
 Aucun outil ne coche tout : être administrateur du runner ou non tranche.
 
@@ -98,18 +98,18 @@ step: securite
 
 ## 5 - Isoler autrement, ou construire autrement
 
-D'autres réponses changent d'échelle, ou se passent de Dockerfile.
+Pour la calculatrice, d'autres réponses existent : elles changent d'échelle, ou se passent de Dockerfile.
 
 ```scene
 lesson: assets/container-build-in-ci.scene.json
 step: autres
 ```
 
-Sur gitlab.com, chaque job tourne dans une **machine virtuelle neuve**, détruite juste après : même un job `privileged` n'y atteint pas les autres. Des moteurs comme **Kata Containers**, **gVisor** ou **Sysbox** glissent une VM légère ou un noyau simulé sous chaque conteneur. Les **Cloud Native Buildpacks** fabriquent l'image sans Dockerfile. Quant à **kaniko**, longtemps la référence, son projet d'origine n'est plus maintenu.
+Sur gitlab.com, chaque job tourne dans une **machine virtuelle neuve**, détruite juste après : même un job `privileged` n'y atteint pas les autres. Des moteurs comme **Kata Containers**, **gVisor** ou **Sysbox** glissent une VM légère ou un noyau simulé sous chaque conteneur. Les **Cloud Native Buildpacks** fabriquent l'image sans Dockerfile. Quant à **kaniko**, longtemps la référence, son projet d'origine n'est plus maintenu ; un fork communautaire continue, que GitLab ne soutient pas.
 
 ## 6 - Une image par commit, jamais réécrite
 
-Une fois construite, l'image va dans le **registre** du projet (*Deploy > Container registry*), sous un tag.
+Une fois construite, l'image de la calculatrice va dans le **registre** du projet (*Deploy > Container registry*), sous un tag.
 
 ```scene
 lesson: assets/container-build-in-ci.scene.json
@@ -124,13 +124,13 @@ tracksProgress: false
 showNotice: false
 place: stage
 questions:
-  - prompt: "Votre projet tourne sur les runners hébergés de gitlab.com, que vous n'administrez pas. Quel outil pour construire l'image ?"
+  - prompt: "Votre projet tourne sur les runners hébergés de gitlab.com, que vous n'administrez pas, et vous voulez le moins de privilèges possible. Quel outil pour construire l'image ?"
     answers:
       - "Docker in Docker"
       - "BuildKit rootless"
       - "Monter /var/run/docker.sock"
     correct: 2
-    explanation: "BuildKit rootless ne demande ni privileged ni socket : rien à régler sur un runner qu'on n'administre pas."
+    explanation: "Docker in Docker fonctionne sur gitlab.com, chaque job ayant sa VM, mais il lance un démon privilégié. BuildKit rootless ne demande ni privileged ni socket : rien à régler sur un runner qu'on n'administre pas."
   - prompt: "Sur votre runner, BuildKit rootless échoue sur une erreur seccomp. Que faire ?"
     answers:
       - "Mettre seccomp:unconfined dans security_opt"

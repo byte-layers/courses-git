@@ -47,9 +47,9 @@ lesson: assets/review-apps.scene.json
 step: par-branche
 ```
 
-La branche `main` a un environnement fixe, la production. Une review app est un environnement **dynamique** : le pipeline le crée pour chaque branche et le nomme d'après elle, par exemple `review/feat-pourcent`, avec la variable `$CI_COMMIT_REF_SLUG`. Son **adresse** suit le même nom ; GitLab l'affiche sur la page des environnements et dans la merge request.
+La branche `main` a un environnement fixe, la production. Une review app est un environnement **dynamique** : le pipeline le crée pour chaque branche et le nomme d'après elle, par exemple `review/feat-pourcent`, avec la variable `$CI_COMMIT_REF_SLUG` : le nom de la branche, nettoyé pour servir dans une adresse. Son **adresse** suit le même nom ; GitLab l'affiche sur la page des environnements et dans la merge request.
 
-## 3 - Trois façons de s'arrêter
+## 3 - Comment elle s'arrête
 
 Une review app n'a d'intérêt que le temps de la relecture : elle doit disparaître ensuite.
 
@@ -58,7 +58,9 @@ lesson: assets/review-apps.scene.json
 step: arret
 ```
 
-GitLab arrête l'environnement quand la branche est **fusionnée** ou **supprimée**. Un job d'arrêt, désigné par `on_stop`, démonte l'application ; avec les pipelines de merge request, il se déclenche aussi à la **fermeture** de la MR. Enfin, `auto_stop_in` fixe un **délai** : passé `1 day` sans nouveau déploiement, l'environnement s'arrête, à l'heure près. La page *Operate > Environments* permet aussi de l'arrêter à la main.
+GitLab arrête l'environnement quand la branche est **fusionnée** ou **supprimée**. Un job d'arrêt, désigné par `on_stop`, démonte alors l'application ; avec les pipelines de merge request, il se déclenche aussi à la **fermeture** de la MR.
+
+Le mot-clé `auto_stop_in` fixe un **délai** : passé `1 day` sans nouveau déploiement, l'environnement s'arrête. GitLab le vérifie toutes les heures, l'arrêt peut donc venir jusqu'à une heure plus tard. La page *Operate > Environments* permet aussi de l'arrêter à la main.
 
 ## 4 - Le coût des environnements oubliés
 
@@ -69,7 +71,7 @@ lesson: assets/review-apps.scene.json
 step: oublis
 ```
 
-Chaque review app occupe une machine, de la mémoire, parfois une base de données. Des branches abandonnées laissent derrière elles des environnements qui tournent pour rien, et la facture monte sans bruit. L'arrêt automatique, à la fusion et après un délai, garde le compte égal au nombre de branches actives.
+Chaque review app occupe une machine, de la mémoire, parfois une base de données. Des branches abandonnées laissent derrière elles des environnements qui tournent pour rien, et la facture monte sans bruit. L'arrêt automatique, à la fusion et après un délai, garde le compte proche du nombre de branches actives.
 
 > ⚖️ **Remarque.** Le délai se choisit selon le rythme de relecture : trop court, la relectrice trouve l'application arrêtée ; trop long, les oubliées s'accumulent.
 
@@ -93,7 +95,9 @@ lesson: assets/review-apps.scene.json
 step: a-la-demande
 ```
 
-Le pipeline peut **créer** une machine avec Terraform, la **configurer** avec Ansible, y déployer la branche, puis tout **détruire** dans le job d'arrêt. On teste alors sur une infrastructure semblable à la production, payée seulement le temps de la relecture. La [documentation d'Ansible](https://docs.ansible.com/ansible/latest/getting_started/introduction.html) montre comment configurer une machine.
+Le pipeline peut **créer** une machine avec Terraform, un outil qui décrit l'infrastructure dans des fichiers et la crée chez un hébergeur, la **configurer** avec Ansible, y déployer la branche, puis tout **détruire** dans le job d'arrêt. On teste alors sur une infrastructure semblable à la production, payée seulement le temps de la relecture. La [documentation d'Ansible](https://docs.ansible.com/ansible/latest/getting_started/introduction.html) montre comment configurer une machine, celle de [Terraform](https://developer.hashicorp.com/terraform/intro) comment la créer.
+
+> ⚖️ **Remarque.** Créer une machine prend plusieurs minutes à chaque nouvelle branche ; une machine partagée répond tout de suite, mais ressemble moins à la production.
 
 ```quiz
 title: "Quelle review app ?"
