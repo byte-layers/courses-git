@@ -47,7 +47,9 @@ lesson: assets/runner-executors.scene.json
 step: executors
 ```
 
-`docker`, `kubernetes`, `docker-autoscaler` et `instance` sont les executors que GitLab fait évoluer ; `shell`, `ssh` et quelques autres ne reçoivent plus que des correctifs de sécurité. Avec `docker`, le plus courant, chaque job part d'un **conteneur neuf** : rien ne traîne d'un job à l'autre, et chaque job choisit son image. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
+La documentation GitLab range `docker`, `kubernetes`, `docker-autoscaler` et `instance` (une VM entière par job) parmi les executors qu'elle fait évoluer ; `shell`, `ssh` et quelques autres y sont en **maintenance**. `kubernetes` sert quand on a déjà un cluster, `docker-autoscaler` quand le nombre de jobs varie beaucoup, `ssh` pour lancer les jobs sur une machine qu'on ne peut pas équiper d'un runner.
+
+Pour la calculatrice, l'équipe choisit `docker`, le plus courant : chaque job part d'un **conteneur neuf** : rien ne traîne d'un job à l'autre, et chaque job choisit son image. Avec `shell`, les jobs partagent la machine, ses outils et ses fichiers.
 
 ## 3 - `config.toml` : monté, relu tout seul
 
@@ -58,7 +60,11 @@ lesson: assets/runner-executors.scene.json
 step: config
 ```
 
-Pour un runner en conteneur, le fichier vit sur l'hôte et se monte dans `/etc/gitlab-runner` ; il doit exister **avant** le lancement, sinon Docker crée un dossier à sa place. Le runner vérifie le fichier toutes les 3 secondes et **relit** ses changements sans redémarrer, sauf quelques réglages comme `listen_address`. Le réglage global `concurrent` limite le nombre de jobs menés **en même temps**, tous runners du fichier confondus.
+Pour un runner en conteneur, on monte un dossier de l'hôte sur `/etc/gitlab-runner` : `gitlab-runner register` y écrit le fichier. Si l'on monte le fichier seul, il doit exister **avant** le lancement, sinon Docker crée un dossier à sa place.
+
+Le runner vérifie le fichier toutes les 3 secondes et **relit** ses changements sans redémarrer, sauf quelques réglages comme `listen_address`.
+
+Le réglage global `concurrent` limite le nombre de jobs menés **en même temps**, tous runners du fichier confondus. Le fichier porte aussi le **jeton** du runner, qui commence par `glrt-` et suffit pour prendre les jobs du projet : il ne va jamais dans Git. On commite un `config.toml.example` sans jeton, et le vrai fichier est ignoré.
 
 ```toml
 concurrent = 2
@@ -97,7 +103,7 @@ Avec l'executor `docker`, le cache reste par défaut dans un **volume** de la ma
 
 ## 6 - Socket monté ou Docker in Docker
 
-Construire une image dans un job demande un démon Docker. Deux façons de le donner, deux risques.
+L'équipe veut maintenant construire l'image de la calculatrice dans un job : il lui faut un démon Docker. Deux façons de le donner, deux risques.
 
 ```scene
 lesson: assets/runner-executors.scene.json
@@ -108,9 +114,7 @@ Le **socket monté** (`/var/run/docker.sock` dans `volumes`) donne au job le dé
 
 > ⚖️ **Remarque.** Aucune des deux n'est sûre sur un runner partagé entre équipes. Des outils construisent une image sans démon ni privilège : c'est le sujet de [Construire une image dans un conteneur](https://byte-layers.com/fr/bits/container-build-in-ci).
 
-## 7 - Enregistrer un runner sans fuite
-
-Un runner se crée dans GitLab, qui donne un **jeton** commençant par `glrt-`, puis s'enregistre avec `gitlab-runner register` : en répondant aux questions, ou en une commande avec `--non-interactive`. Ce jeton suffit pour prendre les jobs du projet : il ne va jamais dans Git. On commite un `config.toml.example` sans jeton, et le vrai fichier est ignoré.
+## 7 - À vous de régler un runner
 
 ```quiz
 title: "Quel réglage ?"

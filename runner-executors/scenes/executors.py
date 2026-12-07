@@ -35,25 +35,31 @@ def merge_show_set(steps):
 
 
 # ---------- 1. Où vit le runner
-W = [("w-m", "une machine", -11, "w-rm", "installé sur le système", "Le runner est un service du système : il voit tout ce qui est installé sur la machine."),
-     ("w-v", "une VM", 0, "w-rv", "dans une machine virtuelle", "Une **VM** isole le runner du reste ; on la recrée à l'identique si elle se dégrade."),
-     ("w-c", "un conteneur", 11, "w-rc", "image gitlab-runner", "Le runner tourne dans un conteneur : sa configuration vient d'un fichier **monté** depuis l'hôte.")]
+W = [("w-m", "une machine", -11, "w-rm", "installé sur le système", "Le runner est un service du système : il voit tout ce qui est installé sur la machine.",
+      "w-xm", "node, git, docker…", "outils de la machine", "Les jobs voient et utilisent ces outils, et peuvent les modifier."),
+     ("w-v", "une VM", 0, "w-rv", "dans une machine virtuelle", "Une **VM** isole le runner du reste ; on la recrée à l'identique si elle se dégrade.",
+      "w-xv", "image de VM", "recréée à l'identique", "La VM se reconstruit depuis son image : rien ne déborde sur la machine qui la porte."),
+     ("w-c", "un conteneur", 11, "w-rc", "image gitlab-runner", "Le runner tourne dans un conteneur : sa configuration vient d'un dossier **monté** depuis l'hôte.",
+      "w-xc", "config.toml, données", "montées depuis l'hôte", "Sans montage, la configuration disparaît avec le conteneur.")]
 w_ents = []
-for lid, lt, x, rid, rs, d in W:
+for lid, lt, x, rid, rs, d, xid, xt, xs, xd in W:
     w_ents.append(ent(lid, "layer", (x, 0), (10, 10), "n", title=lt))
-    w_ents.append(ent(rid, "node", (0, 1), (8, 3), "g", parent=lid, title="runner", sub=rs, detail=d))
+    w_ents.append(ent(rid, "node", (0, -1.2), (8, 2.8), "g", parent=lid, title="runner", sub=rs, detail=d))
+    w_ents.append(ent(xid, "node", (0, 2.6), (8, 2.6), "v", parent=lid, title=xt, sub=xs, detail=xd))
 step_w = {
     "id": "lieu", "label": "Où l'installer", "title": "Machine, VM ou conteneur",
     "body": ["Le même runner peut vivre à trois endroits ; chacun change ce que voient les jobs."],
-    "show": [e["id"] for e in w_ents],
+    "show": ["w-m", "w-rm", "w-v", "w-rv", "w-c", "w-rc"],
     "script": [
         wait(800),
-        scene(say="Sur une **machine** : le runner voit tout ce qui y est installé.", set=[{"id": "w-rm", "tone": "y"}]),
-        wait(600),
-        scene(say="Dans une **VM** : isolé, et facile à recréer.", set=[{"id": "w-rm", "tone": "g"}, {"id": "w-rv", "tone": "y"}]),
-        wait(600),
-        scene(say="Dans un **conteneur** : sa configuration et ses données viennent de l'hôte, par des montages.",
-              set=[{"id": "w-rv", "tone": "g"}, {"id": "w-rc", "tone": "y"}]),
+        scene(say="Sur une **machine** : le runner et ses jobs voient tous les outils installés.", show=["w-xm"],
+              link=[L("w-rm", "w-xm")], set=[{"id": "w-rm", "tone": "y"}]),
+        wait(700),
+        scene(say="Dans une **VM** : isolé, et recréé à l'identique depuis son image.", show=["w-xv"],
+              link=[L("w-xv", "w-rv")], set=[{"id": "w-rm", "tone": "g"}, {"id": "w-rv", "tone": "y"}]),
+        wait(700),
+        scene(say="Dans un **conteneur** : sa configuration et ses données viennent de l'hôte, par des **montages**.", show=["w-xc"],
+              link=[L("w-xc", "w-rc", label="monté")], set=[{"id": "w-rv", "tone": "g"}, {"id": "w-rc", "tone": "y"}]),
         wait(3000),
     ],
 }
@@ -105,7 +111,7 @@ step_c = {
     "show": ["c-host", "c-file"],
     "script": [
         wait(800),
-        scene(say="Le fichier `config.toml` vit **sur l'hôte**, il doit exister avant de lancer le conteneur.", set=[{"id": "c-file", "tone": "y"}]),
+        scene(say="Le fichier `config.toml` vit **sur l'hôte**, dans un dossier qu'on monte entier.", set=[{"id": "c-file", "tone": "y"}]),
         wait(700),
         scene(say="Il est **monté** dans le conteneur du runner, à l'endroit où le runner le cherche.",
               show=["c-ctr", "c-in", "c-run"], link=[L("c-file", "c-in", label="monté"), L("c-in", "c-run")],
@@ -113,6 +119,9 @@ step_c = {
         wait(700),
         scene(say="On modifie le fichier sur l'hôte : le runner le **relit tout seul**, en quelques secondes.",
               set=[{"id": "c-file", "tone": "y", "sub": "modifié"}, {"id": "c-in", "tone": "v"}, {"id": "c-run", "tone": "y", "sub": "relu"}]),
+        wait(700),
+        scene(say="Il porte le **jeton** `glrt-` du runner : il reste sur l'hôte, jamais dans Git.",
+              set=[{"id": "c-file", "tone": "r", "sub": "jeton glrt-"}, {"id": "c-run", "tone": "g", "sub": "prend les jobs"}]),
         wait(3000),
     ],
 }

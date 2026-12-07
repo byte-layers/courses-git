@@ -43,18 +43,36 @@
    "kind": "node",
    "at": [
     0,
-    1
+    -1.2
    ],
    "tone": "g",
    "size": [
     8,
-    3,
+    2.8,
     1
    ],
    "in": "w-m",
    "title": "runner",
    "sub": "installé sur le système",
    "detail": "Le runner est un service du système : il voit tout ce qui est installé sur la machine."
+  },
+  {
+   "id": "w-xm",
+   "kind": "node",
+   "at": [
+    0,
+    2.6
+   ],
+   "tone": "v",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "w-m",
+   "title": "node, git, docker…",
+   "sub": "outils de la machine",
+   "detail": "Les jobs voient et utilisent ces outils, et peuvent les modifier."
   },
   {
    "id": "w-v",
@@ -76,18 +94,36 @@
    "kind": "node",
    "at": [
     0,
-    1
+    -1.2
    ],
    "tone": "g",
    "size": [
     8,
-    3,
+    2.8,
     1
    ],
    "in": "w-v",
    "title": "runner",
    "sub": "dans une machine virtuelle",
    "detail": "Une **VM** isole le runner du reste ; on la recrée à l'identique si elle se dégrade."
+  },
+  {
+   "id": "w-xv",
+   "kind": "node",
+   "at": [
+    0,
+    2.6
+   ],
+   "tone": "v",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "w-v",
+   "title": "image de VM",
+   "sub": "recréée à l'identique",
+   "detail": "La VM se reconstruit depuis son image : rien ne déborde sur la machine qui la porte."
   },
   {
    "id": "w-c",
@@ -109,18 +145,36 @@
    "kind": "node",
    "at": [
     0,
-    1
+    -1.2
    ],
    "tone": "g",
    "size": [
     8,
-    3,
+    2.8,
     1
    ],
    "in": "w-c",
    "title": "runner",
    "sub": "image gitlab-runner",
-   "detail": "Le runner tourne dans un conteneur : sa configuration vient d'un fichier **monté** depuis l'hôte."
+   "detail": "Le runner tourne dans un conteneur : sa configuration vient d'un dossier **monté** depuis l'hôte."
+  },
+  {
+   "id": "w-xc",
+   "kind": "node",
+   "at": [
+    0,
+    2.6
+   ],
+   "tone": "v",
+   "size": [
+    8,
+    2.6,
+    1
+   ],
+   "in": "w-c",
+   "title": "config.toml, données",
+   "sub": "montées depuis l'hôte",
+   "detail": "Sans montage, la configuration disparaît avec le conteneur."
   },
   {
    "id": "e-run",
@@ -678,20 +732,38 @@
     },
     {
      "do": "scene",
+     "show": [
+      "w-xm"
+     ],
+     "link": [
+      {
+       "from": "w-rm",
+       "to": "w-xm"
+      }
+     ],
      "set": [
       {
        "id": "w-rm",
        "tone": "y"
       }
      ],
-     "say": "Sur une **machine** : le runner voit tout ce qui y est installé."
+     "say": "Sur une **machine** : le runner et ses jobs voient tous les outils installés."
     },
     {
      "do": "wait",
-     "ms": 600
+     "ms": 700
     },
     {
      "do": "scene",
+     "show": [
+      "w-xv"
+     ],
+     "link": [
+      {
+       "from": "w-xv",
+       "to": "w-rv"
+      }
+     ],
      "set": [
       {
        "id": "w-rm",
@@ -702,14 +774,24 @@
        "tone": "y"
       }
      ],
-     "say": "Dans une **VM** : isolé, et facile à recréer."
+     "say": "Dans une **VM** : isolé, et recréé à l'identique depuis son image."
     },
     {
      "do": "wait",
-     "ms": 600
+     "ms": 700
     },
     {
      "do": "scene",
+     "show": [
+      "w-xc"
+     ],
+     "link": [
+      {
+       "from": "w-xc",
+       "to": "w-rc",
+       "label": "monté"
+      }
+     ],
      "set": [
       {
        "id": "w-rv",
@@ -720,7 +802,7 @@
        "tone": "y"
       }
      ],
-     "say": "Dans un **conteneur** : sa configuration et ses données viennent de l'hôte, par des montages."
+     "say": "Dans un **conteneur** : sa configuration et ses données viennent de l'hôte, par des **montages**."
     },
     {
      "do": "wait",
@@ -893,7 +975,7 @@
        "tone": "y"
       }
      ],
-     "say": "Le fichier `config.toml` vit **sur l'hôte**, il doit exister avant de lancer le conteneur."
+     "say": "Le fichier `config.toml` vit **sur l'hôte**, dans un dossier qu'on monte entier."
     },
     {
      "do": "wait",
@@ -951,6 +1033,26 @@
       }
      ],
      "say": "On modifie le fichier sur l'hôte : le runner le **relit tout seul**, en quelques secondes."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-file",
+       "tone": "r",
+       "sub": "jeton glrt-"
+      },
+      {
+       "id": "c-run",
+       "tone": "g",
+       "sub": "prend les jobs"
+      }
+     ],
+     "say": "Il porte le **jeton** `glrt-` du runner : il reste sur l'hôte, jamais dans Git."
     },
     {
      "do": "wait",
