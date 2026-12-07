@@ -1096,20 +1096,6 @@
     },
     {
      "do": "wait",
-     "ms": 800
-    },
-    {
-     "do": "scene",
-     "set": [
-      {
-       "id": "it-p1-deploy",
-       "tone": "y"
-      }
-     ],
-     "say": "Mais si `deploy`, non interruptible, avait **déjà démarré**, A irait jusqu'au bout."
-    },
-    {
-     "do": "wait",
      "ms": 3000
     }
    ]

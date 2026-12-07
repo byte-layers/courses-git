@@ -150,9 +150,6 @@ step_it = {
         wait(700),
         scene(say="Les tests de A sont **interruptibles** : GitLab annule A, ses minutes ne sont plus perdues.",
               set=[{"id": "it-p1-unit", "tone": "r", "sub": "annulé"}, {"id": "it-p1", "tone": "r"}]),
-        wait(800),
-        scene(say="Mais si `deploy`, non interruptible, avait **déjà démarré**, A irait jusqu'au bout.",
-              set=[{"id": "it-p1-deploy", "tone": "y"}]),
         wait(3000),
     ],
 }
