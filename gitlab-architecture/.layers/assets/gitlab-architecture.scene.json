@@ -179,6 +179,23 @@
    "sub": "interface et API"
   },
   {
+   "id": "a-wait",
+   "kind": "node",
+   "at": [
+    -10,
+    4
+   ],
+   "tone": "n",
+   "size": [
+    9,
+    2.6,
+    1
+   ],
+   "title": "job en attente",
+   "sub": "dans GitLab",
+   "detail": "Le pipeline a créé le job ; il reste en attente tant qu'aucun runner ne le prend."
+  },
+  {
    "id": "a-net",
    "kind": "layer",
    "at": [
@@ -350,7 +367,7 @@
     -5,
     2.5
    ],
-   "tone": "v",
+   "tone": "n",
    "size": [
     8,
     3,
@@ -366,7 +383,7 @@
     5,
     2.5
    ],
-   "tone": "v",
+   "tone": "n",
    "size": [
     8,
     3,
@@ -382,7 +399,7 @@
     -11,
     3
    ],
-   "tone": "v",
+   "tone": "n",
    "size": [
     7,
     3,
@@ -744,6 +761,18 @@
     },
     {
      "do": "scene",
+     "show": [
+      {
+       "id": "a-wait",
+       "tone": "y"
+      }
+     ],
+     "link": [
+      {
+       "from": "a-gl",
+       "to": "a-wait"
+      }
+     ],
      "set": [
       {
        "id": "a-gl",
@@ -787,6 +816,11 @@
       {
        "id": "a-gl",
        "tone": "b"
+      },
+      {
+       "id": "a-wait",
+       "tone": "n",
+       "sub": "confié au runner"
       }
      ],
      "say": "Le runner **exécute** le job chez lui."
@@ -804,7 +838,8 @@
      "label": "trace, résultat",
      "explain": [
       "Il renvoie la **trace** du job et son résultat, visibles dans GitLab."
-     ]
+     ],
+     "tone": "g"
     },
     {
      "do": "scene",
@@ -894,11 +929,17 @@
      "do": "scene",
      "set": [
       {
-       "id": "h-gl",
-       "tone": "y"
+       "id": "h-mine",
+       "tone": "y",
+       "sub": "prend test (tag local)"
+      },
+      {
+       "id": "h-run",
+       "tone": "y",
+       "sub": "prend lint (sans tag)"
       }
      ],
-     "say": "Les jobs vont sur l'un ou l'autre selon leurs **tags**."
+     "say": "Les **tags** orientent : `test` demande le tag « local » et part chez vous ; `lint`, sans tag, part sur un runner hébergé."
     },
     {
      "do": "wait",
@@ -1006,7 +1047,7 @@
       },
       {
        "id": "p-c",
-       "tone": "v"
+       "tone": "n"
       }
      ],
      "say": "Un **runner de groupe** sert les projets du groupe, pas le projet C."
@@ -1046,7 +1087,7 @@
       },
       {
        "id": "p-a",
-       "tone": "v"
+       "tone": "n"
       }
      ],
      "say": "Un **runner de projet** ne sert que son projet."
