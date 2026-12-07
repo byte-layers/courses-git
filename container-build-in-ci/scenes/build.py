@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Construire une image dans un conteneur » (courses-git/container-build-in-ci).
 
-Exemple propre au bit : l'équipe de la calculatrice veut construire l'image de son application dans son pipeline.
+Exemple propre au bit : une équipe veut construire l'image de son application dans son pipeline.
 
 Dessin, une sorte = un dessin :
 - une machine (l'hôte), un conteneur = calques `n` ;
@@ -38,7 +38,7 @@ c_ents = [
         detail="La machine où tourne le runner. Sur un runner partagé, elle porte aussi les jobs d'autres projets."),
     ent("c-job", "layer", (0, 1.5), (24, 10.5), "n", parent="c-host", title="le conteneur du job", sub="image de l'outil de build"),
     ent("c-img", "layer", (0, 1.5), (16, 5.5), "n", parent="c-job", title="l'image en construction"),
-    ent("c-run", "node", (0, 0.8), (12, 2.4), "b", parent="c-img", title="RUN npm ci",
+    ent("c-run", "node", (0, 0.8), (12, 2.4), "b", parent="c-img", title="RUN ./build.sh",
         detail="Chaque instruction `RUN` du Dockerfile lance une commande **dans** l'image en construction : il faut créer un environnement isolé."),
 ]
 step_c = {
@@ -177,8 +177,8 @@ step_o = {
 # ---------- 7. Un tag par commit
 t_ents = [
     ent("t-reg", "layer", (5, 0.5), (20, 14), "n", title="registre du projet", sub="Deploy > Container registry"),
-    ent("t-a", "node", (0, -2.5), (15, 2.4), "v", parent="t-reg", title="calculatrice:3f9a1c2", sub="commit du lundi"),
-    ent("t-b", "node", (0, 1.5), (15, 2.4), "v", parent="t-reg", title="calculatrice:8be04d7", sub="commit du mardi"),
+    ent("t-a", "node", (0, -2.5), (15, 2.4), "v", parent="t-reg", title="app:3f9a1c2", sub="commit du lundi"),
+    ent("t-b", "node", (0, 1.5), (15, 2.4), "v", parent="t-reg", title="app:8be04d7", sub="commit du mardi"),
     ent("t-prod", "node", (-12, 0), (7, 3), "b", title="production"),
 ]
 step_t = {

@@ -37,7 +37,7 @@
     1
    ],
    "title": "merge request",
-   "sub": "touche % ajoutée"
+   "sub": "bouton Exporter ajouté"
   },
   {
    "id": "r-rev",
@@ -84,7 +84,7 @@
     1
    ],
    "title": "l'application",
-   "sub": "feat-pourcent",
+   "sub": "feat-export",
    "detail": "La version de la branche, déployée et ouverte dans le navigateur."
   },
   {
@@ -115,7 +115,7 @@
     2.6,
     1
    ],
-   "title": "feat-pourcent"
+   "title": "feat-export"
   },
   {
    "id": "b-f2",
@@ -130,7 +130,7 @@
     2.6,
     1
    ],
-   "title": "fix-division"
+   "title": "fix-login"
   },
   {
    "id": "b-prod",
@@ -146,7 +146,7 @@
     1
    ],
    "title": "production",
-   "sub": "calculatrice.example.com"
+   "sub": "app.example.com"
   },
   {
    "id": "b-r1",
@@ -161,8 +161,8 @@
     2.6,
     1
    ],
-   "title": "review/feat-pourcent",
-   "sub": "feat-pourcent.review.example.com",
+   "title": "review/feat-export",
+   "sub": "feat-export.review.example.com",
    "detail": "Le nom vient de la branche (`$CI_COMMIT_REF_SLUG`) : un environnement par branche, créé par le pipeline."
   },
   {
@@ -178,8 +178,8 @@
     2.6,
     1
    ],
-   "title": "review/fix-division",
-   "sub": "fix-division.review.example.com"
+   "title": "review/fix-login",
+   "sub": "fix-login.review.example.com"
   },
   {
    "id": "a-env",
@@ -194,7 +194,7 @@
     3,
     1
    ],
-   "title": "review/feat-pourcent",
+   "title": "review/feat-export",
    "sub": "en ligne"
   },
   {
@@ -274,7 +274,7 @@
     2.6,
     1
    ],
-   "title": "review/pourcent"
+   "title": "review/export"
   },
   {
    "id": "o-2",
@@ -319,7 +319,7 @@
     2.6,
     1
    ],
-   "title": "review/racine"
+   "title": "review/recherche"
   },
   {
    "id": "o-5",
@@ -334,7 +334,7 @@
     2.6,
     1
    ],
-   "title": "review/export"
+   "title": "review/panier"
   },
   {
    "id": "o-6",
@@ -364,7 +364,7 @@
     2.6,
     1
    ],
-   "title": "review/tva"
+   "title": "review/profil"
   },
   {
    "id": "o-8",
@@ -441,7 +441,7 @@
     3,
     1
    ],
-   "title": "review/feat-pourcent",
+   "title": "review/feat-export",
    "sub": "resource_group"
   },
   {
@@ -560,7 +560,7 @@
        "tone": "r"
       }
      ],
-     "say": "Mais la touche % s'affiche-t-elle au bon endroit ? Le code ne le montre pas."
+     "say": "Mais le bouton s'affiche-t-il au bon endroit ? Le code ne le montre pas."
     },
     {
      "do": "wait",
@@ -586,7 +586,7 @@
        "tone": "v"
       }
      ],
-     "say": "Avec une **review app**, elle ouvre la version de la branche et **essaie** la touche."
+     "say": "Avec une **review app**, elle ouvre la version de la branche et **essaie** le bouton."
     },
     {
      "do": "wait",

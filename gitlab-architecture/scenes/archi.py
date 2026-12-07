@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Les briques d'une instance GitLab » (courses-git/gitlab-architecture).
 
-Exemple propre au bit : une équipe qui héberge le code de sa calculatrice sur GitLab et veut savoir où tournent ses jobs.
+Exemple propre au bit : une équipe qui héberge le code de son application sur GitLab et veut savoir où tournent ses jobs.
 
 Dessin, une sorte = un dessin :
 - ce qui répond aux personnes et aux runners (interface, API) = `b` ;
@@ -138,7 +138,7 @@ step_h = {
 # ---------- 4. La portée d'un runner
 p_ents = [
     ent("p-inst", "layer", (0, 1), (31, 15), "n", title="instance"),
-    ent("p-grp", "layer", (4, 1.5), (21, 11), "n", parent="p-inst", title="groupe « calcul »"),
+    ent("p-grp", "layer", (4, 1.5), (21, 11), "n", parent="p-inst", title="groupe « web »"),
     ent("p-a", "node", (-5, 2.5), (8, 3), "n", parent="p-grp", title="projet A"),
     ent("p-b", "node", (5, 2.5), (8, 3), "n", parent="p-grp", title="projet B"),
     ent("p-c", "node", (-11, 3), (7, 3), "n", parent="p-inst", title="projet C"),

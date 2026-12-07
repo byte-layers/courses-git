@@ -170,7 +170,7 @@
     13,
     1
    ],
-   "title": "réseau calculatrice_outils",
+   "title": "réseau equipe_outils",
    "sub": "network_mode"
   },
   {
@@ -187,9 +187,9 @@
     1
    ],
    "in": "n-cmp",
-   "title": "api-historique",
+   "title": "api-commandes",
    "sub": "lancée par Compose",
-   "detail": "L'API d'historique de la calculatrice, lancée à part avec Compose. `network_mode` place les jobs sur son réseau."
+   "detail": "L'API des commandes de l'équipe, lancée à part avec Compose. `network_mode` place les jobs sur son réseau."
   },
   {
    "id": "k-a",
@@ -696,10 +696,10 @@
       {
        "id": "k-ca",
        "tone": "y",
-       "sub": "node_modules"
+       "sub": "dépendances"
       }
      ],
-     "say": "Un job sur le runner A remplit son **cache** : `node_modules` est gardé sur l'hôte A."
+     "say": "Un job sur le runner A remplit son **cache** : les dépendances sont gardées sur l'hôte A."
     },
     {
      "do": "wait",
