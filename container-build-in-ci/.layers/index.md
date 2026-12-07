@@ -21,7 +21,7 @@ contract:
 
 L'équipe de la calculatrice veut que son pipeline construise l'image de l'application à chaque commit. Le réflexe, `docker build` dans un job, bute sur une question d'isolation : un job tourne déjà dans un conteneur. Ce bit explique le problème, les deux raccourcis à éviter, et l'outil à choisir selon le runner.
 
-**Pour qui** : les profils techniques qui écrivent ou administrent la CI. Ils connaissent les executors et le mode `privileged` ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)) et savent écrire un Dockerfile ([Le Dockerfile](https://byte-layers.com/fr/bits/docker-dockerfile)).
+**Pour qui** : les profils techniques qui écrivent ou administrent la CI. Ils connaissent les executors et le mode `privileged` ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)) et savent écrire un Dockerfile ([Le Dockerfile](https://byte-layers.com/fr/skills/docker-dockerfile)).
 
 > 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (build d'images, Docker in Docker, BuildKit, kaniko, runners hébergés, registre), docs.docker.com (seccomp, AppArmor).
 
@@ -155,7 +155,7 @@ questions:
 - `security_opt` vaut pour **tout le runner** : un profil minimal, un runner dédié, jamais `seccomp:unconfined`.
 - Un tag par commit, `$CI_COMMIT_SHA`, rend l'image **immuable** et le retour arrière sûr.
 
-La suite : [Construire, scanner et pousser l'image de la calculatrice](https://byte-layers.com/fr/labs/gitlab-ci-build-image).
+La suite : [Un environnement par branche](https://byte-layers.com/fr/bits/review-apps).
 
 > 📖 [Construire des images dans la CI](https://docs.gitlab.com/ci/docker/using_docker_build/) · [Docker in Docker](https://docs.gitlab.com/ci/docker/docker_in_docker/) · [BuildKit](https://docs.gitlab.com/ci/docker/using_buildkit/) · [Erreur seccomp de BuildKit rootless](https://docs.gitlab.com/ci/docker/using_buildkit/#error-forkexec-procselfexe-operation-not-permitted) · [Buildah](https://docs.gitlab.com/ci/docker/using_docker_build/#buildah-example) · [kaniko](https://docs.gitlab.com/ci/docker/using_kaniko/) · [Runners hébergés](https://docs.gitlab.com/ci/runners/hosted_runners/#security-of-hosted-runners-for-gitlabcom) · [seccomp](https://docs.docker.com/engine/security/seccomp/) · [AppArmor](https://docs.docker.com/engine/security/apparmor/) · [Registre de conteneurs](https://docs.gitlab.com/user/packages/container_registry/#view-the-container-registry)
 

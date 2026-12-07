@@ -21,7 +21,7 @@ contract:
 
 Le pipeline de la calculatrice compte cinq jobs en trois stages et dure 7 minutes. Pourtant, aucun job ne travaille plus de 4 minutes. Ce bit montre où passe le temps perdu, comment `needs` le récupère, et comment `interruptible` évite de payer un pipeline que plus personne n'attend.
 
-**Pour qui** : toute personne qui lit ou écrit un pipeline GitLab. Elle a écrit un pipeline à stages ([Premier pipeline](https://byte-layers.com/fr/labs/gitlab-first-pipeline)).
+**Pour qui** : toute personne qui lit ou écrit un pipeline GitLab. Elle a écrit un pipeline à stages ([Votre premier pipeline](https://byte-layers.com/fr/labs/gitlab-first-pipeline)).
 
 > 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (needs, interruptible, réglages des pipelines).
 
@@ -141,7 +141,7 @@ questions:
 - `needs: []` fait partir un job dès la création du pipeline.
 - `interruptible: true` et **Auto-cancel redundant pipelines** annulent un pipeline dépassé ; un job `interruptible: false` déjà démarré le protège.
 
-La suite : [Un pipeline rapide et sans répétition](https://byte-layers.com/fr/labs/gitlab-ci-fast-pipeline), pour l'écrire sur la calculatrice.
+La suite : [Construire une image dans un conteneur](https://byte-layers.com/fr/bits/container-build-in-ci).
 
 > 📖 [needs](https://docs.gitlab.com/ci/yaml/needs/) · [needs: [] , démarrage immédiat](https://docs.gitlab.com/ci/yaml/needs/#immediate-start) · [Voir les dépendances](https://docs.gitlab.com/ci/yaml/needs/#view-dependencies-between-jobs) · [interruptible](https://docs.gitlab.com/ci/yaml/#interruptible) · [Auto-cancel redundant pipelines](https://docs.gitlab.com/ci/pipelines/settings/#auto-cancel-redundant-pipelines) · [workflow:auto_cancel](https://docs.gitlab.com/ci/yaml/#workflowauto_cancelon_new_commit)
 

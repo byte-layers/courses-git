@@ -21,7 +21,7 @@ contract:
 
 Une équipe range le code de sa calculatrice sur GitLab. Ses tests tournent à chaque envoi, mais où, exactement ? Ce bit ouvre une instance GitLab : les programmes qui la composent, le **runner** qui exécute les jobs, et les endroits où l'un et l'autre peuvent tourner.
 
-**Pour qui** : toute personne qui utilise GitLab, technicienne ou non. Elle sait ce qu'est un pipeline ([CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why)) et a déjà créé un projet ([Premier projet GitLab](https://byte-layers.com/fr/bits/gitlab-first-project)).
+**Pour qui** : toute personne qui utilise GitLab, technicienne ou non. Elle sait ce qu'est un pipeline ([CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why)) et a déjà créé un projet ([Premier projet GitLab](https://byte-layers.com/fr/labs/gitlab-first-project)).
 
 > 📅 **Sources vérifiées le 7 décembre 2026** : docs.gitlab.com (architecture, runners hébergés, portée des runners, configuration du runner).
 
