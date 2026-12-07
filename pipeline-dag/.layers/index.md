@@ -19,7 +19,7 @@ contract:
   validated_on: 2026-12-07
 ---
 
-Le pipeline de la calculatrice (le petit projet Node du lab [Votre premier pipeline](https://byte-layers.com/fr/labs/gitlab-first-pipeline)) compte cinq jobs en trois stages et dure 7 minutes. Pourtant, aucun job ne travaille plus de 4 minutes. Ce bit montre où passe le temps perdu, comment `needs` le récupère, et comment `interruptible` évite de payer un pipeline que plus personne n'attend.
+Le pipeline d'une équipe compte cinq jobs en trois stages et dure 7 minutes. Pourtant, aucun job ne travaille plus de 4 minutes. Ce bit montre où passe le temps perdu, comment `needs` le récupère, et comment `interruptible` évite de payer un pipeline que plus personne n'attend.
 
 **Pour qui** : toute personne qui lit ou écrit un pipeline GitLab. Elle a écrit un pipeline à stages ([Votre premier pipeline](https://byte-layers.com/fr/labs/gitlab-first-pipeline)).
 
@@ -53,7 +53,7 @@ Dans `.gitlab-ci.yml`, les deux jobs du stage `package` nomment leur besoin :
 docs:
   stage: package
   needs: [lint]
-  script: npm run docs
+  script: ./build-docs.sh
 
 image:
   stage: package
@@ -78,7 +78,7 @@ Avec une liste **vide**, `needs: []`, le job démarre dès la création du pipel
 
 ## 4 - `interruptible` : annuler un pipeline dépassé
 
-Ajoutons au pipeline de la calculatrice un job `deploy`, après les tests. Un développeur pousse un commit, puis un second une minute après. Le premier pipeline teste un code déjà remplacé.
+Ajoutons à ce pipeline un job `deploy`, après les tests. Un développeur pousse un commit, puis un second une minute après. Le premier pipeline teste un code déjà remplacé.
 
 ```scene
 lesson: assets/pipeline-dag.scene.json
@@ -142,8 +142,6 @@ questions:
 - `needs` fait partir un job **dès que ses besoins ont fini** ; les besoins forment un **DAG**.
 - `needs: []` fait partir un job dès la création du pipeline.
 - `interruptible: true` et **Auto-cancel redundant pipelines** annulent un pipeline dépassé ; un job `interruptible: false` déjà démarré le protège.
-
-La suite : [Construire une image dans un conteneur](https://byte-layers.com/fr/bits/container-build-in-ci).
 
 > 📖 [needs](https://docs.gitlab.com/ci/yaml/needs/) · [needs: [] , démarrage immédiat](https://docs.gitlab.com/ci/yaml/needs/#immediate-start) · [Voir les dépendances](https://docs.gitlab.com/ci/yaml/needs/#view-dependencies-between-jobs) · [interruptible](https://docs.gitlab.com/ci/yaml/#interruptible) · [Auto-cancel redundant pipelines](https://docs.gitlab.com/ci/pipelines/settings/#auto-cancel-redundant-pipelines) · [workflow:auto_cancel](https://docs.gitlab.com/ci/yaml/#workflowauto_cancelon_new_commit)
 

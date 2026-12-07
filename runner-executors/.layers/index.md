@@ -19,7 +19,7 @@ contract:
   validated_on: 2026-12-07
 ---
 
-L'équipe de la calculatrice veut son propre runner. Deux questions se posent, qu'on mélange souvent : **où installer le runner**, et **où tourneront les jobs**. Ce bit les sépare, compare les stratégies courantes et aide à choisir selon la situation. Les réglages du runner (`config.toml`, réseau, cache, accès à Docker) sont le sujet du bit suivant.
+Une équipe veut son propre runner. Deux questions se posent, qu'on mélange souvent : **où installer le runner**, et **où tourneront les jobs**. Ce bit les sépare, compare les stratégies courantes et aide à choisir selon la situation. Les réglages du runner (`config.toml`, réseau, cache, accès à Docker) sont le sujet du bit [Régler un runner : config.toml, réseau, cache, Docker](https://byte-layers.com/fr/bits/runner-configuration).
 
 **Pour qui** : les profils techniques qui installent un runner. Ils connaissent les briques de GitLab ([Les briques d'une instance GitLab](https://byte-layers.com/fr/bits/gitlab-architecture)) et les conteneurs (stack [Docker](https://byte-layers.com/fr/stacks/docker)).
 
@@ -47,7 +47,7 @@ lesson: assets/runner-executors.scene.json
 step: lieu
 ```
 
-L'équipe de la calculatrice hésite entre trois endroits. Sur une **machine** comme dans une **VM**, le runner est un service du système, et un job `shell` utilise les outils installés : `node`, `git`, `docker`. La VM ajoute une séparation : elle isole le runner de la machine qui la porte, et on la recrée à l'identique depuis son image.
+L'équipe hésite entre trois endroits. Sur une **machine** comme dans une **VM**, le runner est un service du système, et un job `shell` utilise les outils installés : `git`, `docker`, le langage du projet. La VM ajoute une séparation : elle isole le runner de la machine qui la porte, et on la recrée à l'identique depuis son image.
 
 Dans un **conteneur**, lancé depuis l'image `gitlab/gitlab-runner`, un job `shell` ne voit que les quelques outils de cette image.
 
@@ -70,7 +70,7 @@ Avec `docker`, chaque job tourne dans un conteneur isolé, créé depuis l'image
 
 ## 4 - Stratégies : pour et contre
 
-Avant de choisir, l'équipe de la calculatrice compare cinq façons courantes d'installer un runner, chacune avec ce qu'elle apporte et ce qu'elle coûte.
+Avant de choisir, l'équipe compare cinq façons courantes d'installer un runner, chacune avec ce qu'elle apporte et ce qu'elle coûte.
 
 ```scene
 lesson: assets/runner-executors.scene.json
@@ -96,7 +96,7 @@ step: situations
 
 La documentation destine `docker` aux environnements de build propres, en conteneurs ; `docker-autoscaler` aux charges qui varient ; `kubernetes` aux environnements cloud-native ; `instance` aux jobs qui ont besoin de l'hôte entier. `ssh` sert encore à lancer les jobs sur une machine distante, sans y faire tourner de runner : elle doit quand même avoir Git, Bash, et le programme `gitlab-runner` pour envoyer les artefacts.
 
-L'équipe de la calculatrice a un serveur à elle, des jobs variés et une image à construire : elle installe le runner en conteneur, avec l'executor `docker`. Pour construire son image, elle partira de `docker` ; la façon de donner Docker au job est un réglage du runner, vu dans le bit suivant. Le socket Docker monté donne au runner la main sur le Docker de ce serveur ; l'équipe l'accepte parce que le serveur ne sert qu'à elle et que personne d'autre n'y lance de jobs.
+L'équipe a un serveur à elle, des jobs variés et une image à construire : elle installe le runner en conteneur, avec l'executor `docker`. Pour construire son image, elle partira de `docker` ; la façon de donner Docker au job est un réglage du runner, décrit dans [Régler un runner](https://byte-layers.com/fr/bits/runner-configuration). Le socket Docker monté donne au runner la main sur le Docker de ce serveur ; l'équipe l'accepte parce que le serveur ne sert qu'à elle et que personne d'autre n'y lance de jobs.
 
 ## 6 - À vous de choisir
 
@@ -144,7 +144,7 @@ questions:
 - `docker`, `kubernetes`, `docker-autoscaler`, `instance` évoluent ; `shell` et `ssh` sont en maintenance, et `shell` isole mal les jobs.
 - On choisit selon la situation : `docker` par défaut, `docker-autoscaler` pour une charge qui varie, `kubernetes` si le cluster existe.
 
-La suite : [Régler un runner : config.toml, réseau, cache, Docker](https://byte-layers.com/fr/bits/runner-configuration).
+Les réglages du runner : [Régler un runner : config.toml, réseau, cache, Docker](https://byte-layers.com/fr/bits/runner-configuration).
 
 > 📖 [Executors et choix de l'executor](https://docs.gitlab.com/runner/executors/#selecting-the-executor) · [Executors en maintenance](https://docs.gitlab.com/runner/executors/#executors-in-maintenance-mode) · [Executor shell : sécurité](https://docs.gitlab.com/runner/executors/shell/#security) · [Runner en conteneur](https://docs.gitlab.com/runner/install/docker/#from-a-local-system-volume) · [docker-autoscaler](https://docs.gitlab.com/runner/executors/docker_autoscaler/) · [kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/)
 

@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Stages ou DAG : quand un job démarre » (courses-git/pipeline-dag).
 
-Exemple propre au bit : le pipeline de la calculatrice, cinq jobs en trois stages, chacun avec sa durée.
+Exemple propre au bit : le pipeline d'une équipe, cinq jobs en trois stages, chacun avec sa durée.
 install (1 min) ; test : lint (1 min), unit (4 min) ; package : docs (1 min, besoin de lint), image (2 min, besoin d'install).
 Avec les stages : 7 min. Avec needs : 5 min.
 

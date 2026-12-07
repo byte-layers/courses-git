@@ -19,7 +19,7 @@ contract:
   validated_on: 2026-12-07
 ---
 
-L'équipe de la calculatrice veut que son pipeline construise l'image de l'application à chaque commit. Le réflexe, `docker build` dans un job, bute sur une question d'isolation : un job tourne déjà dans un conteneur. Ce bit explique le problème, les deux raccourcis à éviter, et l'outil à choisir selon le runner.
+Une équipe veut que son pipeline construise l'image de l'application à chaque commit. Le réflexe, `docker build` dans un job, bute sur une question d'isolation : un job tourne déjà dans un conteneur. Ce bit explique le problème, les deux raccourcis à éviter, et l'outil à choisir selon le runner.
 
 **Pour qui** : les profils techniques qui écrivent ou administrent la CI. Ils connaissent les executors ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)), le socket monté et le mode `privileged` ([Régler un runner](https://byte-layers.com/fr/bits/runner-configuration)) et savent écrire un Dockerfile ([Le Dockerfile](https://byte-layers.com/fr/skills/docker-dockerfile)).
 
@@ -57,7 +57,7 @@ build:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
-    - docker build -t calculatrice .
+    - docker build -t app .
 ```
 
 Le client `docker` du job joint le démon par la variable `DOCKER_HOST` (`tcp://docker:2376`), que l'image `docker` règle seule quand le service répond ; `DOCKER_TLS_CERTDIR` fait chiffrer cet échange. Sans `privileged = true` dans le `config.toml` du runner, le service ne démarre pas.
@@ -98,7 +98,7 @@ step: securite
 
 ## 5 - Isoler autrement, ou construire autrement
 
-Pour la calculatrice, d'autres réponses existent : elles changent d'échelle, ou se passent de Dockerfile.
+D'autres réponses existent : elles changent d'échelle, ou se passent de Dockerfile.
 
 ```scene
 lesson: assets/container-build-in-ci.scene.json
@@ -109,7 +109,7 @@ Sur gitlab.com, chaque job tourne dans une **machine virtuelle neuve**, détruit
 
 ## 6 - Une image par commit, jamais réécrite
 
-Une fois construite, l'image de la calculatrice va dans le **registre** du projet (*Deploy > Container registry*), sous un tag.
+Une fois construite, l'image de l'application va dans le **registre** du projet (*Deploy > Container registry*), sous un tag.
 
 ```scene
 lesson: assets/container-build-in-ci.scene.json
@@ -150,12 +150,12 @@ questions:
 
 - Un build dans un job empile **trois couches** : hôte, conteneur du job, image en construction ; la barrière job / hôte ne doit pas céder.
 - **Socket monté** et **Docker in Docker** (`privileged`) ouvrent l'hôte.
-- On compare les outils sur cinq questions ; être administrateur du runner tranche.
+- On compare les outils sur trois questions ; être administrateur du runner tranche.
 - Runner partagé : **BuildKit rootless** ; votre runner : **Buildah** ; Kubernetes : **Buildah rootless**.
 - `security_opt` vaut pour **tout le runner** : un profil minimal, un runner dédié, jamais `seccomp:unconfined`.
 - Un tag par commit, `$CI_COMMIT_SHA`, rend l'image **immuable** et le retour arrière sûr.
 
-La suite : [Un environnement par branche](https://byte-layers.com/fr/bits/review-apps).
+Déployer chaque branche pour l'essayer : [Un environnement par branche](https://byte-layers.com/fr/bits/review-apps).
 
 > 📖 [Construire des images dans la CI](https://docs.gitlab.com/ci/docker/using_docker_build/) · [Docker in Docker](https://docs.gitlab.com/ci/docker/docker_in_docker/) · [BuildKit](https://docs.gitlab.com/ci/docker/using_buildkit/) · [Erreur seccomp de BuildKit rootless](https://docs.gitlab.com/ci/docker/using_buildkit/#error-forkexec-procselfexe-operation-not-permitted) · [Buildah](https://docs.gitlab.com/ci/docker/using_docker_build/#buildah-example) · [kaniko](https://docs.gitlab.com/ci/docker/using_kaniko/) · [Runners hébergés](https://docs.gitlab.com/ci/runners/hosted_runners/#security-of-hosted-runners-for-gitlabcom) · [seccomp](https://docs.docker.com/engine/security/seccomp/) · [AppArmor](https://docs.docker.com/engine/security/apparmor/) · [Registre de conteneurs](https://docs.gitlab.com/user/packages/container_registry/#view-the-container-registry)
 

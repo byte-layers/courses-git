@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Régler un runner : config.toml, réseau, cache, Docker » (courses-git/runner-configuration).
 
-Exemple propre au bit : l'équipe de la calculatrice règle son runner (executor docker), ajoute une base PostgreSQL à ses tests,
+Exemple propre au bit : une équipe règle son runner (executor docker), ajoute une base PostgreSQL à ses tests,
 puis veut construire son image dans un job.
 
 Dessin, une sorte = un dessin :
@@ -73,9 +73,9 @@ n_ents = [
         detail="Dans le conteneur du job, `localhost` désigne le job lui-même, pas l'hôte ni un autre conteneur."),
     ent("n-pg", "node", (0, 3.5), (11, 2.8), "b", parent="n-net", title="service postgres", sub="nom d'hôte : postgres",
         detail="Un **service** déclaré dans le job : un conteneur à côté, joignable par son nom."),
-    ent("n-cmp", "layer", (11, 0.5), (12, 13), "n", title="réseau calculatrice_outils", sub="network_mode"),
-    ent("n-api", "node", (0, 1.5), (9, 2.8), "b", parent="n-cmp", title="api-historique", sub="lancée par Compose",
-        detail="L'API d'historique de la calculatrice, lancée à part avec Compose. `network_mode` place les jobs sur son réseau."),
+    ent("n-cmp", "layer", (11, 0.5), (12, 13), "n", title="réseau equipe_outils", sub="network_mode"),
+    ent("n-api", "node", (0, 1.5), (9, 2.8), "b", parent="n-cmp", title="api-commandes", sub="lancée par Compose",
+        detail="L'API des commandes de l'équipe, lancée à part avec Compose. `network_mode` place les jobs sur son réseau."),
 ]
 step_n = {
     "id": "reseau", "label": "Réseau", "title": "Qui le job peut-il joindre ?",
@@ -115,7 +115,7 @@ step_k = {
     "links": [L("k-ra", "k-ca"), L("k-rb", "k-cb")],
     "script": [
         wait(800),
-        scene(say="Un job sur le runner A remplit son **cache** : `node_modules` est gardé sur l'hôte A.", set=[{"id": "k-ca", "tone": "y", "sub": "node_modules"}]),
+        scene(say="Un job sur le runner A remplit son **cache** : les dépendances sont gardées sur l'hôte A.", set=[{"id": "k-ca", "tone": "y", "sub": "dépendances"}]),
         wait(700),
         scene(say="Le job suivant part sur le runner B : son cache est **vide**, tout se réinstalle.", set=[{"id": "k-ca", "tone": "v"}, {"id": "k-cb", "tone": "r"}]),
         wait(700),

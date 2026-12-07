@@ -91,7 +91,7 @@
     1
    ],
    "in": "c-img",
-   "title": "RUN npm ci",
+   "title": "RUN ./build.sh",
    "detail": "Chaque instruction `RUN` du Dockerfile lance une commande **dans** l'image en construction : il faut créer un environnement isolé."
   },
   {
@@ -473,7 +473,7 @@
     1
    ],
    "in": "t-reg",
-   "title": "calculatrice:3f9a1c2",
+   "title": "app:3f9a1c2",
    "sub": "commit du lundi"
   },
   {
@@ -490,7 +490,7 @@
     1
    ],
    "in": "t-reg",
-   "title": "calculatrice:8be04d7",
+   "title": "app:8be04d7",
    "sub": "commit du mardi"
   },
   {

@@ -157,7 +157,7 @@
    ],
    "in": "w-m",
    "title": "outils de la machine",
-   "sub": "node, git, docker…",
+   "sub": "git, docker, langages…",
    "detail": "Un job `shell` utilise les outils installés sur la machine, et peut les modifier pour les suivants."
   },
   {
@@ -208,7 +208,7 @@
    ],
    "in": "w-v",
    "title": "outils de la VM",
-   "sub": "node, git, docker…",
+   "sub": "git, docker, langages…",
    "detail": "Les mêmes outils que sur une machine, mais dans une VM qu'on recrée à l'identique depuis son image."
   },
   {
@@ -750,7 +750,7 @@
     1
    ],
    "title": "docker",
-   "detail": "Avec `docker`, puis un outil de build sans démon ou un réglage Docker du runner (bit suivant)."
+   "detail": "Avec `docker`, puis un outil de build sans démon ou un réglage Docker du runner (voir « Régler un runner »)."
   },
   {
    "id": "si-3",
@@ -1548,7 +1548,7 @@
        "tone": "y"
       }
      ],
-     "say": "L'équipe de la calculatrice : un serveur à elle, des jobs variés, une image à construire. Ce sera **docker**, avec le runner en conteneur."
+     "say": "L'équipe : un serveur à elle, des jobs variés, une image à construire. Ce sera **docker**, avec le runner en conteneur."
     },
     {
      "do": "wait",

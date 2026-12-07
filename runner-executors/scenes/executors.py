@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Où installer un runner, quel executor choisir » (courses-git/runner-executors).
 
-Exemple propre au bit : l'équipe de la calculatrice installe son propre runner, et cherche où le mettre et avec quel executor.
+Exemple propre au bit : une équipe installe son propre runner, et cherche où le mettre et avec quel executor.
 
 Dessin, une sorte = un dessin :
 - une machine, l'hôte, ce qui porte les conteneurs = `n` (calques) ;
@@ -68,9 +68,9 @@ step_q = {
 # Retour de Boris (2026-12-07) : comparer la même chose partout. Ligne 1 : le runner ; ligne 2 : les outils qu'un job
 # shell utilise ; ligne 3 (conteneur seulement) : ce qui vient de l'hôte par des montages.
 W = [("w-m", "une machine", -11, "service du système", "Le runner est un service de la machine.",
-      "outils de la machine", "node, git, docker…", "Un job `shell` utilise les outils installés sur la machine, et peut les modifier pour les suivants."),
+      "outils de la machine", "git, docker, langages…", "Un job `shell` utilise les outils installés sur la machine, et peut les modifier pour les suivants."),
      ("w-v", "une VM", 0, "service de la VM", "Le runner est un service de la VM, isolée de la machine qui la porte.",
-      "outils de la VM", "node, git, docker…", "Les mêmes outils que sur une machine, mais dans une VM qu'on recrée à l'identique depuis son image."),
+      "outils de la VM", "git, docker, langages…", "Les mêmes outils que sur une machine, mais dans une VM qu'on recrée à l'identique depuis son image."),
      ("w-c", "un conteneur", 11, "image gitlab-runner", "Le runner tourne dans un conteneur, lancé depuis l'image `gitlab/gitlab-runner`.",
       "outils de l'image", "peu d'outils", "Un job `shell` ne voit que l'image du runner, pas les outils de l'hôte.")]
 w_ents = []
@@ -194,7 +194,7 @@ step_st = {
 
 # ---------- 5. Quel executor dans quelle situation
 SI = [("si-1", "une équipe, un serveur, des jobs variés", "docker", "Le cas le plus courant : un conteneur neuf par job, une image par job."),
-      ("si-2", "des images à construire", "docker", "Avec `docker`, puis un outil de build sans démon ou un réglage Docker du runner (bit suivant)."),
+      ("si-2", "des images à construire", "docker", "Avec `docker`, puis un outil de build sans démon ou un réglage Docker du runner (voir « Régler un runner »)."),
       ("si-3", "un nombre de jobs qui varie beaucoup", "docker-autoscaler", "La documentation le destine aux charges qui varient."),
       ("si-4", "un cluster Kubernetes déjà en place", "kubernetes", "La documentation le destine aux environnements cloud-native."),
       ("si-5", "un job qui a besoin de l'hôte entier", "instance", "Des VM créées à la demande ; avec `max_use_count = 1`, une VM entière par job."),
@@ -214,7 +214,7 @@ for k, (sid, st, ex, d) in enumerate(SI):
     si_script.append(scene(say=f"{st[0].upper() + st[1:]} : **{ex}**.", show=[sid, sid + "-e"],
                            link=[L(sid, sid + "-e")], set=prev + [{"id": sid + "-e", "tone": "y"}]))
     si_script.append(wait(900))
-si_script.append(scene(say="L'équipe de la calculatrice : un serveur à elle, des jobs variés, une image à construire. Ce sera **docker**, avec le runner en conteneur.",
+si_script.append(scene(say="L'équipe : un serveur à elle, des jobs variés, une image à construire. Ce sera **docker**, avec le runner en conteneur.",
                        set=[{"id": "si-6-e", "tone": "b"}, {"id": "si-1-e", "tone": "y"}, {"id": "si-2-e", "tone": "y"}]))
 si_script.append(wait(3000))
 step_si = {

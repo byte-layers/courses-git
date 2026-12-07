@@ -19,7 +19,7 @@ contract:
   validated_on: 2026-12-07
 ---
 
-L'équipe de la calculatrice a installé son runner en conteneur, avec l'executor `docker`. Il reste à le régler : son fichier de configuration, le réseau de ses jobs, son cache, et l'accès à Docker pour construire l'image. Chaque réglage dit ici pour quel cas il vaut.
+Une équipe a installé son runner en conteneur, avec l'executor `docker`. Il reste à le régler : son fichier de configuration, le réseau de ses jobs, son cache, et l'accès à Docker pour construire l'image. Chaque réglage dit ici pour quel cas il vaut.
 
 **Pour qui** : les profils techniques qui règlent un runner. Ils connaissent les briques de GitLab ([Les briques d'une instance GitLab](https://byte-layers.com/fr/bits/gitlab-architecture)), savent où installer un runner et avec quel executor ([Où installer un runner, quel executor choisir](https://byte-layers.com/fr/bits/runner-executors)) et connaissent les conteneurs (stack [Docker](https://byte-layers.com/fr/stacks/docker)).
 
@@ -46,12 +46,12 @@ Le réglage global `concurrent` limite le nombre de jobs menés **en même temps
 concurrent = 2
 
 [[runners]]
-  name = "calculatrice"
+  name = "runner-equipe"
   url = "https://gitlab.com"
   token = "glrt-…"
   executor = "docker"
   [runners.docker]
-    image = "node:24-bookworm-slim"
+    image = "debian:bookworm-slim"
     volumes = ["/cache"]
 ```
 
@@ -64,30 +64,30 @@ lesson: assets/runner-configuration.scene.json
 step: reseau
 ```
 
-Les tests de la calculatrice ont besoin d'une base. Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`.
+Les tests de l'application ont besoin d'une base. Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`.
 
 ```yaml
 test:
-  image: node:24-bookworm-slim
+  image: debian:bookworm-slim
   services:
     - postgres:18
   variables:
     POSTGRES_PASSWORD: test
     DATABASE_URL: "postgres://postgres:test@postgres:5432/postgres"
   script:
-    - npm test
+    - ./run-tests.sh
 ```
 
-L'équipe fait aussi tourner, avec Compose, une `api-historique` dont les tests de bout en bout ont besoin. Ce conteneur vit sur un autre réseau : le job ne le joint pas par son nom, seulement par un port publié, à l'adresse de l'hôte (pas `localhost`). Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service. Il attend le nom exact du réseau, que Compose préfixe du nom du projet :
+L'équipe fait aussi tourner, avec Compose, une `api-commandes` dont les tests de bout en bout ont besoin. Ce conteneur vit sur un autre réseau : le job ne le joint pas par son nom, seulement par un port publié, à l'adresse de l'hôte (pas `localhost`). Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service. Il attend le nom exact du réseau, que Compose préfixe du nom du projet :
 
 ```toml
 [runners.docker]
-  network_mode = "calculatrice_outils"
+  network_mode = "equipe_outils"
 ```
 
 ## 3 - Cache local ou cache distribué
 
-Le cache évite à la calculatrice de tout réinstaller à chaque job. Reste à savoir où il est rangé : sur chaque runner, ou dans un stockage que tous partagent.
+Le cache évite à l'équipe de tout réinstaller à chaque job. Reste à savoir où il est rangé : sur chaque runner, ou dans un stockage que tous partagent.
 
 ```scene
 lesson: assets/runner-configuration.scene.json
@@ -102,7 +102,7 @@ Chaque runner a un **cache local** : avec l'executor `docker`, un **volume** de 
   Shared = true
   [runners.cache.s3]
     ServerAddress = "s3.amazonaws.com"
-    BucketName = "calculatrice-cache"
+    BucketName = "runner-cache"
     BucketLocation = "eu-west-3"
 ```
 
@@ -112,7 +112,7 @@ Chaque runner a un **cache local** : avec l'executor `docker`, un **volume** de 
 
 ## 4 - Donner Docker à un job : socket monté ou Docker in Docker
 
-L'équipe veut maintenant construire l'image de la calculatrice dans un job : il faut un démon Docker **au job**, pas seulement au runner. Deux façons de le donner, deux risques.
+L'équipe veut maintenant construire l'image de l'application dans un job : il faut un démon Docker **au job**, pas seulement au runner. Deux façons de le donner, deux risques.
 
 ```scene
 lesson: assets/runner-configuration.scene.json
@@ -182,8 +182,6 @@ questions:
 - Executor `docker` : dans un job, `localhost` est le job ; un **service** se joint par son nom, un autre réseau par `network_mode`.
 - Le **cache distribué** est partagé par tous les runners (déjà le cas sur gitlab.com) ; sans lui, chaque runner n'a que son **cache local**.
 - Donner Docker au job : **socket monté**, conteneurs frères et hôte exposé ; **Docker in Docker**, démon à part mais `privileged`.
-
-La suite : [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 
 > 📖 [Configuration avancée, config.toml](https://docs.gitlab.com/runner/configuration/advanced-configuration/) · [Runner en conteneur](https://docs.gitlab.com/runner/install/docker/#from-a-local-system-volume) · [Executor Docker](https://docs.gitlab.com/runner/executors/docker/) · [Services](https://docs.gitlab.com/ci/services/#accessing-the-services) · [Socket monté : problèmes connus](https://docs.gitlab.com/ci/docker/using_docker_build/#known-issues-with-docker-socket-binding) · [Enregistrer un runner](https://docs.gitlab.com/runner/register/)
 

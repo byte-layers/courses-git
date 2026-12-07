@@ -1,6 +1,6 @@
 """Scènes 2D (kit plan) du bit « Un environnement par branche » (courses-git/review-apps).
 
-Exemple propre au bit : l'équipe de la calculatrice ajoute une touche « % » dans une branche feat-pourcent.
+Exemple propre au bit : une équipe ajoute un bouton « Exporter » dans une branche feat-export.
 
 Dessin, une sorte = un dessin :
 - une branche, une merge request = `v` ; un pipeline, un job = `b` ;
@@ -33,10 +33,10 @@ def merge_show_set(steps):
 
 # ---------- 1. Relire en voyant tourner
 r_ents = [
-    ent("r-mr", "node", (-10, 0), (10, 3.2), "v", title="merge request", sub="touche % ajoutée"),
+    ent("r-mr", "node", (-10, 0), (10, 3.2), "v", title="merge request", sub="bouton Exporter ajouté"),
     ent("r-rev", "node", (10, -4), (9, 2.6), "n", title="relectrice"),
     ent("r-diff", "node", (10, 1.5), (9, 2.6), "v", title="le code modifié", sub="12 lignes"),
-    ent("r-app", "node", (10, 6.5), (9, 2.6), "g", title="l'application", sub="feat-pourcent",
+    ent("r-app", "node", (10, 6.5), (9, 2.6), "g", title="l'application", sub="feat-export",
         detail="La version de la branche, déployée et ouverte dans le navigateur."),
 ]
 step_r = {
@@ -48,9 +48,9 @@ step_r = {
         wait(700),
         scene(say="La relectrice lit le **code** de la merge request.", show=["r-diff"], link=[L("r-rev", "r-diff")], set=[{"id": "r-diff", "tone": "y"}]),
         wait(700),
-        scene(say="Mais la touche % s'affiche-t-elle au bon endroit ? Le code ne le montre pas.", set=[{"id": "r-diff", "tone": "r"}]),
+        scene(say="Mais le bouton s'affiche-t-il au bon endroit ? Le code ne le montre pas.", set=[{"id": "r-diff", "tone": "r"}]),
         wait(700),
-        scene(say="Avec une **review app**, elle ouvre la version de la branche et **essaie** la touche.", show=["r-app"],
+        scene(say="Avec une **review app**, elle ouvre la version de la branche et **essaie** le bouton.", show=["r-app"],
               link=[L("r-rev", "r-app")], set=[{"id": "r-diff", "tone": "v"}, {"id": "r-app", "tone": "y"}]),
         wait(3000),
     ],
@@ -59,12 +59,12 @@ step_r = {
 # ---------- 2. Un environnement par branche
 b_ents = [
     ent("b-main", "node", (-11, -5), (9, 2.6), "v", title="main"),
-    ent("b-f1", "node", (-11, 0.5), (9, 2.6), "v", title="feat-pourcent"),
-    ent("b-f2", "node", (-11, 6), (9, 2.6), "v", title="fix-division"),
-    ent("b-prod", "node", (9, -5), (13, 2.6), "g", title="production", sub="calculatrice.example.com"),
-    ent("b-r1", "node", (9, 0.5), (13, 2.6), "g", title="review/feat-pourcent", sub="feat-pourcent.review.example.com",
+    ent("b-f1", "node", (-11, 0.5), (9, 2.6), "v", title="feat-export"),
+    ent("b-f2", "node", (-11, 6), (9, 2.6), "v", title="fix-login"),
+    ent("b-prod", "node", (9, -5), (13, 2.6), "g", title="production", sub="app.example.com"),
+    ent("b-r1", "node", (9, 0.5), (13, 2.6), "g", title="review/feat-export", sub="feat-export.review.example.com",
         detail="Le nom vient de la branche (`$CI_COMMIT_REF_SLUG`) : un environnement par branche, créé par le pipeline."),
-    ent("b-r2", "node", (9, 6), (13, 2.6), "g", title="review/fix-division", sub="fix-division.review.example.com"),
+    ent("b-r2", "node", (9, 6), (13, 2.6), "g", title="review/fix-login", sub="fix-login.review.example.com"),
 ]
 step_b = {
     "id": "par-branche", "label": "Par branche", "title": "Un environnement par branche",
@@ -86,7 +86,7 @@ step_b = {
 
 # ---------- 3. S'arrêter
 a_ents = [
-    ent("a-env", "node", (0, -4), (14, 3), "g", title="review/feat-pourcent", sub="en ligne"),
+    ent("a-env", "node", (0, -4), (14, 3), "g", title="review/feat-export", sub="en ligne"),
     ent("a-merge", "node", (-11, 3.5), (8.5, 2.8), "v", title="fusion", sub="ou branche supprimée"),
     ent("a-close", "node", (0, 3.5), (8.5, 2.8), "v", title="MR fermée", sub="job on_stop"),
     ent("a-time", "node", (11, 3.5), (8.5, 2.8), "n", title="délai", sub="auto_stop_in",
@@ -112,7 +112,7 @@ step_a = {
 
 # ---------- 4. Les oubliés
 o_ents = [ent(f"o-{k}", "node", (-10.4 + 5.2 * (k % 5), -3 + 5 * (k // 5)), (4.8, 2.6), "g", title=f"review/{n}")
-          for k, n in enumerate(["menu", "pourcent", "theme", "logo", "racine", "export", "aide", "tva", "copie", "zoom"])]
+          for k, n in enumerate(["menu", "export", "theme", "logo", "recherche", "panier", "aide", "profil", "copie", "zoom"])]
 step_o = {
     "id": "oublis", "label": "Oubliés", "title": "Le coût des environnements oubliés",
     "body": ["Un environnement qui tourne consomme, même si plus personne ne le regarde."],
@@ -138,7 +138,7 @@ step_o = {
 u_ents = [
     ent("u-p1", "node", (-11, -4), (9, 2.6), "b", title="déploiement 1", sub="commit A"),
     ent("u-p2", "node", (-11, 3), (9, 2.6), "b", title="déploiement 2", sub="commit B"),
-    ent("u-env", "node", (10, -0.5), (12, 3), "g", title="review/feat-pourcent", sub="resource_group"),
+    ent("u-env", "node", (10, -0.5), (12, 3), "g", title="review/feat-export", sub="resource_group"),
 ]
 step_u = {
     "id": "un-a-la-fois", "label": "Un à la fois", "title": "Un déploiement à la fois",

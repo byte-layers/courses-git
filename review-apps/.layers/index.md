@@ -19,7 +19,7 @@ contract:
   validated_on: 2026-12-07
 ---
 
-L'équipe de la calculatrice ajoute une touche « % » dans la branche `feat-pourcent`. La relectrice lit le code, mais voudrait surtout **essayer** la touche avant de fusionner. Ce bit présente la **review app** : une version de l'application déployée pour une branche, qui disparaît quand on n'en a plus besoin.
+Une équipe ajoute un bouton « Exporter » dans la branche `feat-export`. La relectrice lit le code, mais voudrait surtout **essayer** le bouton avant de fusionner. Ce bit présente la **review app** : une version de l'application déployée pour une branche, qui disparaît quand on n'en a plus besoin.
 
 **Pour qui** : toute personne qui relit ou livre une application, technicienne ou non. Elle sait ce qu'est un déploiement ([CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why)) et une merge request ([Les merge requests](https://byte-layers.com/fr/skills/gitlab-merge-requests)).
 
@@ -36,7 +36,7 @@ lesson: assets/review-apps.scene.json
 step: relire
 ```
 
-Une **review app** est l'application de la branche, déployée quelque part et ouverte d'un clic depuis la merge request. La relectrice voit le changement **comme un utilisateur** : la touche % est-elle à sa place, le calcul est-il juste ? Les personnes qui ne lisent pas le code, produit, design, métier, peuvent relire aussi.
+Une **review app** est l'application de la branche, déployée quelque part et ouverte d'un clic depuis la merge request. La relectrice voit le changement **comme un utilisateur** : le bouton est-il à sa place, le fichier exporté est-il juste ? Les personnes qui ne lisent pas le code, produit, design, métier, peuvent relire aussi.
 
 ## 2 - Un environnement par branche
 
@@ -47,7 +47,7 @@ lesson: assets/review-apps.scene.json
 step: par-branche
 ```
 
-La branche `main` a un environnement fixe, la production. Une review app est un environnement **dynamique** : le pipeline le crée pour chaque branche et le nomme d'après elle, par exemple `review/feat-pourcent`, avec la variable `$CI_COMMIT_REF_SLUG` : le nom de la branche, nettoyé pour servir dans une adresse. Son **adresse** suit le même nom ; GitLab l'affiche sur la page des environnements et dans la merge request.
+La branche `main` a un environnement fixe, la production. Une review app est un environnement **dynamique** : le pipeline le crée pour chaque branche et le nomme d'après elle, par exemple `review/feat-export`, avec la variable `$CI_COMMIT_REF_SLUG` : le nom de la branche, nettoyé pour servir dans une adresse. Son **adresse** suit le même nom ; GitLab l'affiche sur la page des environnements et dans la merge request.
 
 ## 3 - Comment elle s'arrête
 
@@ -105,7 +105,7 @@ tracksProgress: false
 showNotice: false
 place: stage
 questions:
-  - prompt: "La branche feat-pourcent est fusionnée dans main. Que devient review/feat-pourcent ?"
+  - prompt: "La branche feat-export est fusionnée dans main. Que devient review/feat-export ?"
     answers:
       - "Elle tourne jusqu'à ce qu'on l'arrête à la main"
       - "GitLab l'arrête"
@@ -137,7 +137,7 @@ questions:
 - `resource_group` fait passer les déploiements **un à la fois**.
 - Le pipeline peut aussi créer et détruire une vraie machine, avec Terraform et Ansible.
 
-La suite : le stack [Automatiser avec GitLab CI](https://byte-layers.com/fr/stacks/gitlab-ci).
+Quand démarre chaque job d'un pipeline : [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 
 > 📖 [Environnements](https://docs.gitlab.com/ci/environments/) · [Environnement dynamique](https://docs.gitlab.com/ci/environments/#create-a-dynamic-environment) · [Arrêt par défaut](https://docs.gitlab.com/ci/environments/#default-stopping-behavior) · [Arrêt après un délai](https://docs.gitlab.com/ci/environments/#stop-an-environment-after-a-certain-time-period) · [Review apps](https://docs.gitlab.com/ci/review_apps/) · [resource_group](https://docs.gitlab.com/ci/resource_groups/)
 
