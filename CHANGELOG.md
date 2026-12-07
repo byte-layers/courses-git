@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## runner-executors v2 — 2026-12-07
+
+- Section 5 « Cache local ou cache distribué » (ex « Le cache appartient au runner ») : le cache distribué est présenté comme le cas courant (déjà en place sur les runners hébergés de gitlab.com, GCS), le cache local comme celui d'un runner seul ; récap, scène et explication du quiz alignés (retour de Boris).
+
 ## gitlab-architecture v3 — 2026-12-07
 
 - Section 3 : la scène « Où ça tourne » gagne une troisième planche, « tout chez vous » : GitLab CE installé sur vos serveurs avec vos runners (retour de Boris) ; le texte le dit aussi et renvoie à la section 6.

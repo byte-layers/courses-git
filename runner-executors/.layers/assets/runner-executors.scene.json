@@ -1158,9 +1158,9 @@
   {
    "id": "cache",
    "label": "Cache",
-   "title": "Le cache appartient au runner",
+   "title": "Cache local ou cache distribué",
    "body": [
-    "Le cache d'un job reste sur la machine du runner qui l'a fait, sauf cache partagé."
+    "Chaque runner a son cache local ; un cache distribué est partagé par tous."
    ],
    "show": [
     "k-a",
@@ -1242,7 +1242,7 @@
        "tone": "v"
       }
      ],
-     "say": "Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres."
+     "say": "Un **cache distribué** est partagé : chaque runner y retrouve le cache des autres. Les runners hébergés de gitlab.com en ont déjà un."
     },
     {
      "do": "wait",

@@ -90,16 +90,18 @@ step: reseau
 
 Un **service** déclaré dans le job, comme `postgres:18`, tourne à côté et se joint par son **nom** : `postgres`, pas `localhost`. Un conteneur lancé à part, par exemple avec Compose, vit sur un autre réseau : le job ne le joint pas par son nom, seulement par un port publié sur l'hôte. Le réglage `network_mode` de `[runners.docker]` place les jobs sur un réseau Docker choisi ; ils joignent alors ses conteneurs par leur nom de service.
 
-## 5 - Le cache appartient au runner
+## 5 - Cache local ou cache distribué
 
-Le cache évite à la calculatrice de tout réinstaller à chaque job, mais il a une adresse : la machine du runner.
+Le cache évite à la calculatrice de tout réinstaller à chaque job. Reste à savoir où il est rangé : sur chaque runner, ou dans un stockage que tous partagent.
 
 ```scene
 lesson: assets/runner-executors.scene.json
 step: cache
 ```
 
-Avec l'executor `docker`, le cache reste par défaut dans un **volume** de la machine du runner, monté dans le job sous `/cache`. Deux runners ont donc deux caches : un job qui change de runner repart de zéro. Pour partager, on déclare un **cache distribué** dans `[runners.cache]`, un stockage objet (S3, GCS ou Azure) où tous les runners lisent et écrivent.
+Chaque runner a un **cache local** : avec l'executor `docker`, un **volume** de sa machine, monté dans le job sous `/cache`. Un runner seul s'en contente. Dès que plusieurs runners servent un projet, ou que les machines sont créées à la demande, un job qui change de runner trouve un cache local vide et repart de zéro. On déclare alors un **cache distribué** dans `[runners.cache]`, un stockage objet (S3, GCS ou Azure) où tous les runners lisent et écrivent. C'est le cas le plus courant : les runners hébergés de gitlab.com partagent déjà un cache distribué, rangé dans Google Cloud Storage, et vous n'avez rien à régler. Le cache local compte surtout pour un runner installé seul, comme celui de l'équipe.
+
+> 📖 [Cache des runners hébergés](https://docs.gitlab.com/ci/runners/hosted_runners/#caching-on-hosted-runners-for-gitlabcom) · [Cache distribué](https://docs.gitlab.com/runner/configuration/autoscale/#distributed-runners-caching)
 
 ## 6 - Socket monté ou Docker in Docker
 
@@ -135,7 +137,7 @@ questions:
       - "Déclarer un cache distribué dans [runners.cache]"
       - "Passer à l'executor shell"
     correct: 2
-    explanation: "Chaque runner garde son cache sur sa machine. Un stockage partagé le rend commun aux deux."
+    explanation: "Sans réglage, chaque runner a son cache local. Un cache distribué le rend commun aux deux."
   - prompt: "Vous changez image dans config.toml, monté depuis l'hôte. Que faire ensuite ?"
     answers:
       - "Rien : le runner relit le fichier en quelques secondes"
@@ -158,7 +160,7 @@ questions:
 - L'**executor** choisit où tourne le job : `docker` donne un conteneur neuf par job.
 - `config.toml` est relu **tout seul** ; `concurrent` limite les jobs menés ensemble.
 - Dans un job, `localhost` est le job ; un **service** se joint par son nom, un autre réseau par `network_mode`.
-- Le cache reste sur la machine du runner, sauf **cache distribué**.
+- Le **cache distribué** est partagé par tous les runners (déjà le cas sur gitlab.com) ; sans lui, chaque runner n'a que son **cache local**.
 - **Socket monté** : conteneurs frères, hôte exposé ; **Docker in Docker** : démon à part, mais `privileged`.
 - Le jeton `glrt-` ne va jamais dans Git.
 
