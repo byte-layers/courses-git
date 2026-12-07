@@ -322,7 +322,7 @@
        "tone": "y"
       }
      ],
-     "say": "Le code commun reste **toujours en état de marche**."
+     "say": "Le code commun reste **en état de marche**."
     },
     {
      "do": "wait",
@@ -488,7 +488,23 @@
      "set": [
       {
        "id": "p-dep",
-       "tone": "g"
+       "tone": "v",
+       "sub": "version prête"
+      }
+     ],
+     "say": "Livraison continue : le pipeline s'arrête sur une **version prête** ; en déploiement continu, il irait jusqu'à la production."
+    },
+    {
+     "do": "wait",
+     "ms": 700
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "p-dep",
+       "tone": "b",
+       "sub": "en attente"
       }
      ],
      "say": "Un autre changement arrive…"

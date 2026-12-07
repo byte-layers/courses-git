@@ -38,7 +38,7 @@ lesson: assets/ci-cd-why.scene.json
 step: ci
 ```
 
-L'**intégration continue** (CI, *continuous integration*) fait l'inverse : chacun envoie de **petits changements**, souvent, et une machine construit et teste chacun d'eux. Un test qui échoue prévient son auteur en quelques minutes, pendant que le changement est encore frais. Le code commun, la branche principale, reste ainsi toujours en état de marche.
+L'**intégration continue** (CI, *continuous integration*) fait l'inverse : chacun envoie de **petits changements**, souvent, et une machine construit et teste chacun d'eux. Quand un test échoue, la CI prévient l'auteur en quelques minutes, pendant que le changement est encore frais. Avec une merge request, ces vérifications tournent **avant** la fusion : le code commun, la branche principale, reste ainsi en état de marche.
 
 ## 2 - Livraison continue ou déploiement continu
 
@@ -95,7 +95,32 @@ lesson: assets/ci-cd-why.scene.json
 step: pipeline
 ```
 
-Si une étape échoue, les suivantes ne se lancent pas : un changement cassé ne va pas plus loin. Comme le pipeline est un fichier versionné, il se relit et se modifie comme le code ; c'est le même principe que l'**infrastructure as code**, qui décrit les serveurs dans des fichiers.
+Si une étape échoue, les suivantes ne se lancent pas : un changement cassé ne va pas plus loin. Quand tout passe, le pipeline s'arrête sur une version prête (livraison continue) ou va jusqu'à la production (déploiement continu).
+
+Le pipeline lui-même est un fichier versionné : il se relit et se modifie comme le code. C'est le même principe que l'**infrastructure as code**, qui décrit les serveurs dans des fichiers.
+
+```quiz
+title: "Que fait le pipeline ?"
+tracksProgress: false
+showNotice: false
+place: stage
+questions:
+  - prompt: "L'étape de construction réussit, mais un test échoue. Que se passe-t-il ensuite ?"
+    answers:
+      - "Le contrôle qualité et la livraison se lancent quand même"
+      - "Les étapes suivantes ne se lancent pas"
+    correct: 2
+    explanation: "Une étape en échec arrête le pipeline : le changement cassé ne va pas plus loin, et son auteur est prévenu."
+  - prompt: "Où est écrit ce que fait le pipeline ?"
+    answers:
+      - "Dans un fichier du dépôt, versionné avec le code"
+      - "Dans la tête de la personne qui déploie"
+      - "Dans un document à part, hors du dépôt"
+    correct: 1
+    explanation: "Le pipeline est décrit dans un fichier du dépôt : il se relit, se modifie et s'historise comme le code."
+```
+
+> ⚖️ **Le prix de l'automatisation.** Le déploiement continu n'est sûr qu'avec des tests fiables et un retour arrière rapide. Un pipeline coûte aussi : s'il dure trop longtemps, ou si des tests échouent au hasard, l'équipe cesse de lui faire confiance.
 
 > 💡 **Remarque.** GitLab CI n'est qu'un outil parmi d'autres : GitHub Actions et Jenkins reposent sur les mêmes idées, avec une syntaxe différente. Les familles d'outils et leurs critères de choix sont dans [Forges et outils de CI/CD : se repérer et choisir](https://byte-layers.com/fr/bits/ci-cd-tools-landscape).
 
