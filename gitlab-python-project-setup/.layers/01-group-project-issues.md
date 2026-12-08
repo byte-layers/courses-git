@@ -44,14 +44,19 @@ GitLab connaît trois niveaux de **visibilité** : **Private**, visible des seul
 
 Le README coché, GitLab fait un premier commit sur la branche **par défaut**, `main` : le projet n'est pas vide, on peut le cloner tout de suite.
 
-Copiez l'adresse de clonage : bouton **Code**, puis **Clone with SSH**, ou **Clone with HTTPS** si vous poussez avec un jeton. Enregistrez-la dans un fichier, en remplaçant l'exemple par votre adresse :
+Créez le dossier de travail du lab sur votre poste :
 
 ```bash
 mkdir -p ~/byte-layers/git/ci-python
+```
+
+Copiez l'adresse de clonage : bouton **Code**, puis **Clone with SSH**, ou **Clone with HTTPS** si vous poussez avec un jeton. Les vérifications de ce lab et des suivants lisent un fichier `url` pour retrouver votre projet : enregistrez-y l'adresse, en remplaçant l'exemple par la vôtre.
+
+```bash
 echo 'git@gitlab.com:ci-python-demo/ipconvert.git' > ~/byte-layers/git/ci-python/url
 ```
 
-Les vérifications de ce lab et des suivants lisent ce fichier pour retrouver votre projet. Sur une instance GitLab à vous, enregistrez l'adresse **HTTPS** ou **HTTP** du projet : les vérifications en déduisent l'adresse de l'API.
+Sur une instance GitLab à vous, enregistrez l'adresse **HTTPS** ou **HTTP** du projet : les vérifications en déduisent l'adresse de l'API.
 
 📖 [GitLab : Create a blank project](https://docs.gitlab.com/user/project/#create-a-blank-project)
 

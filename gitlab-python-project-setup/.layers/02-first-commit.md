@@ -24,7 +24,7 @@ cd ~/byte-layers/git/ci-python && git clone "$(cat url)" ipconvert
 > | `"$(cat url)"` | remplacé par le contenu du fichier `url`, l'adresse enregistrée à l'étape 01 |
 > | `git clone … ipconvert` | clone le projet dans un dossier `ipconvert` |
 
-Écrivez d'abord le script, `ipconvert.py`, avec une fonction `to_ipv6` qui écrit une IPv4 en notation IPv6 :
+Créez d'abord le script en lançant le bloc : `ipconvert.py`, avec une fonction `to_ipv6` qui écrit une IPv4 en notation IPv6 :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && cat > ipconvert.py <<'EOF'
@@ -48,7 +48,7 @@ EOF
 
 `ipaddress` est un module livré avec Python : il valide l'adresse et lève une erreur `ValueError` si elle est fausse. Écrire `::ffff:` devant une IPv4 donne une **adresse IPv4 mappée**, une notation IPv6 qu'utilisent par exemple les serveurs qui écoutent à la fois en IPv4 et en IPv6.
 
-Écrivez ensuite ses tests, dans `test_ipconvert.py`, pour **pytest**, l'outil de test le plus courant en Python. Le second test vérifie qu'une adresse fausse lève bien `ValueError` :
+Créez ensuite ses tests, dans `test_ipconvert.py`, pour **pytest**, l'outil de test le plus courant en Python. Le second test vérifie qu'une adresse fausse lève bien `ValueError` :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && cat > test_ipconvert.py <<'EOF'
@@ -108,7 +108,7 @@ echo "Le script, ses tests, requirements.txt et .gitignore sont sur main."
 🧪 **Expérience.** Quand vous lancerez les tests sur votre poste, Python créera un dossier `__pycache__/`, pytest un dossier `.pytest_cache/`, et l'environnement virtuel des labs suivants vivra dans `.venv/`. Simulez-les, sans installer Python :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && mkdir -p .venv __pycache__ .pytest_cache && touch .venv/pyvenv.cfg __pycache__/ipconvert.cpython-313.pyc
+cd ~/byte-layers/git/ci-python/ipconvert && mkdir -p .venv __pycache__ .pytest_cache && touch .venv/pyvenv.cfg __pycache__/ipconvert.cpython-313.pyc .pytest_cache/CACHEDIR.TAG
 ```
 
 Demandez à Git ce qu'il voit, y compris ce qu'il ignore :

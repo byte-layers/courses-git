@@ -4,7 +4,7 @@ Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier
 
 ## gitlab-python-project-setup v2 : un bloc par intention — 2026-12-08
 
-Retours de Boris sur la v1 : les blocs qui écrivaient quatre fichiers puis committaient (02.1), ou créaient la branche, ajoutaient la fonction, son test et publiaient (03.1), sont découpés en un bloc par intention, chacun avec sa phrase ; même découpage pour l'expérience `notes.txt` (02.2). « En tant que membre du projet avec les droits Owner » ; fin de 03.4 simplifiée (sans merge request, rien ne s'applique ni ne reste sur GitLab ; une merge request se consulte et peut lancer les tests). Rejoué sur GitLab CE 19.6.2 : 24 blocs et 7 contrôles en succès.
+Retours de Boris sur la v1 : les blocs qui écrivaient quatre fichiers puis committaient (02.1), ou créaient la branche, ajoutaient la fonction, son test et publiaient (03.1), sont découpés en un bloc par intention, chacun avec sa phrase ; même découpage pour l'expérience `notes.txt` (02.2). « En tant que membre du projet avec les droits Owner » ; fin de 03.4 simplifiée (sans merge request, rien ne s'applique ni ne reste sur GitLab ; une merge request se consulte et peut lancer les tests). Corrections de relecture : sortie de `git status --ignored` juste (fichier dans `.pytest_cache/`), ⚖️ de la fusion locale à la fin de 03.3 et 03.4 « Mettre à jour le clone » en deux blocs, dossier et fichier `url` en deux blocs (01), branche protégée « par un git push », rôle Developer qui ouvre la MR sans la fusionner, branche source protégée jamais supprimée (vérifié). Rejoué sur GitLab CE 19.6.2 : 25 blocs et 7 contrôles en succès.
 
 ## Stack gitlab-ci-python v1 : les essentiels de la CI pour les pipelines GitLab, cas Python — 2026-12-08
 
