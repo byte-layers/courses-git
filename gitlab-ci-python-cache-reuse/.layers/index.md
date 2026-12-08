@@ -38,7 +38,7 @@ Vous travaillez sur une branche `feat/cache`, avec une merge request ouverte ver
 | 03 | Factoriser le fichier : `extends`, `!reference`, ancres, `include` | objectif ; 03.1 moins guidée |
 | 04 | Lire où tournent les jobs, sérialiser un déploiement avec `resource_group`, protéger `deploy:prod`, fusionner | support, expérience, objectif ; 04.3 moins guidée |
 
-**Niveau** : vous avez fait le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), ou vous suivez le rattrapage de l'étape 01. La différence entre cache et artefact est posée dans le bit [Cache ou artefacts : partager des fichiers entre jobs](https://byte-layers.com/fr/bits/cache-vs-artifacts) : ce lab la fait constater.
+**Niveau** : vous avez fait le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), ou vous suivez la page de rattrapage (lien à l'étape 01). La différence entre cache et artefact est posée dans le bit [Cache ou artefacts : partager des fichiers entre jobs](https://byte-layers.com/fr/bits/cache-vs-artifacts) : ce lab la fait constater.
 
 **Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`.
 

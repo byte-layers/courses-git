@@ -4,6 +4,8 @@ Chaque lab du stack repart du projet `ipconvert` tel que le précédent l'a lais
 lab précédent, recréez cet état ici, puis revenez au lab. Les rattrapages s'enchaînent : pour le lab 4, jouez celui du
 lab 2, puis celui du lab 4.
 
+Les labs, dans l'ordre : 1 [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), 2 [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), 3 [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), 4 [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), 5 [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security).
+
 Il vous faut Git, un compte GitLab (gitlab.com ou une instance à vous) et `curl`.
 
 ## Lab 2
@@ -98,7 +100,7 @@ Créez et publiez `develop` :
 cd ~/byte-layers/git/ci-python/ipconvert && git switch -c develop && git push -u origin develop
 ```
 
-Revenez au lab : vous êtes sur `develop`, avec le même code que `main`.
+Vous êtes sur `develop`, avec le même code que `main`. Si vous rattrapez le lab 2, revenez-y. Si vous rattrapez un lab suivant, continuez à sa section : [Lab 3](#lab-3), [Lab 4](#lab-4) ou [Lab 5](#lab-5).
 
 ## Lab 3
 
@@ -133,6 +135,7 @@ EOF
 git add .gitlab-ci.yml && git commit -m "Pipeline en deux stages avec cache" && git push
 ```
 
+Revenez au lab et lancez la commande de son étape 01.1.
 ## Lab 4
 
 Pour [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), sans le
@@ -147,6 +150,7 @@ echo 'FROM python:3.13-slim' > Dockerfile
 git add . && git commit -m "Pipeline : règles et DAG" && git push
 ```
 
+Revenez au lab et lancez la commande de son étape 01.1.
 ## Lab 5
 
 Pour [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security), sans le lab
@@ -162,3 +166,5 @@ curl -fsSL "$B/.gitlab/ci/test.yml" -o .gitlab/ci/test.yml
 echo 'FROM python:3.13-slim' > Dockerfile
 git add . && git commit -m "Pipeline : cache et factorisation" && git push
 ```
+
+Revenez au lab et lancez la commande de son étape 01.1.

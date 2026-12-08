@@ -1,6 +1,6 @@
 ---
 title: "01 - Reprendre le projet et lire ce que le pipeline lancera"
-description: "Repartir du projet ipconvert sur la branche develop, ou le recréer avec le bloc de rattrapage, puis lire les commandes Python que le pipeline va lancer et ce que les runners partagés de gitlab.com attendent."
+description: "Repartir du projet ipconvert sur la branche develop, ou le recréer avec la page de rattrapage, puis lire les commandes Python que le pipeline va lancer et ce que les runners partagés de gitlab.com attendent."
 ---
 
 Cette étape est un **support** : elle remet le projet dans l'état attendu, puis explique les commandes que le pipeline lancera. Le premier geste objectif est à l'étape 02.
@@ -13,7 +13,7 @@ Si vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-l
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git log --oneline -3
 ```
 
-**Rattrapage**, si vous arrivez sans le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup) : la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-2) recrée le projet et `develop` ; elle s'ouvre dans un nouvel onglet, revenez ici ensuite.
+**Rattrapage**, si vous arrivez sans le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup) : la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-2) recrée le projet et `develop` ; elle s'ouvre dans un nouvel onglet : revenez ici ensuite.
 
 Dans les deux cas, vous êtes maintenant sur `develop`, avec le même code que `main`.
 
@@ -25,7 +25,7 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-curl -fsS "$A/repository/files/requirements.txt?ref=develop" >/dev/null 2>&1 || { echo "develop n'a pas requirements.txt sur GitLab : jouez le bloc de rattrapage."; exit 1; }
+curl -fsS "$A/repository/files/requirements.txt?ref=develop" >/dev/null 2>&1 || { echo "develop n'a pas requirements.txt sur GitLab : suivez la page de rattrapage, section Lab 2 (lien en 01.1)."; exit 1; }
 B=$(cd ~/byte-layers/git/ci-python/ipconvert 2>/dev/null && git branch --show-current)
 [ "$B" = "develop" ] || { echo "Votre clone n'est pas sur develop (branche actuelle : ${B:-aucun clone}) : git switch develop."; exit 1; }
 echo "Le projet est prêt, votre clone est sur develop."
