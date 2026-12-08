@@ -1,0 +1,18 @@
+unit-test-job:
+  extends: .python-job
+  stage: test
+  needs: [build-app]
+  cache:
+    policy: pull
+  script:
+    - .venv/bin/pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.py"
+        - "requirements*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

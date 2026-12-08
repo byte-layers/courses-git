@@ -1,0 +1,10 @@
+stages:
+  - test
+
+tests:
+  stage: test
+  image: python:3.13-slim
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/pytest

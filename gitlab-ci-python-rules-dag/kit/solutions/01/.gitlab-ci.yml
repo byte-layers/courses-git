@@ -1,0 +1,28 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+image: python:3.13-slim
+
+cache:
+  paths:
+    - .venv/
+
+stages:
+  - build
+  - test
+
+build-app:
+  stage: build
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  script:
+    - .venv/bin/pytest

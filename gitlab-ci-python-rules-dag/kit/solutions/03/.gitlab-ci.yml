@@ -1,0 +1,63 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  image: python:3.13-slim
+  interruptible: true
+
+cache:
+  paths:
+    - .venv/
+
+stages:
+  - build
+  - test
+  - scan
+  - deploy
+
+build-app:
+  stage: build
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  needs: [build-app]
+  script:
+    - sleep 20
+    - .venv/bin/pytest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.py"
+        - "requirements*.txt"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+fake-scan:
+  stage: scan
+  needs: [build-app]
+  script:
+    - sleep 20
+    - echo "scan ok"
+
+docker-build:
+  stage: build
+  script:
+    - echo "Un Dockerfile existe, l'image se construirait ici."
+  rules:
+    - exists:
+        - Dockerfile
+
+deploy:prod:
+  stage: deploy
+  script:
+    - echo "Déploiement (factice) de $CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

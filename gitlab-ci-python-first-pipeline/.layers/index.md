@@ -1,0 +1,46 @@
+---
+title: "Créer son premier pipeline Python"
+description: "Lab GitLab CI : écrire un .gitlab-ci.yml qui installe les dépendances Python avec pip et lance pytest à chaque push, lire le pipeline et ses logs, le faire échouer, puis le découper en deux stages qui partagent l'environnement par un cache."
+tags:
+  - lab
+  - gitlab
+  - ci
+  - python
+difficulty: beginner
+duration: 45
+introTitle: "Le lab"
+requires: "0.4.0"
+options:
+  allowManualProgress: false
+  autoCompleteOnNext: unverifiable
+contract:
+  goal: "Écrire un premier .gitlab-ci.yml qui installe les dépendances Python avec pip et lance les tests pytest à chaque push, puis le découper en deux stages qui partagent l'environnement par un cache."
+  goal_verbs: [configure, test, observe]
+  level: beginner
+  profile: [learner, professional]
+  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou le bloc de rattrapage de la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
+  subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
+  scaffold: kit
+  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le code de l'outil et ses tests sont donnés, l'apprenant crée le projet et écrit le pipeline à partir de # TODO ; il ne lit le Python que pour comprendre ce que les jobs lancent."
+  delivery: platform
+  validated_by: boris
+  validated_on: 2026-12-08
+---
+
+Le script `ipconvert` a ses tests, mais personne ne les lance : il faut y penser, avoir le bon Python, les bonnes dépendances. Dans ce lab, vous confiez ce travail à GitLab. Un fichier `.gitlab-ci.yml` à la racine du projet décrit un **pipeline** ; à chaque `git push`, GitLab le lance sur un **runner**, une machine qui exécute les commandes, et affiche le résultat dans le projet et dans les merge requests. C'est ce qui ferme l'issue #2, « Tester automatiquement à chaque push ».
+
+| Étape | Ce que vous faites | Rôle |
+|---|---|---|
+| 01 | Reprendre le projet, lire ce que le pipeline va lancer | support |
+| 02 | Écrire un pipeline d'un seul job, le lire, le faire échouer | objectif, avec deux expériences |
+| 03 | Le découper en deux stages, partager l'environnement par un cache, fusionner par une merge request | objectif |
+
+**Niveau** : vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), ou vous suivez le rattrapage de l'étape 01. Pour le principe d'un pipeline et d'un runner, les bits [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python : le pipeline lance les commandes Python que le lab vous explique.
+
+**Ce qu'il faut** : le compte GitLab et le clone du lab précédent, Git et `curl`. Python n'est toujours pas nécessaire sur votre poste.
+
+Sur gitlab.com, les jobs sont exécutés par des **runners partagés** : vous n'avez rien à installer. Si un job échoue en vous demandant de valider votre compte, suivez le lien affiché : GitLab demande par exemple un numéro de téléphone ou une carte bancaire, qui ne sera pas débitée. Les minutes de calcul sont limitées ; le détail est sur la [page des tarifs](https://about.gitlab.com/pricing/).
+
+**Vos fichiers** vivent dans `~/byte-layers/git/ci-python/ipconvert`. Vous écrivez vous-même le fichier du pipeline à partir de ses `# TODO` ; la solution est disponible en dernier recours.
+
+**Sous Windows**, tapez les commandes dans le terminal **Git Bash**, livré avec Git.
