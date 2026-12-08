@@ -85,9 +85,11 @@ Ouvrez **Settings > Repository**, puis la section **Branch rules**. La branche `
 
 « Maintainers » veut dire : le rôle Maintainer et les rôles au-dessus. Vous êtes **Owner**, au-dessus de Maintainer : c'est pour cela que votre `git push` sur `main`, à l'étape 02, est passé. Un membre **Developer** de l'équipe, lui, serait refusé : il peut ouvrir une merge request, mais c'est un Maintainer ou un Owner qui la fusionne.
 
-Protégez maintenant `develop`. Revenez à **Branch rules**, cliquez sur **Add branch rule**, puis **Branch name or pattern**, choisissez `develop` et validez avec **Create branch rule**. GitLab propose les mêmes réglages que pour `main` ; gardez-les.
+Protégez maintenant `develop`. Revenez à **Branch rules**, cliquez sur **Add branch rule**, puis **Branch name or pattern**, choisissez `develop` et validez avec **Create branch rule**. GitLab crée la règle avec les mêmes réglages que pour `main`.
 
 `develop` ne pourra plus être supprimée par un `git push`, ni réécrite par un `git push --force`, et seuls les Maintainers et les rôles au-dessus pourront y pousser. Comme vous êtes Owner, vos `git push` sur `develop` continueront de passer dans les labs suivants.
+
+Le parcours dans **Branch rules**, de `main` à la nouvelle règle de `develop` :
 
 ```gallery
 - src: assets/03-2a-branch-rules-main.webp
@@ -128,12 +130,16 @@ Ouvrez **Code > Merge requests**, puis **Create merge request** (**New merge req
 1. **Source branch** : `develop`, la branche qui apporte les changements ; **Target branch** : `main`, celle qui les reçoit. Cliquez sur **Compare branches and continue**.
 2. **Title** : `Retrouver l'IPv4 d'une adresse mappée`.
 3. **Description** : `Closes #1`. Ce mot-clé suivi d'un numéro fermera l'issue #1 au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
-4. Dans **Merge options**, la case **Delete source branch when merge request is accepted** n'apparaît pas : `develop` est protégée depuis 03.2, et GitLab ne propose jamais de supprimer une branche source protégée. Sur une branche de fonctionnalité, non protégée, la case est cochée par défaut, car une telle branche se supprime d'ordinaire après la fusion ; `develop`, elle, dure.
+4. Dans **Merge options**, il n'y a pas de case **Delete source branch** : `develop` est protégée depuis 03.2, et GitLab ne supprime pas une branche source protégée.
 5. Cliquez sur **Create merge request**.
+
+Sur une branche de fonctionnalité, non protégée, la case **Delete source branch when merge request is accepted** apparaît, cochée par défaut : une telle branche se supprime d'ordinaire après la fusion. `develop`, elle, dure.
 
 Parcourez l'onglet **Changes** : il montre les deux fichiers modifiés, ligne par ligne, comme le verrait un relecteur. Puis, dans l'onglet **Overview**, cliquez sur **Merge**.
 
-Ouvrez enfin **Plan > Work items** et choisissez l'état **Closed** dans le filtre : l'issue #1 y est passée, et elle cite la merge request qui l'a fermée.
+Ouvrez enfin **Plan > Work items** et remplacez **Open** par **Closed** dans le filtre **State** : l'issue #1 y est passée. Ouvrez-la : elle cite la merge request qui l'a fermée.
+
+Les captures suivent la merge request, de sa création à l'issue fermée :
 
 ```gallery
 - src: assets/03-3a-mr-new.webp

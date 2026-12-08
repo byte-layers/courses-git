@@ -61,6 +61,8 @@ GitLab connaît trois niveaux de **visibilité** : **Private**, visible des seul
 
 Le README coché, GitLab fait un premier commit sur la branche **par défaut**, `main` : le projet n'est pas vide, on peut le cloner tout de suite.
 
+Le parcours en images, du bouton **Create project** au projet créé :
+
 ```gallery
 - src: assets/01-2a-group-new-project.webp
   caption: "Create project, depuis la page du groupe"
@@ -72,8 +74,6 @@ Le README coché, GitLab fait un premier commit sur la branche **par défaut**, 
   caption: "README coché, analyses de sécurité décochées, puis Create project"
 - src: assets/01-2e-project-created.webp
   caption: "Le projet et son premier commit, Initial commit"
-- src: assets/01-2f-clone-url.webp
-  caption: "Le bouton Code et les adresses de clonage"
 ```
 
 Créez le dossier de travail du lab sur votre poste :
@@ -89,6 +89,13 @@ echo 'git@gitlab.com:ci-python-demo/ipconvert.git' > ~/byte-layers/git/ci-python
 ```
 
 Sur une instance GitLab à vous, enregistrez l'adresse **HTTPS** ou **HTTP** du projet : les vérifications en déduisent l'adresse de l'API.
+
+La capture montre le menu **Code** ouvert, sur une instance locale :
+
+```gallery
+- src: assets/01-2f-clone-url.webp
+  caption: "Code, puis l'adresse de clonage (ici HTTP, sur une instance locale)"
+```
 
 📖 [GitLab : Create a blank project](https://docs.gitlab.com/user/project/#create-a-blank-project)
 
@@ -116,7 +123,7 @@ echo "Le projet $P est public et a son README sur main."
 
 Une **issue** décrit un travail à faire : un besoin, un défaut, une idée. Chacune reçoit un **numéro** dans le projet, `#1`, `#2`…, qu'un commit ou une merge request peut citer, et même fermer.
 
-Ouvrez **Plan > Work items** (**Plan > Issues** sur d'anciennes versions), puis **New item** : la fenêtre **New issue** s'ouvre avec le type **Issue** déjà choisi. Créez ces deux issues, dans cet ordre, en validant chacune avec **Create issue** :
+Ouvrez **Plan > Work items** (**Plan > Issues** puis **New issue** sur d'anciennes versions), puis **New item** : la fenêtre **New issue** s'ouvre avec le type **Issue** déjà choisi. Créez ces deux issues, dans cet ordre, en validant chacune avec **Create issue** :
 
 | Numéro | Titre | Description |
 |---|---|---|
@@ -124,6 +131,8 @@ Ouvrez **Plan > Work items** (**Plan > Issues** sur d'anciennes versions), puis 
 | #2 | `Tester automatiquement à chaque push` | Les tests doivent tourner à chaque git push, sans qu'on pense à les lancer. |
 
 L'étape 03 ferme la première ; le lab suivant, [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
+
+En images, de **Work items** aux deux issues ouvertes :
 
 ```gallery
 - src: assets/01-3a-work-items-new.webp
