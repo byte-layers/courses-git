@@ -13,16 +13,7 @@ Partez de `develop` à jour et créez `feat/security` :
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git switch -c feat/security && git push -u origin feat/security
 ```
 
-**Rattrapage**, si vous arrivez sans le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) : jouez le rattrapage de la première étape du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), puis ce bloc, qui pose sur `develop` le pipeline obtenu à la fin de [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), tiré du dépôt public du cours, avant de lancer la commande ci-dessus.
-
-```bash
-cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && mkdir -p .gitlab/ci
-B=https://raw.githubusercontent.com/byte-layers/courses-git/main/gitlab-ci-python-cache-reuse/kit/solutions/04
-curl -fsSL "$B/.gitlab-ci.yml" -o .gitlab-ci.yml
-curl -fsSL "$B/.gitlab/ci/test.yml" -o .gitlab/ci/test.yml
-echo 'FROM python:3.13-slim' > Dockerfile
-git add . && git commit -m "Pipeline : cache et factorisation" && git push
-```
+**Rattrapage**, si vous arrivez sans le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-5), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez une merge request de `feat/security` vers **`develop`**, titre `Contrôles de sécurité`.
 

@@ -13,54 +13,7 @@ Si vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-l
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git log --oneline -3
 ```
 
-**Rattrapage**, si vous arrivez sans ce lab : créez sur GitLab un projet **public** nommé `ipconvert`, avec **Initialize repository with a README** coché, et une issue intitulée `Tester automatiquement à chaque push`. Enregistrez son adresse de clonage en remplaçant l'exemple :
-
-```bash
-mkdir -p ~/byte-layers/git/ci-python
-echo 'git@gitlab.com:ci-python-demo/ipconvert.git' > ~/byte-layers/git/ci-python/url
-```
-
-Puis lancez ce bloc : il clone le projet, y écrit le script, ses tests et les fichiers du lab précédent, les publie sur `main`, et crée la branche `develop`.
-
-```bash
-cd ~/byte-layers/git/ci-python && git clone "$(cat url)" ipconvert && cd ipconvert
-cat > ipconvert.py <<'EOF'
-"""Petit convertisseur d'adresses IP, pour l'exemple."""
-import ipaddress
-
-
-def to_ipv6(ipv4):
-    """192.168.1.10 -> ::ffff:192.168.1.10 (IPv4 notée en IPv6)"""
-    return str(ipaddress.IPv6Address(f"::ffff:{ipaddress.IPv4Address(ipv4)}"))
-
-
-def to_ipv4(ipv6):
-    """::ffff:192.168.1.10 -> 192.168.1.10"""
-    return str(ipaddress.IPv6Address(ipv6).ipv4_mapped)
-EOF
-cat > test_ipconvert.py <<'EOF'
-import pytest
-
-import ipconvert
-
-
-def test_to_ipv6():
-    assert ipconvert.to_ipv6("192.168.1.10") == "::ffff:192.168.1.10"
-
-
-def test_refuse_une_adresse_invalide():
-    with pytest.raises(ValueError):
-        ipconvert.to_ipv6("999.1.1.1")
-
-
-def test_to_ipv4():
-    assert ipconvert.to_ipv4("::ffff:192.168.1.10") == "192.168.1.10"
-EOF
-echo 'pytest==9.0.3' > requirements.txt
-printf '.venv/\n__pycache__/\n.pytest_cache/\nnotes.txt\n' > .gitignore
-git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
-git switch -c develop && git push -u origin develop
-```
+**Rattrapage**, si vous arrivez sans le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup) : la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-2) recrée le projet et `develop` ; elle s'ouvre dans un nouvel onglet, revenez ici ensuite.
 
 Dans les deux cas, vous êtes maintenant sur `develop`, avec le même code que `main`.
 
@@ -96,7 +49,7 @@ python -m venv .venv                      # crée un environnement virtuel dans 
 
 Appeler `.venv/bin/pip` et `.venv/bin/pytest` par leur chemin évite d'« activer » l'environnement ; c'est plus lisible dans un pipeline, où chaque ligne se lit seule. Sous Windows, ces programmes sont dans `.venv\Scripts\` ; dans le pipeline, ce sera Linux.
 
-Un job de pipeline démarre dans un **conteneur** neuf, créé à partir d'une **image** Docker : le pipeline doit dire laquelle, par la clé `image`. L'image officielle `python:3.13-slim` contient Python 3.13 et `pip`, sans les outils de compilation : cela suffit, pytest s'installe sans rien compiler.
+Par défaut, un job de pipeline démarre dans un **conteneur** neuf, créé à partir d'une **image** Docker : le pipeline doit dire laquelle, par la clé `image`. L'image officielle `python:3.13-slim` contient Python 3.13 et `pip`, sans les outils de compilation : cela suffit, pytest s'installe sans rien compiler.
 
 Les **runners partagés** de gitlab.com exécutent les jobs ainsi, dans des conteneurs. Ils portent des **tags**, des étiquettes comme `saas-linux-small-amd64`, mais un job sans `tags` leur est confié par défaut : vous n'en écrirez pas.
 
