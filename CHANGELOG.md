@@ -2,6 +2,17 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## Stack gitlab-ci-python v1 : les essentiels de la CI pour les pipelines GitLab, cas Python — 2026-12-08
+
+Demande de Boris : une stack GitLab CI sur un petit outil Python (`ipconvert`, convertisseur IPv4 ↔ IPv6 volontairement trivial), tirée des chapitres J1-1 à J1-3 de gitops-lab-2606. Contrats validés par Boris le 2026-12-08 ; rejouée de bout en bout sur GitLab CE 19.6.2 (runner docker) ; relectures notées : 71,7 · 73,3 · 84,2 · 77,2 · 73,7.
+
+- `gitlab-python-project-setup` v1 : groupe, projet, issues, premier commit et .gitignore, develop protégée, merge request qui ferme une issue.
+- `gitlab-ci-python-first-pipeline` v1 : un job, un test cassé puis annulé, deux stages, un cache, la merge request qui montre le pipeline.
+- `gitlab-ci-python-rules-dag` v1 : workflow:rules (un pipeline par commit), rules:if/changes/exists, job manuel, needs, interruptible.
+- `gitlab-ci-python-cache-reuse` v1 : cache:key:files mesuré, rapport junit, job flaky, extends/!reference/include, resource_group, déploiement protégé.
+- `gitlab-ci-python-security` v1 : flask 2.2.0 ajouté comme dépendance ancienne, pip-audit, Trivy, OSV-Scanner, Semgrep, Gitleaks, fichier de hashes, images épinglées, seuils de blocage.
+- Stack `gitlab-ci-python` v1 (cite aussi `ci-cd-why`, `gitlab-runner`, `cache-vs-artifacts`, `pipeline-dag` et `sast-sca-secrets` de courses-code-quality).
+
 ## Bits agnostiques — 2026-12-08
 
 Retour de Boris : un bit se lit dans n'importe quelle stack. Phrases qui nommaient le parcours ou la stack, supposaient un geste fait ailleurs ou reprenaient l'exemple d'un autre contenu, réécrites ; « La suite : » remplacé par un lien qui dit son sujet (règle et contrôle `bit-agnostic`, layers-platform#309).

@@ -1,0 +1,118 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+  interruptible: true
+
+include:
+  - local: .gitlab/ci/test.yml
+
+stages:
+  - build
+  - test
+  - scan
+  - deploy
+
+.python-job:
+  before_script:
+    - python --version
+  cache:
+    key:
+      files:
+        - requirements.lock
+    paths:
+      - .venv/
+
+build-app:
+  extends: .python-job
+  stage: build
+  cache:
+    policy: pull-push
+  script:
+    - python -m venv .venv
+    - ".venv/bin/pip install --require-hashes --only-binary=:all: -r requirements.lock"
+
+docker-build:
+  stage: build
+  script:
+    - echo "Un Dockerfile existe, l'image se construirait ici."
+  rules:
+    - exists:
+        - Dockerfile
+
+deploy:prod:
+  stage: deploy
+  interruptible: false
+  resource_group: production
+  script:
+    - echo "Déploiement (factice) de $CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+pip-audit:
+  stage: scan
+  needs: []
+  script:
+    - pip install pip-audit==2.10.1
+    - pip-audit -r requirements.txt -f markdown -o pip-audit.md
+  after_script:
+    - cat pip-audit.md
+  artifacts:
+    when: always
+    paths:
+      - pip-audit.md
+  allow_failure: true
+
+trivy-fs:
+  stage: scan
+  needs: []
+  image:
+    name: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    entrypoint: [""]
+  script:
+    - trivy fs --scanners vuln --format template --template "@/contrib/html.tpl" --output trivy-report.html .
+    - trivy fs --scanners vuln --severity HIGH,CRITICAL .
+  artifacts:
+    when: always
+    paths:
+      - trivy-report.html
+  allow_failure: true
+
+osv-scanner:
+  stage: scan
+  needs: []
+  image:
+    name: ghcr.io/google/osv-scanner:v2.7.1
+    entrypoint: [""]
+  script:
+    - /osv-scanner scan -L requirements.txt
+  allow_failure: true
+
+semgrep:
+  stage: scan
+  needs: []
+  image:
+    name: semgrep/semgrep:1.184.0
+    entrypoint: [""]
+  script:
+    - semgrep scan --config p/default --metrics=off --error .
+  allow_failure: true
+
+gitleaks:
+  stage: scan
+  needs: []
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - gitleaks git --verbose --redact .
+  allow_failure: true

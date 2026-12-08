@@ -1,0 +1,205 @@
+---
+title: "01 - Un cache qui suit les dépendances"
+description: "Ouvrir la branche feat/cache, remplacer le cache global sans clé par un cache dont la clé est calculée sur requirements.txt, écrit par build-app et seulement lu par les tests, puis mesurer : premier pipeline, relance, changement de requirements.txt."
+---
+
+Le cache du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) n'a pas de clé : tous les pipelines partagent le même `.venv/`, quelles que soient les dépendances, et chaque job le réécrit en finissant. 01.1 est un **support** ; 01.2 est un **objectif** ; 01.3 est une **expérience**.
+
+## 01.1 - Ouvrir la branche et sa merge request
+
+Partez de `develop` à jour, créez `feat/cache`, et retirez les attentes de 20 secondes du lab précédent, qui ne servaient qu'à la mesure :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git switch -c feat/cache && sed -i.bak '/sleep 20/d' .gitlab-ci.yml && rm .gitlab-ci.yml.bak && git commit -am "Retire les attentes de mesure" && git push -u origin feat/cache
+```
+
+`sed -i.bak '/sleep 20/d'` supprime du fichier chaque ligne qui contient `sleep 20` ; `.bak` est la copie de sécurité qu'exige `sed` sous macOS, effacée aussitôt.
+
+**Rattrapage**, si vous arrivez sans le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) : jouez le rattrapage de la première étape du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), puis ce bloc, qui pose sur `develop` le pipeline obtenu à la fin de [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), tiré du dépôt public du cours, avant de lancer la commande ci-dessus.
+
+```bash
+cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
+curl -fsSL https://raw.githubusercontent.com/byte-layers/courses-git/main/gitlab-ci-python-rules-dag/kit/solutions/03/.gitlab-ci.yml -o .gitlab-ci.yml
+echo 'FROM python:3.13-slim' > Dockerfile
+git add . && git commit -m "Pipeline : règles et DAG" && git push
+```
+
+Ouvrez une merge request de `feat/cache` vers **`develop`**, titre `Cache à clé et factorisation`.
+
+```verify
+C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
+[ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
+case "$C" in
+  git@*) H="https://$(echo "$C" | sed -E 's#git@([^:]+):.*#\1#')"; P=$(echo "$C" | sed -E 's#git@[^:]+:##') ;;
+  *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
+esac
+A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+M=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/cache" 2>/dev/null)
+echo "$M" | grep -q '"iid"' || { echo "Aucune merge request ouverte depuis feat/cache."; exit 1; }
+echo "$M" | grep -q '"target_branch":"develop"' || { echo "La merge request de feat/cache doit viser develop."; exit 1; }
+curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Fcache" 2>/dev/null | grep -q 'sleep 20' && { echo "Le fichier de feat/cache contient encore sleep 20."; exit 1; }
+echo "feat/cache a sa merge request ouverte vers develop."
+```
+
+## 01.2 - Une clé tirée de requirements.txt
+
+<!-- goal: configure -->
+
+Une **clé de cache** donne un nom à chaque cache. Avec **`key:files`**, GitLab calcule ce nom à partir du contenu des fichiers listés : tant que `requirements.txt` ne change pas, la clé est la même et le cache est réutilisé ; dès qu'une ligne change, la clé change, et le cache repart de zéro. Un `.venv/` construit pour d'autres dépendances n'est jamais servi.
+
+La **`policy`** dit ce que le job fait du cache : `pull-push`, la valeur par défaut, le restaure au début et le réécrit à la fin ; `pull` le restaure seulement. Seul `build-app` installe : lui seul doit écrire. Les tests ne font que lire, ce qui leur épargne l'envoi d'une archive inchangée.
+
+🚧 **À écrire** : dans `.gitlab-ci.yml`, supprimez le bloc `cache` global, puis donnez un cache à `build-app` et à `unit-test-job`, à partir de ce squelette.
+
+```yaml
+build-app:
+  # … stage et script inchangés
+  cache:
+    # TODO : une clé calculée sur requirements.txt, avec key et files
+    # TODO : le dossier .venv/, avec paths
+    # TODO : restaurer puis réécrire le cache, avec policy
+
+unit-test-job:
+  # … stage, needs, script et rules inchangés
+  cache:
+    # TODO : la même clé et le même chemin que build-app
+    # TODO : restaurer seulement, avec policy
+```
+
+📖 [GitLab : `cache:key:files`](https://docs.gitlab.com/ci/yaml/#cachekeyfiles) · [`cache:policy`](https://docs.gitlab.com/ci/yaml/#cachepolicy)
+
+```hint
+Dans chaque job : `cache:`, puis `key:` avec `files:` et la ligne `- requirements.txt`, puis `paths:` avec `- .venv/`, puis `policy: pull-push` dans `build-app` et `policy: pull` dans `unit-test-job`.
+```
+
+Publiez :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache à clé sur requirements.txt" && git push
+```
+
+````solution
+`.gitlab-ci.yml`, les deux jobs :
+
+```yaml
+build-app:
+  stage: build
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .venv/
+    policy: pull-push
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  needs: [build-app]
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .venv/
+    policy: pull
+  script:
+    - .venv/bin/pytest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.py"
+        - "requirements*.txt"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+````
+
+```verify
+C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
+[ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
+case "$C" in
+  git@*) H="https://$(echo "$C" | sed -E 's#git@([^:]+):.*#\1#')"; P=$(echo "$C" | sed -E 's#git@[^:]+:##') ;;
+  *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
+esac
+A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Fcache" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/cache."; exit 1; }
+echo "$Y" | grep -q '^cache:' && { echo "Le cache global est encore là : chaque job déclare le sien."; exit 1; }
+[ "$(echo "$Y" | grep -c 'requirements.txt$')" -ge 2 ] || { echo "Les deux jobs doivent avoir une clé files sur requirements.txt."; exit 1; }
+echo "$Y" | grep -q 'policy: pull-push' && echo "$Y" | grep -q 'policy: pull$' || { echo "build-app doit avoir policy: pull-push, et unit-test-job policy: pull."; exit 1; }
+SHA=$(curl -fsS "$A/repository/branches/feat%2Fcache" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
+S=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null | sed -E 's/^\[\{[^}]*"status":"([a-z_]+)".*/\1/')
+case "$S" in
+  success) echo "Le cache a une clé, et le pipeline est vert." ;;
+  failed) echo "Le dernier pipeline a échoué : lisez le log du job en rouge."; exit 1 ;;
+  *) echo "Le dernier pipeline est encore « $S » : relancez la vérification dans une minute."; exit 1 ;;
+esac
+```
+
+## 01.3 - Mesurer ce que la clé fait gagner
+
+<!-- goal: measure, observe -->
+
+🧪 **Expérience.** Trois pipelines, trois comportements du cache. Pour chacun, ouvrez le log de `build-app` et notez sa durée.
+
+**Le premier**, celui que vous venez de lancer. La clé est neuve, aucun cache ne porte ce nom :
+
+```text
+Checking cache for 0_requirements-abf89be3dc1a6cebc6db21f957620deaf1ae1aba-protected...
+WARNING: Cache file does not exist
+...
+Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.3
+Creating cache 0_requirements-abf89be3dc1a6cebc6db21f957620deaf1ae1aba-protected...
+```
+
+Le nom de la clé contient l'empreinte de `requirements.txt` : la vôtre sera différente si votre fichier diffère d'un caractère. Le suffixe final sépare les caches des pipelines qui ont accès aux ressources protégées du projet de ceux qui n'y ont pas accès : selon votre rôle et la branche, vous lirez `-protected` ou `-non_protected`. `unit-test-job` n'est pas dans ce pipeline : la merge request ne change encore aucun fichier Python ni `requirements.txt`, sa règle `changes` du lab précédent le laisse dehors.
+
+**Le deuxième** : relancez sans rien changer, avec un commit vide.
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit --allow-empty -m "Relance, sans changement" && git push
+```
+
+Le log de `build-app` restaure le cache, et `pip` ne télécharge plus rien :
+
+```text
+Successfully extracted cache
+...
+Requirement already satisfied: pytest==9.0.3 in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 1))
+```
+
+**Le troisième** : changez `requirements.txt`, sans toucher aux dépendances, en ajoutant un commentaire en première ligne.
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && printf '# Outils de test\n%s\n' "$(cat requirements.txt)" > requirements.txt && git commit -am "Commente requirements.txt" && git push
+```
+
+| Morceau | Rôle |
+|---|---|
+| `"$(cat requirements.txt)"` | le contenu actuel du fichier, lu avant d'être écrasé |
+| `printf '# Outils de test\n%s\n' …` | écrit la ligne de commentaire, puis ce contenu à la place de `%s` |
+| `> requirements.txt` | remplace le fichier par ce qu'écrit `printf` |
+
+Le nom du cache change, `build-app` réinstalle tout, comme au premier pipeline. La clé suit le **contenu** du fichier, pas le sens des lignes : un commentaire suffit à l'invalider. Comme `requirements.txt` a changé, `unit-test-job` revient aussi dans le pipeline.
+
+Comparez vos trois durées de `build-app`. Sur un projet qui a une seule dépendance, l'écart est de quelques secondes ; sur un vrai projet, avec des dizaines de paquets à télécharger et parfois à compiler, il se compte en minutes, à chaque pipeline.
+
+> ⚖️ Deux réglages complètent la clé. **`fallback_keys`** donne une liste de clés de secours, essayées dans l'ordre quand la clé exacte n'a pas de cache : on repart d'un cache proche plutôt que de rien. **`key:prefix`** ajoute un préfixe au nom calculé ; changer ce préfixe, par exemple par une variable, invalide tous les caches sans toucher aux fichiers. La documentation de GitLab propose aussi, pour Python, de garder en cache le dossier de téléchargements de pip, `PIP_CACHE_DIR`, plutôt que l'environnement entier. 📖 [`cache:fallback_keys`](https://docs.gitlab.com/ci/yaml/#cachefallback_keys) · [`cache:key:prefix`](https://docs.gitlab.com/ci/yaml/#cachekeyprefix) · [Caching examples : Python](https://docs.gitlab.com/ci/caching/examples/#python)
+
+```verify
+C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
+[ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
+case "$C" in
+  git@*) H="https://$(echo "$C" | sed -E 's#git@([^:]+):.*#\1#')"; P=$(echo "$C" | sed -E 's#git@[^:]+:##') ;;
+  *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
+esac
+A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+R=$(curl -fsS "$A/repository/files/requirements.txt/raw?ref=feat%2Fcache" 2>/dev/null)
+echo "$R" | grep -q '^#' || { echo "requirements.txt de feat/cache n'a pas de ligne de commentaire."; exit 1; }
+echo "$R" | grep -q '^pytest==' || { echo "requirements.txt de feat/cache a perdu la ligne de pytest."; exit 1; }
+IID=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/cache" 2>/dev/null | sed -E 's/^\[\{"id":[0-9]+,"iid":([0-9]+).*/\1/')
+N=$(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | grep -o '"id":[0-9]*' | wc -l | tr -d ' ')
+[ "$N" -ge 3 ] || { echo "La merge request n'a que $N pipelines : il en faut trois, clé neuve, relance, puis requirements.txt modifié."; exit 1; }
+echo "Trois pipelines : cache créé, cache réutilisé, puis nouvelle clé."
+```

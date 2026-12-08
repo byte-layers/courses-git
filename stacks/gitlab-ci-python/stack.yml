@@ -1,0 +1,31 @@
+title: "Les essentiels de la CI pour les pipelines GitLab"
+description: "Un petit outil Python sous GitLab, de la première merge request à un pipeline rapide, factorisé et sécurisé : règles, DAG, cache, artefacts, analyses de dépendances, de code et de secrets."
+level: intermediate
+tags: [gitlab, ci, python]
+prerequisites: "Savoir utiliser Git en ligne de commande, et avoir un compte sur gitlab.com ou une instance GitLab."
+layers:
+  - title: "Comprendre"
+    summary: "Ce que fait un pipeline, et qui l'exécute"
+    contents:
+      - { slug: ci-cd-why, role: read-first }
+      - { slug: gitlab-runner, role: read-first }
+  - title: "Préparer le projet"
+    summary: "Groupe, projet, issues, branches protégées et merge request"
+    contents:
+      - { slug: gitlab-python-project-setup, role: proof }
+  - title: "Premier pipeline"
+    summary: "Un job, deux stages, un cache"
+    contents:
+      - { slug: gitlab-ci-python-first-pipeline, role: proof }
+      - { slug: cache-vs-artifacts }
+  - title: "Un pipeline sérieux"
+    summary: "Règles, DAG, cache à clé, factorisation, déploiement sérialisé"
+    contents:
+      - { slug: pipeline-dag }
+      - { slug: gitlab-ci-python-rules-dag }
+      - { slug: gitlab-ci-python-cache-reuse, role: proof }
+  - title: "Sécuriser"
+    summary: "Dépendances, code, secrets, intégrité"
+    contents:
+      - { slug: sast-sca-secrets, role: read-first }
+      - { slug: gitlab-ci-python-security, role: proof }
