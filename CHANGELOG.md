@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-python-first-pipeline v3 : écrire le pipeline dans GitLab — 2026-12-08
+
+Retours de Boris : la lecture des commandes et de l'image passe de 01.2 à 02.1 « Rappels sur le fonctionnement du pipeline » ; 02.2 fait écrire `.gitlab-ci.yml` dans l'éditeur de pipeline de GitLab (ouvert sur `develop`, modèle d'exemple effacé), puis `git pull` ; l'édition locale devient une remarque ⚖️. Squelette plus fourni : stage, job, image et première commande donnés, `stage` et deux commandes à écrire. Contrôle de 02.2 durci (il acceptait le squelette tel quel). Changement de geste : étapes 02 et 03 rejouées, relecture des parties modifiées (pas de note globale).
+
 ## Labs 2 à 5 du stack gitlab-ci-python v2 : rattrapage sur une page à part — 2026-12-08
 
 Retour de Boris : le rattrapage (« si vous arrivez sans ce lab… ») encombrait la première étape de chaque lab. Il vit maintenant dans `stacks/gitlab-ci-python/RATTRAPAGE.md`, une section par lab, découpée en un bloc par intention ; chaque lab n'en garde qu'une phrase et un lien, ouvert dans un nouvel onglet. Lab 2 : « Par défaut, un job démarre dans un conteneur neuf ». Page rejouée sur GitLab CE 19.6.2 (rattrapages des labs 2 puis 5 : contrôle 01.1 du lab 2 vert, pipeline créé sur develop).
