@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-python-project-setup v2 : un bloc par intention — 2026-12-08
+
+Retours de Boris sur la v1 : les blocs qui écrivaient quatre fichiers puis committaient (02.1), ou créaient la branche, ajoutaient la fonction, son test et publiaient (03.1), sont découpés en un bloc par intention, chacun avec sa phrase ; même découpage pour l'expérience `notes.txt` (02.2). « En tant que membre du projet avec les droits Owner » ; fin de 03.4 simplifiée (sans merge request, rien ne s'applique ni ne reste sur GitLab ; une merge request se consulte et peut lancer les tests). Rejoué sur GitLab CE 19.6.2 : 24 blocs et 7 contrôles en succès.
+
 ## Stack gitlab-ci-python v1 : les essentiels de la CI pour les pipelines GitLab, cas Python — 2026-12-08
 
 Demande de Boris : une stack GitLab CI sur un petit outil Python (`ipconvert`, convertisseur IPv4 ↔ IPv6 volontairement trivial), tirée des chapitres J1-1 à J1-3 de gitops-lab-2606. Contrats validés par Boris le 2026-12-08 ; rejouée de bout en bout sur GitLab CE 19.6.2 (runner docker) ; relectures notées : 71,7 · 73,3 · 84,2 · 77,2 · 73,7.
