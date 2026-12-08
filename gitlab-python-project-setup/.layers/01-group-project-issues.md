@@ -9,7 +9,7 @@ Sur GitLab, un projet vit dans un **espace de noms** : votre utilisateur, ou un 
 
 <!-- goal: create, observe -->
 
-Dans GitLab, cliquez sur **Create new** (le bouton **+** en haut de la barre latérale), puis **New group** et **Create group**. Remplissez le formulaire ainsi :
+Dans GitLab, cliquez sur **Create new** (le bouton **+** en haut à droite de la page), puis **New group** et **Create group**. Remplissez le formulaire ainsi :
 
 | Champ | Valeur |
 |---|---|
@@ -21,13 +21,30 @@ Sur gitlab.com, l'adresse d'un groupe est unique pour tout le site : si GitLab l
 
 Ouvrez ensuite **Manage > Members** dans le menu du groupe. Vous y êtes seul, avec le rôle **Owner**, le plus élevé : vous pouvez tout régler dans le groupe et dans chacun de ses projets, y compris les protections que vous poserez à l'étape 03.
 
+Les captures suivent le parcours, du bouton **+** à la page des membres ; l'ellipse rouge marque l'endroit où cliquer ou ce qu'il faut lire :
+
+```gallery
+- src: assets/01-1a-create-new-group.webp
+  caption: "Create new (+), puis New group"
+- src: assets/01-1b-create-group-card.webp
+  caption: "Create group"
+- src: assets/01-1c-group-form.webp
+  caption: "Le nom du groupe et la visibilité Public"
+- src: assets/01-1d-group-form-submit.webp
+  caption: "Valider avec Create group"
+- src: assets/01-1e-group-created.webp
+  caption: "Le groupe est créé, encore vide"
+- src: assets/01-1f-members-owner.webp
+  caption: "Manage > Members : vous êtes Owner"
+```
+
 📖 [GitLab : Create a group](https://docs.gitlab.com/user/group/#create-a-group) · [Roles and permissions](https://docs.gitlab.com/user/permissions/#roles)
 
 ## 01.2 - Créer le projet avec un README
 
 <!-- goal: create -->
 
-Depuis la page du groupe, cliquez sur **New project**, puis **Create blank project** :
+Depuis la page du groupe, cliquez sur **Create project** (**New project** sur d'anciennes versions de GitLab), puis **Create blank project** :
 
 | Champ | Valeur |
 |---|---|
@@ -43,6 +60,21 @@ GitLab connaît trois niveaux de **visibilité** : **Private**, visible des seul
 > ⚖️ Un vrai script d'équipe, avec ses adresses internes, se range dans un projet **Private** ; un projet public est lu par des robots qui cherchent des secrets et des adresses. Gardez ici un contenu d'exemple.
 
 Le README coché, GitLab fait un premier commit sur la branche **par défaut**, `main` : le projet n'est pas vide, on peut le cloner tout de suite.
+
+```gallery
+- src: assets/01-2a-group-new-project.webp
+  caption: "Create project, depuis la page du groupe"
+- src: assets/01-2b-create-blank-project.webp
+  caption: "Create blank project"
+- src: assets/01-2c-project-form.webp
+  caption: "Le nom ipconvert et la visibilité Public"
+- src: assets/01-2d-project-readme-submit.webp
+  caption: "README coché, analyses de sécurité décochées, puis Create project"
+- src: assets/01-2e-project-created.webp
+  caption: "Le projet et son premier commit, Initial commit"
+- src: assets/01-2f-clone-url.webp
+  caption: "Le bouton Code et les adresses de clonage"
+```
 
 Créez le dossier de travail du lab sur votre poste :
 
@@ -84,7 +116,7 @@ echo "Le projet $P est public et a son README sur main."
 
 Une **issue** décrit un travail à faire : un besoin, un défaut, une idée. Chacune reçoit un **numéro** dans le projet, `#1`, `#2`…, qu'un commit ou une merge request peut citer, et même fermer.
 
-Ouvrez **Plan > Issues**, puis **New issue**, et créez ces deux issues, dans cet ordre :
+Ouvrez **Plan > Work items** (**Plan > Issues** sur d'anciennes versions), puis **New item** : la fenêtre **New issue** s'ouvre avec le type **Issue** déjà choisi. Créez ces deux issues, dans cet ordre, en validant chacune avec **Create issue** :
 
 | Numéro | Titre | Description |
 |---|---|---|
@@ -92,6 +124,15 @@ Ouvrez **Plan > Issues**, puis **New issue**, et créez ces deux issues, dans ce
 | #2 | `Tester automatiquement à chaque push` | Les tests doivent tourner à chaque git push, sans qu'on pense à les lancer. |
 
 L'étape 03 ferme la première ; le lab suivant, [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
+
+```gallery
+- src: assets/01-3a-work-items-new.webp
+  caption: "Plan > Work items, puis New item"
+- src: assets/01-3b-issue-form.webp
+  caption: "Le titre, la description, puis Create issue"
+- src: assets/01-3c-issues-list.webp
+  caption: "Les deux issues ouvertes, #1 et #2"
+```
 
 📖 [GitLab : Create an issue](https://docs.gitlab.com/user/project/issues/create_issues/)
 

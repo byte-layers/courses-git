@@ -87,6 +87,13 @@ cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Ajoute l
 
 Le `git push` part sur `main`, la branche par défaut, sans que GitLab ne refuse : vous êtes membre du projet avec les droits **Owner**.
 
+Rechargez la page du projet : les fichiers poussés y sont, avec le message du commit.
+
+```gallery
+- src: assets/02-1-files-pushed.webp
+  caption: "Les fichiers poussés sur main"
+```
+
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
 [ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }

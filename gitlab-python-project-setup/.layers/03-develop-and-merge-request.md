@@ -50,6 +50,13 @@ cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Retrouve
 
 `git push -u origin develop` publie la branche sur GitLab, et `-u` la lie à la branche distante : les prochains `git push` et `git pull` sur `develop` sauront où aller. GitLab répond avec un lien pour créer une merge request.
 
+Dans GitLab, **Code > Branches** montre maintenant les deux branches :
+
+```gallery
+- src: assets/03-1-develop-branch.webp
+  caption: "develop, publiée à côté de main"
+```
+
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
 [ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
@@ -82,6 +89,21 @@ Protégez maintenant `develop`. Revenez à **Branch rules**, cliquez sur **Add b
 
 `develop` ne pourra plus être supprimée par un `git push`, ni réécrite par un `git push --force`, et seuls les Maintainers et les rôles au-dessus pourront y pousser. Comme vous êtes Owner, vos `git push` sur `develop` continueront de passer dans les labs suivants.
 
+```gallery
+- src: assets/03-2a-branch-rules-main.webp
+  caption: "Settings > Repository > Branch rules : main, default et protected"
+- src: assets/03-2b-main-details.webp
+  caption: "View details : qui peut fusionner, qui peut pousser"
+- src: assets/03-2c-add-branch-rule.webp
+  caption: "Add branch rule, puis Branch name or pattern"
+- src: assets/03-2d-create-rule-develop.webp
+  caption: "develop choisie, puis Create branch rule"
+- src: assets/03-2e-develop-rule-created.webp
+  caption: "La règle de develop, avec les mêmes réglages que main"
+- src: assets/03-2f-rules-main-develop.webp
+  caption: "main et develop, toutes deux protégées"
+```
+
 📖 [GitLab : Protected branches, Protect a branch](https://docs.gitlab.com/user/project/repository/branches/protected/#protect-a-branch) · [Push and merge permissions](https://docs.gitlab.com/user/project/repository/branches/protected/#push-and-merge-permissions)
 
 ```verify
@@ -101,17 +123,40 @@ echo "main et develop sont protégées."
 
 <!-- goal: create, observe -->
 
-Ouvrez **Code > Merge requests**, puis **New merge request** :
+Ouvrez **Code > Merge requests**, puis **Create merge request** (**New merge request** sur d'anciennes versions) :
 
 1. **Source branch** : `develop`, la branche qui apporte les changements ; **Target branch** : `main`, celle qui les reçoit. Cliquez sur **Compare branches and continue**.
 2. **Title** : `Retrouver l'IPv4 d'une adresse mappée`.
 3. **Description** : `Closes #1`. Ce mot-clé suivi d'un numéro fermera l'issue #1 au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
-4. Dans **Merge options**, **décochez** **Delete source branch when merge request is accepted**. `develop` est une branche qui dure ; une branche de fonctionnalité, elle, se supprime d'ordinaire après la fusion, d'où la case cochée par défaut. Sa protection la garde déjà, car GitLab ne supprime pas une branche source protégée : décocher la case rend l'intention explicite.
+4. Dans **Merge options**, la case **Delete source branch when merge request is accepted** n'apparaît pas : `develop` est protégée depuis 03.2, et GitLab ne propose jamais de supprimer une branche source protégée. Sur une branche de fonctionnalité, non protégée, la case est cochée par défaut, car une telle branche se supprime d'ordinaire après la fusion ; `develop`, elle, dure.
 5. Cliquez sur **Create merge request**.
 
 Parcourez l'onglet **Changes** : il montre les deux fichiers modifiés, ligne par ligne, comme le verrait un relecteur. Puis, dans l'onglet **Overview**, cliquez sur **Merge**.
 
-Ouvrez enfin **Plan > Issues** : l'issue #1 est passée dans l'onglet **Closed**, et elle cite la merge request qui l'a fermée.
+Ouvrez enfin **Plan > Work items** et choisissez l'état **Closed** dans le filtre : l'issue #1 y est passée, et elle cite la merge request qui l'a fermée.
+
+```gallery
+- src: assets/03-3a-mr-new.webp
+  caption: "Code > Merge requests, puis Create merge request"
+- src: assets/03-3b-mr-branches.webp
+  caption: "develop vers main, puis Compare branches and continue"
+- src: assets/03-3c-mr-title-description.webp
+  caption: "Le titre, et Closes #1 : GitLab propose l'issue"
+- src: assets/03-3d-mr-options-create.webp
+  caption: "Merge options sans case de suppression, puis Create merge request"
+- src: assets/03-3e-mr-created.webp
+  caption: "La merge request ouverte : elle fermera #1"
+- src: assets/03-3f-mr-changes.webp
+  caption: "L'onglet Changes : les deux fichiers modifiés"
+- src: assets/03-3g-mr-merge.webp
+  caption: "Overview, puis Merge"
+- src: assets/03-3h-mr-merged.webp
+  caption: "Fusionnée : develop n'est pas supprimée, #1 est fermée"
+- src: assets/03-3i-issue-closed.webp
+  caption: "Work items, filtre Closed : l'issue #1"
+- src: assets/03-3j-issue-closed-by-mr.webp
+  caption: "L'issue #1 cite la merge request qui l'a fermée"
+```
 
 📖 [GitLab : Creating merge requests](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/) · [Closing issues automatically](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
 
@@ -161,6 +206,6 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
 - Une **issue** a un numéro ; `Closes #1` dans une merge request la ferme à la fusion dans la branche par défaut.
 - `.gitignore` tient hors du dépôt ce qui n'a rien à y faire : environnement virtuel, caches, notes locales.
 - Les **règles de branche** protègent `main` et `develop` : qui pousse, qui fusionne, et plus de suppression ni de `--force`.
-- La **merge request** fusionne `develop` dans `main` en laissant une trace ; décocher *Delete source branch* garde `develop`.
+- La **merge request** fusionne `develop` dans `main` en laissant une trace ; protégée, `develop` n'est pas supprimée à la fusion.
 
 Gardez le projet et le clone : le lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) en repart.
