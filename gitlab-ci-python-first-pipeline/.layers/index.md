@@ -31,8 +31,8 @@ Le script `ipconvert` a ses tests, mais personne ne les lance : il faut y penser
 
 | Étape | Ce que vous faites | Rôle |
 |---|---|---|
-| 01 | Reprendre le projet, lire ce que le pipeline va lancer | support |
-| 02 | Écrire un pipeline d'un seul job, le lire, le faire échouer | objectif, avec deux expériences |
+| 01 | Reprendre le projet | support |
+| 02 | Revoir ce que le pipeline lance, écrire un pipeline d'un seul job dans GitLab, le lire, le faire échouer | support, objectif, deux expériences |
 | 03 | Le découper en deux stages, partager l'environnement par un cache, fusionner par une merge request | objectif |
 
 **Niveau** : vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), ou vous suivez la page de rattrapage (lien à l'étape 01). Pour le principe d'un pipeline et d'un runner, les bits [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python : le pipeline lance les commandes Python que le lab vous explique.
