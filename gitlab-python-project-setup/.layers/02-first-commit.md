@@ -85,7 +85,7 @@ Enfin, publiez les quatre fichiers en un commit sur `main` :
 cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
 ```
 
-Le `git push` part sur `main`, la branche par défaut, sans que GitLab ne refuse : vous êtes membre du projet avec les droits **Owner**. À l'étape 03, vous verrez ce que cette branche protège, et pour qui.
+Le `git push` part sur `main`, la branche par défaut, sans que GitLab ne refuse : vous êtes membre du projet avec les droits **Owner**.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -105,7 +105,7 @@ echo "Le script, ses tests, requirements.txt et .gitignore sont sur main."
 
 <!-- goal: configure, observe -->
 
-🧪 **Expérience.** Quand vous lancerez les tests sur votre poste, Python créera un dossier `__pycache__/`, pytest un dossier `.pytest_cache/`, et l'environnement virtuel des labs suivants vivra dans `.venv/`. Simulez-les, sans installer Python :
+🧪 **Expérience.** Si vous lancez un jour les tests sur votre poste, Python créera un dossier `__pycache__/`, pytest un dossier `.pytest_cache/`, et l'environnement virtuel des labs suivants vivra dans `.venv/`. Simulez-les, sans installer Python :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && mkdir -p .venv __pycache__ .pytest_cache && touch .venv/pyvenv.cfg __pycache__/ipconvert.cpython-313.pyc .pytest_cache/CACHEDIR.TAG

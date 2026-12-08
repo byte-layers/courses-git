@@ -19,7 +19,7 @@ Dans GitLab, cliquez sur **Create new** (le bouton **+** en haut de la barre lat
 
 Sur gitlab.com, l'adresse d'un groupe est unique pour tout le site : si GitLab la dit déjà prise, ajoutez un chiffre. Les deux questions facultatives du formulaire, sur l'usage du groupe, peuvent rester vides. Validez avec **Create group**.
 
-Ouvrez ensuite **Manage > Members** dans le menu du groupe. Vous y êtes seul, avec le rôle **Owner**, le plus élevé : vous pouvez tout régler dans le groupe et dans chacun de ses projets, y compris les protections que vous poserez à l'étape 03. Retenez ce rôle, il compte pour la suite.
+Ouvrez ensuite **Manage > Members** dans le menu du groupe. Vous y êtes seul, avec le rôle **Owner**, le plus élevé : vous pouvez tout régler dans le groupe et dans chacun de ses projets, y compris les protections que vous poserez à l'étape 03.
 
 📖 [GitLab : Create a group](https://docs.gitlab.com/user/group/#create-a-group) · [Roles and permissions](https://docs.gitlab.com/user/permissions/#roles)
 

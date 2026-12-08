@@ -48,7 +48,7 @@ Committez les deux fichiers et publiez la branche :
 cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Retrouve l'IPv4 d'une adresse mappée" && git push -u origin develop
 ```
 
-`git push -u origin develop` publie la branche sur GitLab, et `-u` la lie à la branche distante : les prochains `git push` et `git pull` sur `develop` sauront où aller. GitLab répond avec un lien pour créer une merge request ; vous la créerez en 03.3.
+`git push -u origin develop` publie la branche sur GitLab, et `-u` la lie à la branche distante : les prochains `git push` et `git pull` sur `develop` sauront où aller. GitLab répond avec un lien pour créer une merge request.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -106,7 +106,7 @@ Ouvrez **Code > Merge requests**, puis **New merge request** :
 1. **Source branch** : `develop`, la branche qui apporte les changements ; **Target branch** : `main`, celle qui les reçoit. Cliquez sur **Compare branches and continue**.
 2. **Title** : `Retrouver l'IPv4 d'une adresse mappée`.
 3. **Description** : `Closes #1`. Ce mot-clé suivi d'un numéro fermera l'issue #1 au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
-4. Dans **Merge options**, **décochez** **Delete source branch when merge request is accepted** : `develop` est une branche qui dure, on y reviendra au lab suivant. Sa protection la garde déjà : GitLab ne supprime pas une branche source protégée ; décocher la case rend l'intention explicite. Une branche de fonctionnalité, elle, se supprime d'ordinaire après la fusion, d'où cette case cochée par défaut.
+4. Dans **Merge options**, **décochez** **Delete source branch when merge request is accepted**. `develop` est une branche qui dure ; une branche de fonctionnalité, elle, se supprime d'ordinaire après la fusion, d'où la case cochée par défaut. Sa protection la garde déjà, car GitLab ne supprime pas une branche source protégée : décocher la case rend l'intention explicite.
 5. Cliquez sur **Create merge request**.
 
 Parcourez l'onglet **Changes** : il montre les deux fichiers modifiés, ligne par ligne, comme le verrait un relecteur. Puis, dans l'onglet **Overview**, cliquez sur **Merge**.
