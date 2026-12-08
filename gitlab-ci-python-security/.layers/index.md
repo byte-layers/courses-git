@@ -41,7 +41,7 @@ Vous travaillez sur une branche `feat/security`, avec une merge request ouverte 
 | 05 | Installer ce qui a été vérifié : fichier de hashes, images épinglées | objectif, support |
 | 06 | Décider ce qui bloque, fusionner | objectif ; 06.1 moins guidée |
 
-**Niveau** : vous avez fait le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), ou vous suivez le rattrapage de l'étape 01. Les trois familles de contrôles sont posées dans le bit [SAST, SCA, secrets, épinglage : sécuriser la chaîne logicielle](https://byte-layers.com/fr/bits/sast-sca-secrets) : ce lab les met dans le pipeline.
+**Niveau** : vous avez fait le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), ou vous suivez la page de rattrapage (lien à l'étape 01). Les trois familles de contrôles sont posées dans le bit [SAST, SCA, secrets, épinglage : sécuriser la chaîne logicielle](https://byte-layers.com/fr/bits/sast-sca-secrets) : ce lab les met dans le pipeline.
 
 **Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`. Les outils tournent dans les jobs, rien à installer sur votre poste.
 

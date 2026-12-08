@@ -50,7 +50,7 @@ $ .venv/bin/pytest
 ERROR: Job failed: exit code 127
 ```
 
-Chaque job démarre dans un **conteneur neuf**, avec le code du commit et rien d'autre : le dossier `.venv/` créé par `build-app` a disparu avec son conteneur. Le code de sortie `127` veut dire « commande introuvable ». La correction n'est pas de réinstaller dans chaque job, ce qui annulerait l'intérêt du découpage : c'est de transmettre `.venv/` d'un job à l'autre.
+Par défaut, chaque job démarre dans un **conteneur neuf**, avec le code du commit et rien d'autre : le dossier `.venv/` créé par `build-app` a disparu avec son conteneur. Le code de sortie `127` veut dire « commande introuvable ». La correction n'est pas de réinstaller dans chaque job, ce qui annulerait l'intérêt du découpage : c'est de transmettre `.venv/` d'un job à l'autre.
 
 ````solution
 `.gitlab-ci.yml` :
@@ -236,7 +236,7 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git s
 - `.gitlab-ci.yml`, à la racine, décrit le pipeline : des **jobs** rangés dans des **stages**, lancés à chaque push.
 - Un job dit son `stage`, son `image` et son `script` ; la première commande qui échoue fait échouer le job.
 - Le **log** d'un job montre chaque commande et sa sortie ; un test qui échoue rend le pipeline rouge et dit pourquoi.
-- Chaque job part d'un conteneur neuf : ce qu'un job crée disparaît, sauf ce qu'on transmet.
+- Par défaut, chaque job part d'un conteneur neuf : ce qu'un job crée disparaît, sauf ce qu'on transmet.
 - Un **cache** sur `.venv/` le transmet au job suivant ; sans clé, il est naïf, et il est séparé entre branches protégées et non protégées.
 - La merge request affiche le pipeline avant le bouton **Merge**.
 

@@ -15,14 +15,7 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && gi
 
 `sed -i.bak '/sleep 20/d'` supprime du fichier chaque ligne qui contient `sleep 20` ; `.bak` est la copie de sécurité qu'exige `sed` sous macOS, effacée aussitôt.
 
-**Rattrapage**, si vous arrivez sans le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) : jouez le rattrapage de la première étape du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), puis ce bloc, qui pose sur `develop` le pipeline obtenu à la fin de [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), tiré du dépôt public du cours, avant de lancer la commande ci-dessus.
-
-```bash
-cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
-curl -fsSL https://raw.githubusercontent.com/byte-layers/courses-git/main/gitlab-ci-python-rules-dag/kit/solutions/03/.gitlab-ci.yml -o .gitlab-ci.yml
-echo 'FROM python:3.13-slim' > Dockerfile
-git add . && git commit -m "Pipeline : règles et DAG" && git push
-```
+**Rattrapage**, si vous arrivez sans le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-4), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez une merge request de `feat/cache` vers **`develop`**, titre `Cache à clé et factorisation`.
 

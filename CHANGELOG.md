@@ -2,6 +2,16 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## Labs 2 à 5 du stack gitlab-ci-python v2 : rattrapage sur une page à part — 2026-12-08
+
+Retour de Boris : le rattrapage (« si vous arrivez sans ce lab… ») encombrait la première étape de chaque lab. Il vit maintenant dans `stacks/gitlab-ci-python/RATTRAPAGE.md`, une section par lab, découpée en un bloc par intention ; chaque lab n'en garde qu'une phrase et un lien, ouvert dans un nouvel onglet. Lab 2 : « Par défaut, un job démarre dans un conteneur neuf ». Page rejouée sur GitLab CE 19.6.2 (rattrapages des labs 2 puis 5 : contrôle 01.1 du lab 2 vert, pipeline créé sur develop).
+
+- `gitlab-ci-python-first-pipeline` v2, `gitlab-ci-python-rules-dag` v2, `gitlab-ci-python-cache-reuse` v2, `gitlab-ci-python-security` v2.
+
+## gitlab-python-project-setup v2 : un bloc par intention — 2026-12-08
+
+Retours de Boris sur la v1 : les blocs qui écrivaient quatre fichiers puis committaient (02.1), ou créaient la branche, ajoutaient la fonction, son test et publiaient (03.1), sont découpés en un bloc par intention, chacun avec sa phrase ; même découpage pour l'expérience `notes.txt` (02.2). « En tant que membre du projet avec les droits Owner » ; fin de 03.4 simplifiée (sans merge request, rien ne s'applique ni ne reste sur GitLab ; une merge request se consulte et peut lancer les tests). Corrections de relecture : sortie de `git status --ignored` juste (fichier dans `.pytest_cache/`), ⚖️ de la fusion locale à la fin de 03.3 et 03.4 « Mettre à jour le clone » en deux blocs, dossier et fichier `url` en deux blocs (01), branche protégée « par un git push », rôle Developer qui ouvre la MR sans la fusionner, branche source protégée jamais supprimée (vérifié). Rejoué sur GitLab CE 19.6.2 : 25 blocs et 7 contrôles en succès.
+
 ## Stack gitlab-ci-python v1 : les essentiels de la CI pour les pipelines GitLab, cas Python — 2026-12-08
 
 Demande de Boris : une stack GitLab CI sur un petit outil Python (`ipconvert`, convertisseur IPv4 ↔ IPv6 volontairement trivial), tirée des chapitres J1-1 à J1-3 de gitops-lab-2606. Contrats validés par Boris le 2026-12-08 ; rejouée de bout en bout sur GitLab CE 19.6.2 (runner docker) ; relectures notées : 71,7 · 73,3 · 84,2 · 77,2 · 73,7.

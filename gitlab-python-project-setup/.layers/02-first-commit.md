@@ -24,27 +24,10 @@ cd ~/byte-layers/git/ci-python && git clone "$(cat url)" ipconvert
 > | `"$(cat url)"` | remplacé par le contenu du fichier `url`, l'adresse enregistrée à l'étape 01 |
 > | `git clone … ipconvert` | clone le projet dans un dossier `ipconvert` |
 
-Le bloc suivant écrit quatre fichiers dans le clone, puis les publie en un commit sur `main` :
-
-| Fichier | Ce qu'il contient |
-|---|---|
-| `ipconvert.py` | le script : une fonction `to_ipv6` qui écrit une IPv4 en notation IPv6 |
-| `test_ipconvert.py` | deux tests pour **pytest**, l'outil de test le plus courant en Python |
-| `requirements.txt` | les dépendances à installer avec `pip install -r` ; ici, pytest seul, avec sa version **épinglée** par `==` |
-| `.gitignore` | les fichiers que Git doit ignorer : ceux que Python et pytest créent en local |
-
-> 🔍 **Comprendre le bloc**
->
-> | Morceau | Rôle |
-> |---|---|
-> | `cat > ipconvert.py <<'EOF'` … `EOF` | écrit dans `ipconvert.py` toutes les lignes jusqu'au `EOF` suivant ; les guillemets autour de `'EOF'` gardent le texte tel quel |
-> | `echo 'pytest==9.0.3' > requirements.txt` | écrit une ligne dans le fichier, en le remplaçant |
-> | `printf '.venv/\n…' > .gitignore` | écrit plusieurs lignes ; `\n` est un retour à la ligne |
-> | `git add . && git commit -m "…" && git push` | ajoute tous les fichiers, les committe, puis publie le commit |
+Créez d'abord le script en lançant le bloc : `ipconvert.py`, avec une fonction `to_ipv6` qui écrit une IPv4 en notation IPv6 :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert
-cat > ipconvert.py <<'EOF'
+cd ~/byte-layers/git/ci-python/ipconvert && cat > ipconvert.py <<'EOF'
 """Petit convertisseur d'adresses IP, pour l'exemple."""
 import ipaddress
 
@@ -53,7 +36,22 @@ def to_ipv6(ipv4):
     """192.168.1.10 -> ::ffff:192.168.1.10 (IPv4 notée en IPv6)"""
     return str(ipaddress.IPv6Address(f"::ffff:{ipaddress.IPv4Address(ipv4)}"))
 EOF
-cat > test_ipconvert.py <<'EOF'
+```
+
+> 🔍 **Comprendre la commande**
+>
+> | Morceau | Rôle |
+> |---|---|
+> | `cd ~/byte-layers/git/ci-python/ipconvert &&` | se place dans le clone, puis lance la suite si cela a réussi |
+> | `cat > ipconvert.py` | écrit ce que `cat` reçoit dans `ipconvert.py`, en le créant ou en le remplaçant |
+> | `<<'EOF'` … `EOF` | donne à `cat` toutes les lignes jusqu'au `EOF` suivant ; les guillemets autour de `'EOF'` gardent le texte tel quel |
+
+`ipaddress` est un module livré avec Python : il valide l'adresse et lève une erreur `ValueError` si elle est fausse. Écrire `::ffff:` devant une IPv4 donne une **adresse IPv4 mappée**, une notation IPv6 qu'utilisent par exemple les serveurs qui écoutent à la fois en IPv4 et en IPv6.
+
+Créez ensuite ses tests, dans `test_ipconvert.py`, pour **pytest**, l'outil de test le plus courant en Python. Le second test vérifie qu'une adresse fausse lève bien `ValueError` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat > test_ipconvert.py <<'EOF'
 import pytest
 
 import ipconvert
@@ -67,14 +65,27 @@ def test_refuse_une_adresse_invalide():
     with pytest.raises(ValueError):
         ipconvert.to_ipv6("999.1.1.1")
 EOF
-echo 'pytest==9.0.3' > requirements.txt
-printf '.venv/\n__pycache__/\n.pytest_cache/\n' > .gitignore
-git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
 ```
 
-`ipaddress` est un module livré avec Python : il valide l'adresse et lève une erreur `ValueError` si elle est fausse, ce que vérifie le second test. Écrire `::ffff:` devant une IPv4 donne une **adresse IPv4 mappée**, une notation IPv6 qu'utilisent par exemple les serveurs qui écoutent à la fois en IPv4 et en IPv6.
+Déclarez la dépendance du projet dans `requirements.txt`, le fichier que lit `pip install -r`. Ici, pytest seul, avec sa version **épinglée** par `==` :
 
-Le `git push` part sur `main`, la branche par défaut, sans que GitLab ne refuse : vous êtes **Owner**. À l'étape 03, vous verrez ce que cette branche protège, et pour qui.
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && echo 'pytest==9.0.3' > requirements.txt
+```
+
+Listez dans `.gitignore` les fichiers que Git doit ignorer : ceux que Python et pytest créent en local. `printf` écrit les trois lignes d'un coup, `\n` étant un retour à la ligne :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && printf '.venv/\n__pycache__/\n.pytest_cache/\n' > .gitignore
+```
+
+Enfin, publiez les quatre fichiers en un commit sur `main` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
+```
+
+Le `git push` part sur `main`, la branche par défaut, sans que GitLab ne refuse : vous êtes membre du projet avec les droits **Owner**.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -94,10 +105,10 @@ echo "Le script, ses tests, requirements.txt et .gitignore sont sur main."
 
 <!-- goal: configure, observe -->
 
-🧪 **Expérience.** Quand vous lancerez les tests sur votre poste, Python créera un dossier `__pycache__/`, pytest un dossier `.pytest_cache/`, et l'environnement virtuel des labs suivants vivra dans `.venv/`. Simulez-les, sans installer Python :
+🧪 **Expérience.** Si vous lancez un jour les tests sur votre poste, Python créera un dossier `__pycache__/`, pytest un dossier `.pytest_cache/`, et l'environnement virtuel des labs suivants vivra dans `.venv/`. Simulez-les, sans installer Python :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && mkdir -p .venv __pycache__ .pytest_cache && touch .venv/pyvenv.cfg __pycache__/ipconvert.cpython-313.pyc
+cd ~/byte-layers/git/ci-python/ipconvert && mkdir -p .venv __pycache__ .pytest_cache && touch .venv/pyvenv.cfg __pycache__/ipconvert.cpython-313.pyc .pytest_cache/CACHEDIR.TAG
 ```
 
 Demandez à Git ce qu'il voit, y compris ce qu'il ignore :
@@ -116,25 +127,31 @@ La commande affiche les trois dossiers, et rien d'autre :
 
 `--short` donne une ligne par fichier, et `--ignored` montre aussi les fichiers ignorés, marqués `!!`. Sans cette option, `git status` dit simplement que l'arbre est propre : un `git add .` ne prendra jamais ces dossiers.
 
-Ajoutez maintenant à `.gitignore` une ligne pour un fichier que vous voulez garder sur votre poste seulement, `notes.txt`, puis publiez le changement :
+Ajoutez maintenant à `.gitignore` une ligne pour un fichier que vous voulez garder sur votre poste seulement, `notes.txt`. `>>` ajoute la ligne à la fin du fichier, sans effacer les autres :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && echo 'notes.txt' >> .gitignore && echo "ma liste d'adresses de test" > notes.txt && git status --short
+cd ~/byte-layers/git/ci-python/ipconvert && echo 'notes.txt' >> .gitignore
 ```
 
-| Morceau | Rôle |
-|---|---|
-| `echo 'notes.txt' >> .gitignore` | `>>` ajoute la ligne à la fin de `.gitignore`, sans effacer les autres |
-| `echo "…" > notes.txt` | `>` crée `notes.txt`, ou le remplace s'il existe |
-| `git status --short` | montre ce que Git voit maintenant |
+Créez ce fichier de notes, comme vous le feriez pour garder sous la main des adresses à essayer :
 
-`git status` ne montre qu'une ligne :
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && echo "ma liste d'adresses de test" > notes.txt
+```
+
+Demandez à Git ce qu'il voit maintenant, sans l'option `--ignored` cette fois :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git status --short
+```
+
+Le fichier `notes.txt` existe bien, pourtant `git status` ne montre qu'une ligne :
 
 ```text
  M .gitignore
 ```
 
-Seul `.gitignore` a changé ; `notes.txt` n'apparaît pas. Publiez :
+Seul `.gitignore` a changé ; `notes.txt` n'apparaît pas. Publiez le changement :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Ignore les notes locales" && git push

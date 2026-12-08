@@ -13,34 +13,7 @@ Partez de `develop` à jour, créez la branche `feat/rules` et publiez-la :
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git switch -c feat/rules && git push -u origin feat/rules
 ```
 
-**Rattrapage**, si vous arrivez sans le lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : jouez d'abord le rattrapage de sa première étape, qui crée le projet et `develop`, puis ce bloc, qui y ajoute le pipeline obtenu à la fin de ce lab, avant de lancer la commande ci-dessus.
-
-```bash
-cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
-cat > .gitlab-ci.yml <<'EOF'
-image: python:3.13-slim
-
-cache:
-  paths:
-    - .venv/
-
-stages:
-  - build
-  - test
-
-build-app:
-  stage: build
-  script:
-    - python -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
-
-unit-test-job:
-  stage: test
-  script:
-    - .venv/bin/pytest
-EOF
-git add .gitlab-ci.yml && git commit -m "Pipeline en deux stages avec cache" && git push
-```
+**Rattrapage**, si vous arrivez sans le lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-3), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez ensuite une merge request de `feat/rules` vers **`develop`** : **Code > Merge requests**, **New merge request**, source `feat/rules`, cible `develop`, titre `Décider quand les jobs tournent`, puis **Create merge request**. Attention à la cible : GitLab propose `main`, la branche par défaut.
 

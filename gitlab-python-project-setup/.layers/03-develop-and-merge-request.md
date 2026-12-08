@@ -9,27 +9,46 @@ Une équipe ne travaille pas directement sur `main` : elle prépare ses changeme
 
 <!-- goal: create -->
 
-Créez la branche `develop`, ajoutez-y la fonction demandée par l'issue #1 et son test, puis publiez la branche :
+Créez la branche `develop` et placez-vous dessus :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git switch -c develop
-cat >> ipconvert.py <<'EOF'
+```
+
+`git switch -c develop` crée la branche à partir de celle où vous êtes, `main`, et s'y place.
+
+Ajoutez à `ipconvert.py` la fonction demandée par l'issue #1, `to_ipv4`, qui retrouve l'IPv4 d'une adresse mappée :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat >> ipconvert.py <<'EOF'
 
 
 def to_ipv4(ipv6):
     """::ffff:192.168.1.10 -> 192.168.1.10"""
     return str(ipaddress.IPv6Address(ipv6).ipv4_mapped)
 EOF
-cat >> test_ipconvert.py <<'EOF'
+```
+
+`cat >>` ajoute les lignes à la fin du fichier, sans effacer ce qui y est déjà, comme `>>` à l'étape 02.
+
+Ajoutez son test à la fin de `test_ipconvert.py` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat >> test_ipconvert.py <<'EOF'
 
 
 def test_to_ipv4():
     assert ipconvert.to_ipv4("::ffff:192.168.1.10") == "192.168.1.10"
 EOF
-git add . && git commit -m "Retrouve l'IPv4 d'une adresse mappée" && git push -u origin develop
 ```
 
-`git switch -c develop` crée la branche et s'y place. `git push -u origin develop` publie la branche sur GitLab, et `-u` la lie à la branche distante : les prochains `git push` et `git pull` sur `develop` sauront où aller. GitLab répond avec un lien pour créer une merge request ; vous la créerez en 03.3.
+Committez les deux fichiers et publiez la branche :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Retrouve l'IPv4 d'une adresse mappée" && git push -u origin develop
+```
+
+`git push -u origin develop` publie la branche sur GitLab, et `-u` la lie à la branche distante : les prochains `git push` et `git pull` sur `develop` sauront où aller. GitLab répond avec un lien pour créer une merge request.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -48,7 +67,7 @@ echo "develop est publiée avec to_ipv4."
 
 <!-- goal: configure, observe -->
 
-Une **branche protégée** limite qui peut y pousser, qui peut y fusionner une merge request, et interdit de la supprimer ou de réécrire son historique (`git push --force`). Dans GitLab, ces protections se règlent par des **règles de branche**.
+Une **branche protégée** limite qui peut y pousser, qui peut y fusionner une merge request, et interdit de la supprimer par un `git push` ou de réécrire son historique (`git push --force`). Dans GitLab, ces protections se règlent par des **règles de branche**.
 
 Ouvrez **Settings > Repository**, puis la section **Branch rules**. La branche `main` y est déjà, marquée **Default** et **Protected** : GitLab protège la branche par défaut de chaque nouveau projet. Cliquez sur **View details** et lisez ses deux réglages :
 
@@ -57,7 +76,7 @@ Ouvrez **Settings > Repository**, puis la section **Branch rules**. La branche `
 | **Allowed to merge** | Maintainers | fusionner une merge request dans `main` |
 | **Allowed to push and merge** | Maintainers | pousser directement sur `main`, et fusionner |
 
-« Maintainers » veut dire : le rôle Maintainer et les rôles au-dessus. Vous êtes **Owner**, au-dessus de Maintainer : c'est pour cela que votre `git push` sur `main`, à l'étape 02, est passé. Un membre **Developer** de l'équipe, lui, serait refusé, et devrait passer par une merge request.
+« Maintainers » veut dire : le rôle Maintainer et les rôles au-dessus. Vous êtes **Owner**, au-dessus de Maintainer : c'est pour cela que votre `git push` sur `main`, à l'étape 02, est passé. Un membre **Developer** de l'équipe, lui, serait refusé : il peut ouvrir une merge request, mais c'est un Maintainer ou un Owner qui la fusionne.
 
 Protégez maintenant `develop`. Revenez à **Branch rules**, cliquez sur **Add branch rule**, puis **Branch name or pattern**, choisissez `develop` et validez avec **Create branch rule**. GitLab propose les mêmes réglages que pour `main` ; gardez-les.
 
@@ -87,7 +106,7 @@ Ouvrez **Code > Merge requests**, puis **New merge request** :
 1. **Source branch** : `develop`, la branche qui apporte les changements ; **Target branch** : `main`, celle qui les reçoit. Cliquez sur **Compare branches and continue**.
 2. **Title** : `Retrouver l'IPv4 d'une adresse mappée`.
 3. **Description** : `Closes #1`. Ce mot-clé suivi d'un numéro fermera l'issue #1 au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
-4. Dans **Merge options**, **décochez** **Delete source branch when merge request is accepted** : `develop` est une branche qui dure, on y reviendra au lab suivant. Une branche de fonctionnalité, elle, se supprime d'ordinaire après la fusion, d'où cette case cochée par défaut.
+4. Dans **Merge options**, **décochez** **Delete source branch when merge request is accepted**. `develop` est une branche qui dure ; une branche de fonctionnalité, elle, se supprime d'ordinaire après la fusion, d'où la case cochée par défaut. Sa protection la garde déjà, car GitLab ne supprime pas une branche source protégée : décocher la case rend l'intention explicite.
 5. Cliquez sur **Create merge request**.
 
 Parcourez l'onglet **Changes** : il montre les deux fichiers modifiés, ligne par ligne, comme le verrait un relecteur. Puis, dans l'onglet **Overview**, cliquez sur **Merge**.
@@ -107,13 +126,11 @@ A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 curl -fsS "$A/merge_requests?state=merged&source_branch=develop&target_branch=main" 2>/dev/null | grep -q '"iid"' || { echo "Aucune merge request de develop vers main n'est fusionnée."; exit 1; }
 curl -fsS "$A/repository/files/ipconvert.py/raw?ref=main" 2>/dev/null | grep -q 'def to_ipv4' || { echo "main n'a pas encore to_ipv4."; exit 1; }
 curl -fsS "$A/issues/1" 2>/dev/null | grep -q '"state":"closed"' || { echo "L'issue #1 est encore ouverte : la description de la merge request contenait-elle Closes #1 ?"; exit 1; }
-curl -fsS "$A/repository/branches/develop" >/dev/null 2>&1 || { echo "develop a été supprimée à la fusion : recréez-la depuis main (git switch develop && git push)."; exit 1; }
+curl -fsS "$A/repository/branches/develop" >/dev/null 2>&1 || { echo "develop a été supprimée à la fusion : republiez-la depuis votre clone (git switch develop && git push)."; exit 1; }
 echo "develop est fusionnée dans main, l'issue #1 est fermée, et develop existe toujours."
 ```
 
-## 03.4 - Ce que vous auriez pu faire sans merge request
-
-> ⚖️ Owner, vous avez le droit de pousser sur `main`. Vous auriez donc pu fusionner en local, puis pousser `main` à jour :
+> ⚖️ En tant que membre du projet avec les droits **Owner**, vous avez le droit de pousser sur `main`. Vous auriez donc pu fusionner en local, puis pousser `main` à jour ; ces commandes sont à lire, pas à lancer :
 >
 > ```bash
 > git switch main
@@ -121,12 +138,20 @@ echo "develop est fusionnée dans main, l'issue #1 est fermée, et develop exist
 > git push
 > ```
 >
-> Les fichiers de `main` seraient les mêmes ; l'historique diffère un peu, la merge request ayant ajouté un commit de fusion là où `git merge` local avance simplement `main`. Ce qui manque surtout, c'est tout le reste : personne n'a vu les changements avant leur arrivée sur `main`, l'issue #1 ne cite rien. Et rien n'a été testé, ni ici ni dans la merge request de ce lab : c'est ce qui vient. La protection de `main` impose ce passage par la merge request à ceux qui n'ont pas votre rôle ; vous, vous le faites par choix. Le lab suivant y ajoute un **pipeline** : à chaque push, et dans chaque merge request, GitLab lancera les tests et affichera le résultat avant le bouton **Merge**.
+> Si vous travaillez seulement en local, avec vos branches et sans merge request, les changements qui arrivent sur la branche principale ne suivent aucune règle particulière, et GitLab n'en garde que les commits : ni relecture, ni qui a accepté, ni lien avec l'issue. Une merge request, elle, se consulte : on y voit les changements, qui les a acceptés et quelle issue elle ferme. Elle peut aussi lancer les tests avec un **pipeline** avant le bouton **Merge** : c'est ce qu'ajoute le lab suivant.
+
+## 03.4 - Mettre à jour le clone
 
 Mettez votre clone à jour : la fusion a eu lieu sur GitLab, pas sur votre poste.
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git switch develop
+cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull
+```
+
+Revenez ensuite sur `develop`, la branche d'où repart le lab suivant :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
 ```
 
 ## Récapitulatif

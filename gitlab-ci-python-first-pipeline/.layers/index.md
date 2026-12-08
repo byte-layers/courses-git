@@ -18,7 +18,7 @@ contract:
   goal_verbs: [configure, test, observe]
   level: beginner
   profile: [learner, professional]
-  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou le bloc de rattrapage de la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
+  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou la page de rattrapage liée à la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
   subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
   scaffold: kit
   scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le code de l'outil et ses tests sont donnés, l'apprenant crée le projet et écrit le pipeline à partir de # TODO ; il ne lit le Python que pour comprendre ce que les jobs lancent."
@@ -35,7 +35,7 @@ Le script `ipconvert` a ses tests, mais personne ne les lance : il faut y penser
 | 02 | Écrire un pipeline d'un seul job, le lire, le faire échouer | objectif, avec deux expériences |
 | 03 | Le découper en deux stages, partager l'environnement par un cache, fusionner par une merge request | objectif |
 
-**Niveau** : vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), ou vous suivez le rattrapage de l'étape 01. Pour le principe d'un pipeline et d'un runner, les bits [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python : le pipeline lance les commandes Python que le lab vous explique.
+**Niveau** : vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), ou vous suivez la page de rattrapage (lien à l'étape 01). Pour le principe d'un pipeline et d'un runner, les bits [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python : le pipeline lance les commandes Python que le lab vous explique.
 
 **Ce qu'il faut** : le compte GitLab et le clone du lab précédent, Git et `curl`. Python n'est toujours pas nécessaire sur votre poste.
 
