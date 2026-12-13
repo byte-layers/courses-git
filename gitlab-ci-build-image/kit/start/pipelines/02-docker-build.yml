@@ -1,0 +1,88 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages:
+  - build
+  - test
+  - image
+  - package
+  - livraison
+
+default:
+  image: node:24-bookworm-slim
+  interruptible: true
+
+.npm:
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - .npm/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline --ignore-scripts
+
+build-app:
+  extends: .npm
+  stage: build
+  cache:
+    policy: pull-push
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+lint:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm run lint
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        paths:
+          - "**/*.js"
+        compare_to: refs/heads/main
+
+unit-tests:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm test
+
+docker-build:
+  stage: image
+  needs: []
+  image: docker:29-cli@sha256:7033d6e9290fd5ef08d3844decb87257ec87670a62865d5be57f8fa10bbb3a08
+  script:
+    - docker build -t calculatrice .
+
+package:
+  stage: package
+  needs: [build-app, unit-tests]
+  script:
+    - tar czf calculatrice.tar.gz dist/
+  artifacts:
+    paths:
+      - calculatrice.tar.gz
+    expire_in: 1 day
+
+livrer:
+  stage: livraison
+  script:
+    - echo "Livraison de calculatrice.tar.gz"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true

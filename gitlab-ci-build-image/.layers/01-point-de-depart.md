@@ -1,0 +1,90 @@
+---
+title: "01 - Ouvrir le lab et publier la calculatrice"
+description: "Ouvrir le lab avec l'extension, copier le kit dans atelier/, créer un projet public vide sur gitlab.com et y publier la calculatrice avec son pipeline de départ."
+---
+
+Cette étape prépare votre dossier de travail et votre projet ; la construction de l'image commence à l'étape 02.
+
+## 01.1 - Ouvrir le lab et copier le kit
+
+Ouvrez ce lab avec l'extension byte_layers : le bouton **Ouvrir dans VSCode** de la page du lab, ou **Open a Course from Git** dans le panneau byte_layers. VS Code ouvre le dossier du lab : vous y trouvez ces étapes (`.layers/`) et le kit (`kit/`). Toutes les commandes partent de ce dossier, où s'ouvre le terminal de l'extension.
+
+Le kit de départ est dans `kit/start`. Il contient :
+
+| Dossier | Contenu |
+|---|---|
+| `calculatrice/` | le projet : le code Node.js, ses tests, un petit serveur HTTP, son `Dockerfile` et le pipeline de départ |
+| `pipelines/` | les versions successives du `.gitlab-ci.yml`, une par partie du lab |
+| `experiences/` | deux `Dockerfile` modifiés exprès, pour les expériences de l'étape 04 |
+| `tools/` | `pipeline.sh`, qui affiche le dernier pipeline de votre projet et ses jobs |
+
+Copiez-le dans `atelier/`, votre dossier de travail. Git l'ignore : une mise à jour du lab ne touchera pas à vos fichiers. Une seule fois : relancée, la copie créerait `atelier/start/`.
+
+```exec
+label: "Copier le kit dans atelier/"
+---
+cp -R kit/start atelier && ls atelier
+```
+
+```verify
+[ -d atelier/pipelines ] && [ -f atelier/calculatrice/Dockerfile ] || { echo "atelier/ est absent ou incomplet : supprimez-le s'il existe, puis copiez le kit (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
+echo "Le kit est dans atelier/."
+```
+
+## 01.2 - Publier la calculatrice sur un projet neuf
+
+L'image du lab sera rangée dans le registre d'un projet à elle. Sur gitlab.com, créez un projet **vide** : **New project**, **Create blank project**, nom `calculatrice-image`, visibilité **Public**, et **décochez** *Initialize repository with a README*. Public, parce que les vérifications du lab lisent l'API de GitLab sans connexion.
+
+![Le formulaire Create blank project de gitlab.com : nom calculatrice-image, visibilité Public, case Initialize repository with a README décochée (gitlab.com, décembre 2026)](assets/01-2-create-blank-project.webp)
+
+Les commandes qui entrent dans un dossier sont entre parenthèses, comme `(cd atelier/calculatrice && git status)`. Les parenthèses lancent la commande dans un sous-shell : le terminal reste à la racine du lab, et la commande suivante part du même endroit.
+
+Faites de `atelier/calculatrice` un dépôt Git, avec un premier commit :
+
+```exec
+label: "Créer le dépôt de la calculatrice"
+---
+(cd atelier/calculatrice && git init -b main && git add . && git commit -m "Point de départ")
+```
+
+Reliez-le à votre projet : sur la page du projet, le bouton **Code** donne son adresse, *Clone with SSH*. Remplacez l'adresse d'exemple par la vôtre :
+
+```bash
+(cd atelier/calculatrice && git remote add origin git@gitlab.com:demo-votre-nom/calculatrice-image.git)
+```
+
+Envoyez la branche `main` : le `git push` lance le premier pipeline.
+
+```exec
+label: "Envoyer main"
+---
+(cd atelier/calculatrice && git push -u origin main)
+```
+
+Le pipeline de départ, dans `atelier/calculatrice/.gitlab-ci.yml`, a quatre stages :
+
+| Stage | Jobs | Ce qu'ils font |
+|---|---|---|
+| `build` | `build-app` | `npm run build`, qui produit `dist/`, gardé en artefact |
+| `test` | `lint`, `unit-tests` | la syntaxe des fichiers, puis les tests `mocha` ; `needs: []`, ils partent sans attendre `build` |
+| `package` | `package` | une archive de `dist/` |
+| `livraison` | `livrer` | une livraison simulée, à lancer à la main sur `main` |
+
+Les jobs Node héritent du modèle `.npm` : `npm ci` avec un cache npm dont la clé suit `package-lock.json`. Le projet n'a pas besoin de Node sur votre poste : tout tourne dans le pipeline.
+
+Ouvrez **Build**, **Pipelines** : le pipeline passe au vert en deux ou trois minutes, `livrer` attendant un clic. Vous pouvez suivre le même état depuis le terminal :
+
+```exec
+label: "Afficher le dernier pipeline"
+---
+sh atelier/tools/pipeline.sh
+```
+
+La première ligne donne le numéro et l'état du pipeline, les suivantes chaque job. Un job encore `pending` ou `running` : relancez la commande un peu plus tard.
+
+```verify
+OUT=$(sh atelier/tools/pipeline.sh) || exit 1
+echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute. En échec ? Ouvrez Build > Pipelines et lisez le log du job en rouge."; exit 1; }
+echo "$OUT" | grep -q '^unit-tests success$' || { echo "Le dernier pipeline de main n'a pas de unit-tests réussi : le pipeline de départ est-il bien celui du kit ?"; exit 1; }
+echo "La calculatrice est publiée, son pipeline est vert."
+```
