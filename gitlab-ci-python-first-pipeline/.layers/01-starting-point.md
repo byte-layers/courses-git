@@ -3,8 +3,6 @@ title: "01 - Reprendre le projet"
 description: "Repartir du projet ipconvert sur la branche develop, ou le recréer avec la page de rattrapage."
 ---
 
-Cette étape est un **support** : elle remet le projet dans l'état attendu. Le premier geste objectif est à l'étape 02.
-
 ## 01.1 - Reprendre le projet
 
 Si vous avez fait le lab [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), placez-vous sur `develop` et récupérez la fusion faite sur GitLab :
