@@ -21,10 +21,13 @@ contract:
   knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou la page de rattrapage liée à la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
   subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
   scaffold: kit
-  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le code de l'outil et ses tests sont donnés, l'apprenant crée le projet et écrit le pipeline à partir de # TODO ; il ne lit le Python que pour comprendre ce que les jobs lancent."
+  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le projet et son code viennent du lab gitlab-python-project-setup ; l'apprenant écrit le pipeline à partir de # TODO, et ne lit le Python que pour comprendre ce que les jobs lancent."
+  source: "gitops-lab-2606, J1-GITLAB/J1-1-FIRST-PIPELINE.md (chapitre confié par Boris, déjà joué en formation)"
+  source_use: adapt
+  source_reason: "Python et ipconvert au lieu de JavaScript ; projet créé au lab précédent ; pipeline écrit sur develop ; trois expériences ajoutées (lire le log, un test en échec, l'échec sans cache) ; phase 2 à écrire (règles : guidage qui décroît, profil professional) ; merge request finale en support, seule l'observation du pipeline dans la MR est nouvelle"
   delivery: platform
   validated_by: boris
-  validated_on: 2026-12-08
+  validated_on: 2026-12-13
 ---
 
 Le script `ipconvert` a ses tests, mais personne ne les lance : il faut y penser, avoir le bon Python, les bonnes dépendances. Dans ce lab, vous confiez ce travail à GitLab. Un fichier `.gitlab-ci.yml` à la racine du projet décrit un **pipeline** ; à chaque `git push`, GitLab le lance sur un **runner**, une machine qui exécute les commandes, et affiche le résultat dans le projet et dans les merge requests. C'est ce qui ferme l'issue #2, « Tester automatiquement à chaque push ».
