@@ -37,7 +37,7 @@ Vous travaillez sur une branche `feat/rules`, avec une merge request ouverte ver
 | 02 | Faire entrer un job selon la branche, les fichiers changés, ou la présence d'un fichier | objectif, avec une expérience |
 | 03 | Mesurer stages contre `needs`, annuler les pipelines dépassés, fusionner jusqu'à `main` | objectif, avec des expériences ; 03.2 moins guidée |
 
-**Niveau** : vous avez écrit le pipeline à deux stages du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous suivez son rattrapage. Le principe des stages et du DAG est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
+**Niveau** : vous avez écrit le pipeline à deux stages du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous suivez son rattrapage. Le principe des stages et du DAG est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 
 **Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`.
 

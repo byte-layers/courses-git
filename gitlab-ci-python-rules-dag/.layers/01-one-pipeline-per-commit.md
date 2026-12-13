@@ -13,7 +13,7 @@ Partez de `develop` à jour, créez la branche `feat/rules` et publiez-la :
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git switch -c feat/rules && git push -u origin feat/rules
 ```
 
-**Rattrapage**, si vous arrivez sans le lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-3), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
+**Rattrapage**, si vous arrivez sans le lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-3), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez ensuite une merge request de `feat/rules` vers **`develop`** : **Code > Merge requests**, **New merge request**, source `feat/rules`, cible `develop`, titre `Décider quand les jobs tournent`, puis **Create merge request**. Attention à la cible : GitLab propose `main`, la branche par défaut.
 
