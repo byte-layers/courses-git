@@ -3,7 +3,7 @@ title: "03 - Deux stages et un cache"
 description: "Séparer l'installation et les tests en deux stages, constater que le second job ne trouve pas l'environnement du premier, le partager par un cache, puis fusionner develop dans main par une merge request qui affiche le pipeline et ferme l'issue #2."
 ---
 
-Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2 : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
+Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2, puis pendant une expérience de 03.2 : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
 
 ## 03.1 - Séparer l'installation et les tests en deux stages
 
@@ -120,18 +120,26 @@ echo "$J" | grep -qE '"status":"(running|pending|created)"' && { echo "Le pipeli
 echo "Le pipeline a deux stages. Si unit-test-job est rouge, c'est attendu : passez à 03.2."
 ```
 
+🧪 **Ranger `image` sous `default:`.** Dans `.gitlab-ci.yml`, remplacez la ligne `image: python:3.13-slim` par une section `default:` qui la contient, indentée de deux espaces. Publiez, puis comparez le nouveau pipeline au précédent :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Range image sous default" && git push
+```
+
+Rien ne change : mêmes deux jobs, même échec de `unit-test-job`, même ligne `Using docker image … for python:3.13-slim` dans chaque log. Une clé posée sous `default:` vaut pour tous les jobs qui ne la redéfinissent pas ; GitLab y range aussi `cache`, `before_script` ou `tags`, ce qui garde le haut du fichier lisible quand ces clés s'accumulent. Gardez la forme que vous préférez pour la suite.
+
 ## 03.2 - Partager .venv par un cache
 
 <!-- goal: configure, observe -->
 
-Le **cache** de GitLab garde des fichiers d'un job pour les rendre aux jobs suivants : à la fin de chaque job, le runner archive les chemins listés ; au début de chaque job, il restaure la dernière archive.
+Le **cache** de GitLab garde des fichiers d'un job pour les rendre aux jobs suivants : à la fin de chaque job, le runner archive les chemins listés ; au début de chaque job qui déclare ce cache, il restaure la dernière archive.
 
 🚧 **À écrire** : ajoutez à `.gitlab-ci.yml` un cache pour tous les jobs, qui garde le dossier `.venv/`.
 
 📖 [GitLab : Caching in GitLab CI/CD](https://docs.gitlab.com/ci/caching/) · [`cache:paths`](https://docs.gitlab.com/ci/yaml/#cachepaths)
 
 ```hint
-Sous la ligne `image`, deux niveaux : `cache:` puis, indenté, `paths:` suivi de `  - .venv/`.
+Deux niveaux : `cache:` puis, indenté, `paths:` suivi de `  - .venv/`. En haut du fichier, sous la ligne `image` ; ou, si vous avez rangé `image` sous `default:`, sous `default:` à côté d'elle, deux espaces plus à droite.
 ```
 
 ````solution
@@ -159,6 +167,8 @@ unit-test-job:
   script:
     - .venv/bin/pytest
 ```
+
+Avec `default:`, `image` et `cache` se rangent dessous, deux espaces plus à droite ; le reste ne change pas.
 ````
 
 Publiez le fichier avec son cache : le `git push` lance un nouveau pipeline.
@@ -193,6 +203,18 @@ esac
 J=$(curl -fsS "$A/pipelines/$ID/jobs" 2>/dev/null)
 echo "$J" | grep -q '"name":"build-app"' && echo "$J" | grep -q '"name":"unit-test-job"' || { echo "Le dernier pipeline doit avoir les jobs build-app et unit-test-job."; exit 1; }
 echo "Deux stages, et un pipeline vert grâce au cache."
+```
+
+🧪 **Déclarer le cache sur un seul job.** Déplacez la section `cache:` dans `build-app`, au même niveau que `stage` et `script`, et retirez-la du haut du fichier (ou de `default:`). Publiez :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache sur build-app seulement" && git push
+```
+
+`build-app` archive toujours `.venv/` (`Saving cache…`), mais le log de `unit-test-job` n'a plus de ligne `Restoring cache…`, et le job échoue de nouveau : `.venv/bin/pytest: No such file or directory`, code 127. Un job ne restaure que le cache qu'il déclare : le job qui écrit et celui qui lit doivent porter le même cache, d'où sa place sous `default:` ou en haut du fichier. Remettez le cache à sa place et republiez, pour repartir d'un pipeline vert :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache pour tous les jobs" && git push
 ```
 
 > ⚖️ Le découpage a un coût : deux conteneurs au lieu d'un, plus l'archivage du cache. Sur trois tests, le pipeline est plus lent qu'à l'étape 02 ; il paie quand l'installation est longue et les jobs nombreux. GitLab ne garantit pas non plus qu'un cache soit restauré : un job qui en dépend peut échouer sans lui. Ce cache sans clé est enfin naïf : il sert le même `.venv/` quelles que soient les dépendances. Le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) lui donne une clé, le compare à un **artefact** et montre comment ne pas en dépendre.
