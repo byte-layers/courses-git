@@ -132,7 +132,7 @@ Ouvrez **Plan > Work items** (**Plan > Issues** puis **New issue** sur d'ancienn
 
 Sur un projet neuf, GitLab leur donne les numéros #1 et #2. Si le projet avait déjà des issues, les vôtres reçoivent les numéros suivants : notez-les, les merge requests les citeront.
 
-L'étape 03 ferme la première ; le lab suivant, [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
+L'étape 03 ferme la première ; le lab suivant, [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
 
 En images, de **Work items** aux deux issues ouvertes :
 

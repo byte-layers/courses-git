@@ -27,4 +27,4 @@ package-job:
   artifacts:                 # gardé par GitLab, téléchargeable
     paths:
       - ipconvert.tar.gz
-    expire_in: 1 week        # supprimé au bout d'une semaine
+    expire_in: 1 week        # expire au bout d'une semaine

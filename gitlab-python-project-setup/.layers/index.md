@@ -47,6 +47,6 @@ Avant le pipeline, il faut un projet bien rangé. Dans ce lab, vous le préparez
 
 Python n'est pas nécessaire sur votre poste : à partir du lab suivant, c'est le pipeline qui lance les tests.
 
-**Vos fichiers** vivent dans `~/byte-layers/git/ci-python`. Le projet doit rester **public** : les vérifications lisent son état par l'API publique de GitLab, sans jeton. Gardez-le à la fin : les labs [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) et suivants repartent de ce projet.
+**Vos fichiers** vivent dans `~/byte-layers/git/ci-python`. Le projet doit rester **public** : les vérifications lisent son état par l'API publique de GitLab, sans jeton. Gardez-le à la fin : les labs [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) et suivants repartent de ce projet.
 
 **Sous Windows**, tapez les commandes dans le terminal **Git Bash**, livré avec Git.

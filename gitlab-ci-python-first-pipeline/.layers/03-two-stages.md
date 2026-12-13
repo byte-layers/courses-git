@@ -42,12 +42,20 @@ correct: 2
 explanation: "Gardez votre réponse en tête, et vérifiez-la dans le log."
 ```
 
-Remplacez le pipeline de votre projet par ce fichier, puis publiez :
+Remplacez le pipeline de votre projet par ce fichier :
 
 ```exec
-label: "Copier le pipeline à deux stages et publier"
+label: "Copier le pipeline à deux stages"
 ---
-cp atelier/pipelines/03-two-stages.yml atelier/ipconvert/.gitlab-ci.yml && (cd atelier/ipconvert && git commit -am "Sépare installation et tests" && git push)
+cp atelier/pipelines/03-two-stages.yml atelier/ipconvert/.gitlab-ci.yml
+```
+
+Le fichier remplacé, publiez-le : le `git push` lance le pipeline.
+
+```exec
+label: "Publier le pipeline à deux stages"
+---
+(cd atelier/ipconvert && git commit -am "Sépare installation et tests" && git push)
 ```
 
 La vue du pipeline a deux colonnes. `build-app` passe au vert, puis `unit-test-job` échoue. Son log :
@@ -93,15 +101,23 @@ cache:                       # gardé à la fin de chaque job, rendu au début d
     - .venv/
 ```
 
-Remplacez le pipeline de votre projet par ce fichier, puis publiez :
+Remplacez le pipeline de votre projet par ce fichier :
 
 ```exec
-label: "Copier le pipeline avec cache et publier"
+label: "Copier le pipeline avec cache"
 ---
-cp atelier/pipelines/03-cache.yml atelier/ipconvert/.gitlab-ci.yml && (cd atelier/ipconvert && git commit -am "Partage .venv par un cache" && git push)
+cp atelier/pipelines/03-cache.yml atelier/ipconvert/.gitlab-ci.yml
 ```
 
-Le pipeline passe au vert. Lisez la fin du log de `build-app`, puis le début de celui de `unit-test-job` : cherchez dans chacun les lignes qui parlent du cache. Les lignes exactes varient selon le runner.
+Le fichier remplacé, publiez-le : le `git push` lance le pipeline.
+
+```exec
+label: "Publier le pipeline avec cache"
+---
+(cd atelier/ipconvert && git commit -am "Partage .venv par un cache" && git push)
+```
+
+Le pipeline passe au vert. Lisez la fin du log de `build-app`, puis le début de celui de `unit-test-job` : cherchez dans chacun les lignes qui parlent du cache.
 
 Le nom du cache, `default-protected` sur une branche protégée, vient de sa **clé** : sans clé, elle vaut `default`. GitLab y ajoute `-protected` ou `-non_protected` selon que le pipeline a, ou non, les droits d'une branche protégée. 📖 [Cache key names](https://docs.gitlab.com/ci/caching/#cache-key-names)
 
@@ -120,7 +136,7 @@ questions:
       - "Created cache"
       - "Job succeeded"
     correct: 1
-    explanation: "Created cache est écrit par build-app, à la fin de son job. unit-test-job, au début du sien, restaure l'archive : Successfully extracted cache."
+    explanation: "Created cache est écrit à la fin d'un job, d'abord par build-app. unit-test-job, au début du sien, restaure l'archive : Successfully extracted cache."
   - prompt: "Ce cache est-il garanti ?"
     answers:
       - "Non : c'est une accélération, rien ne garantit qu'il soit là au job suivant"

@@ -4,13 +4,13 @@ Chaque lab du stack repart du projet `ipconvert` tel que le précédent l'a lais
 lab précédent, recréez cet état ici, puis revenez au lab. Les rattrapages s'enchaînent : pour le lab 4, jouez celui du
 lab 2, puis celui du lab 4.
 
-Les labs, dans l'ordre : 1 [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), 2 [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), 3 [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), 4 [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), 5 [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security).
+Les labs, dans l'ordre : 1 [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup), 2 [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), 3 [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), 4 [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), 5 [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security).
 
 Il vous faut Git, un compte GitLab (gitlab.com ou une instance à vous) et `curl`.
 
 ## Lab 2
 
-Pour [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), sans le lab
+Pour [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), sans le lab
 [Préparer un projet GitLab avant sa CI](https://byte-layers.com/fr/labs/gitlab-python-project-setup).
 
 Créez sur GitLab un projet **public** nommé `ipconvert`, avec **Initialize repository with a README** coché, et une
@@ -105,7 +105,7 @@ Vous êtes sur `develop`, avec le même code que `main`. Si vous rattrapez le la
 ## Lab 3
 
 Pour [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), sans le lab
-[Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : jouez d'abord
+[GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : jouez d'abord
 le [rattrapage du lab 2](#lab-2), puis ce bloc, qui pose sur `develop` le pipeline obtenu à la fin de ce lab.
 
 ```bash

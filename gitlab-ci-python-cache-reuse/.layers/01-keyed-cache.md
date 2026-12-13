@@ -3,7 +3,7 @@ title: "01 - Un cache qui suit les dépendances"
 description: "Ouvrir la branche feat/cache, remplacer le cache global sans clé par un cache dont la clé est calculée sur requirements.txt, écrit par build-app et seulement lu par les tests, puis mesurer : premier pipeline, relance, changement de requirements.txt."
 ---
 
-Le cache du lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) n'a pas de clé : tous les pipelines partagent le même `.venv/`, quelles que soient les dépendances, et chaque job le réécrit en finissant. 01.1 est un **support** ; 01.2 est un **objectif** ; 01.3 est une **expérience**.
+Le cache du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) n'a pas de clé : tous les pipelines partagent le même `.venv/`, quelles que soient les dépendances, et chaque job le réécrit en finissant. 01.1 est un **support** ; 01.2 est un **objectif** ; 01.3 est une **expérience**.
 
 ## 01.1 - Ouvrir la branche et sa merge request
 

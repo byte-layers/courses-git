@@ -24,19 +24,27 @@ package-job:
   artifacts:                 # gardé par GitLab, téléchargeable
     paths:
       - ipconvert.tar.gz
-    expire_in: 1 week        # supprimé au bout d'une semaine
+    expire_in: 1 week        # expire au bout d'une semaine
 ```
 
 | Élément | Rôle |
 |---|---|
 | `tar czf ipconvert.tar.gz …` | crée (`c`) une archive compressée (`z`) dans le fichier (`f`) `ipconvert.tar.gz`, avec les fichiers listés ensuite |
 | `artifacts:paths` | les fichiers que GitLab garde à la fin du job |
-| `expire_in` | combien de temps GitLab les garde ; sans cette clé, c'est le réglage de l'instance (30 jours sur gitlab.com) |
+| `expire_in` | combien de temps GitLab les garde ; sans cette clé, c'est le réglage de l'instance (30 jours sur gitlab.com). Par défaut, GitLab garde quand même ceux du dernier pipeline réussi de chaque branche, même expirés |
 
 ```exec
-label: "Copier le pipeline avec archive et publier"
+label: "Copier le pipeline avec archive"
 ---
-cp atelier/pipelines/04-package.yml atelier/ipconvert/.gitlab-ci.yml && (cd atelier/ipconvert && git commit -am "Livre une archive du script" && git push)
+cp atelier/pipelines/04-package.yml atelier/ipconvert/.gitlab-ci.yml
+```
+
+Le fichier remplacé, publiez-le : le `git push` lance le pipeline.
+
+```exec
+label: "Publier le pipeline avec archive"
+---
+(cd atelier/ipconvert && git commit -am "Livre une archive du script" && git push)
 ```
 
 Le pipeline a maintenant trois colonnes. Quand il est vert, ouvrez le job `package-job` : à droite, l'encadré **Job artifacts** propose **Download** et **Browse**. Dans **Build > Pipelines**, l'icône de téléchargement au bout de la ligne du pipeline donne le même fichier.
@@ -84,23 +92,9 @@ echo "L'archive est produite et gardée en artefact."
 
 <!-- goal: configure, observe -->
 
-🧪 **Expérience.** Une archive livrée devrait dire ce qu'elle contient : ajoutez-y le `README.md` du projet. C'est à vous de modifier le pipeline : dans `atelier/ipconvert/.gitlab-ci.yml`, ajoutez `README.md` à la fin de la commande `tar` du job `package-job`. Puis publiez :
+🧪 **Expérience.** Une archive livrée devrait dire ce qu'elle contient : ajoutez-y le `README.md` du projet. C'est à vous de modifier le pipeline, dans `atelier/ipconvert/.gitlab-ci.yml` : trouvez la ligne qui fabrique l'archive et faites-y entrer le README.
 
-```exec
-label: "Publier le changement"
----
-(cd atelier/ipconvert && git commit -am "Ajoute le README à l'archive" && git push)
-```
-
-Quand le pipeline est vert, affichez à nouveau le contenu de l'archive :
-
-```exec
-label: "Afficher le contenu de l'archive"
----
-sh atelier/tools/show-archive.sh
-```
-
-`README.md` apparaît maintenant dans la liste.
+📖 [GNU tar : créer une archive](https://www.gnu.org/software/tar/manual/html_node/create.html)
 
 ```hint
 `tar` prend les fichiers à archiver à la suite du nom de l'archive, séparés par des espaces : `- tar czf ipconvert.tar.gz ipconvert.py requirements.txt README.md`.
@@ -139,9 +133,27 @@ package-job:
   artifacts:                 # gardé par GitLab, téléchargeable
     paths:
       - ipconvert.tar.gz
-    expire_in: 1 week        # supprimé au bout d'une semaine
+    expire_in: 1 week        # expire au bout d'une semaine
 ```
 ````
+
+Quand la ligne est modifiée, publiez le pipeline : le `git push` en lance un nouveau.
+
+```exec
+label: "Publier le changement"
+---
+(cd atelier/ipconvert && git commit -am "Ajoute le README à l'archive" && git push)
+```
+
+Quand le pipeline est vert, affichez à nouveau le contenu de l'archive :
+
+```exec
+label: "Afficher le contenu de l'archive"
+---
+sh atelier/tools/show-archive.sh
+```
+
+`README.md` apparaît maintenant dans la liste.
 
 ```verify
 R=$(git -C atelier/ipconvert remote get-url origin 2>/dev/null)

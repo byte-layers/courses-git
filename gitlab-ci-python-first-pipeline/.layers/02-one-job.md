@@ -159,7 +159,7 @@ label: "Casser un test"
 sed -i.bak 's/== "192.168.1.10"/== "192.168.1.11"/' atelier/ipconvert/test_ipconvert.py && rm atelier/ipconvert/test_ipconvert.py.bak
 ```
 
-`sed -i.bak 's/avant/après/'` remplace le texte dans le fichier ; `.bak` est la copie de sécurité que `sed` exige sous macOS, supprimée aussitôt. Publiez le test cassé :
+`sed -i.bak 's/avant/après/'` remplace le texte dans le fichier ; `.bak` est la copie de sécurité que `sed` exige sous macOS, supprimée aussitôt. Publiez le test cassé : `git commit -am` enregistre d'un coup tous les fichiers suivis qui ont changé (`-a`) avec le message donné (`-m`), puis `git push` l'envoie à GitLab.
 
 ```exec
 label: "Publier le test cassé"

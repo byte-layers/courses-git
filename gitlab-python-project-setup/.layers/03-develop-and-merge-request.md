@@ -214,4 +214,4 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
 - Les **règles de branche** protègent `main` et `develop` : qui pousse, qui fusionne, et plus de suppression ni de `--force`.
 - La **merge request** fusionne `develop` dans `main` en laissant une trace ; protégée, `develop` n'est pas supprimée à la fusion.
 
-Gardez le projet et le clone : le lab [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) en repart.
+Gardez le projet et le clone : le lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) en repart.
