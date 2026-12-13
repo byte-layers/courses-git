@@ -101,6 +101,8 @@ Créez `develop` à partir de `main` (`git switch -c`), puis publiez-la sur GitL
 cd ~/byte-layers/git/ci-python/ipconvert && git switch -c develop && git push -u origin develop
 ```
 
+Protégez `develop`, comme `main` l'est déjà : **Settings > Repository > Branch rules**, **Add branch rule**, `develop` dans **Branch name or pattern**, puis **Create branch rule**.
+
 Lancez ensuite la commande ci-dessous.
 
 </details>

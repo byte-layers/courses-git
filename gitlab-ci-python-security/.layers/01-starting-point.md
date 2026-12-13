@@ -114,6 +114,8 @@ echo 'FROM python:3.13-slim' > Dockerfile
 git add . && git commit -m "Pipeline : cache et factorisation" && git push
 ```
 
+Protégez `develop`, comme `main` l'est déjà : **Settings > Repository > Branch rules**, **Add branch rule**, `develop` dans **Branch name or pattern**, puis **Create branch rule**.
+
 Lancez ensuite la commande ci-dessous.
 
 </details>

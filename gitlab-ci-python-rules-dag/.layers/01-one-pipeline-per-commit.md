@@ -132,6 +132,8 @@ EOF
 git add .gitlab-ci.yml && git commit -m "Pipeline en deux stages avec cache" && git push
 ```
 
+Protégez `develop`, comme `main` l'est déjà : **Settings > Repository > Branch rules**, **Add branch rule**, `develop` dans **Branch name or pattern**, puis **Create branch rule**.
+
 Lancez ensuite la commande ci-dessous.
 
 </details>

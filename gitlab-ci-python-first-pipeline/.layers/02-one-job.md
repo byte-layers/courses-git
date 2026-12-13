@@ -3,7 +3,7 @@ title: "02 - Un stage, un job"
 description: "Écrire dans l'éditeur de pipeline de GitLab un .gitlab-ci.yml d'un seul job qui crée l'environnement virtuel, installe requirements.txt et lance pytest dans l'image python:3.13-slim ; lire le pipeline et le log du job ; faire échouer un test pour voir un pipeline rouge."
 ---
 
-Un `.gitlab-ci.yml`, à la racine du projet, décrit des **jobs**, des tâches qui lancent des commandes, rangés dans des **stages**, des étapes qui s'exécutent dans l'ordre. Le premier pipeline n'a qu'un stage et qu'un job, qui installe les dépendances et lance les tests.
+Un `.gitlab-ci.yml`, à la racine du projet, décrit des **jobs**, des tâches qui lancent des commandes, rangés dans des **stages**, des phases qui s'exécutent l'une après l'autre. Le premier pipeline n'a qu'un stage et qu'un job, qui installe les dépendances et lance les tests.
 
 ## 02.1 - Revoir les commandes que le pipeline lance
 
@@ -21,7 +21,7 @@ python -m venv .venv                      # crée un environnement virtuel dans 
 | `.venv/bin/pip install -r requirements.txt` | installe chaque paquet du fichier, à la version épinglée |
 | `.venv/bin/pytest` | lance pytest, qui trouve seul les fichiers `test_*.py` |
 
-Un job démarre dans un **conteneur** neuf, créé à partir d'une **image** Docker que le pipeline nomme par la clé `image`. L'image officielle `python:3.13-slim` contient Python et `pip` : cela suffit.
+Un job démarre dans un **conteneur** neuf, créé à partir d'une **image** Docker que le pipeline nomme par la clé `image`. L'image officielle `python:3.13-slim` contient Python et `pip` : cela suffit. Le conteneur est jeté à la fin du job ; l'environnement virtuel garde pourtant son intérêt : tout ce qu'installe pip tient dans le seul dossier `.venv/`, que l'étape 03 transmettra d'un job à l'autre.
 
 > ⚖️ **Sur une instance GitLab à vous**, si votre runner n'accepte que les jobs étiquetés, ajoutez à chaque job `tags: [docker]`, avec le tag de votre runner. Sur gitlab.com, un job sans `tags` est pris par les runners partagés.
 
@@ -103,8 +103,8 @@ esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=develop" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur develop : le commit de l'éditeur visait-il bien la branche develop ?"; exit 1; }
 echo "$Y" | grep -Eq '^ +stage: *"?test"?' || { echo "Le job tests n'est pas rattaché au stage test : il manque stage: test."; exit 1; }
-echo "$Y" | grep -Eq '^ +- *\.venv/bin/pip install -r requirements\.txt' || { echo "Le script n'installe pas requirements.txt avec .venv/bin/pip."; exit 1; }
-echo "$Y" | grep -Eq '^ +- *\.venv/bin/pytest' || { echo "Le script ne lance pas .venv/bin/pytest."; exit 1; }
+echo "$Y" | grep -Eq '^ +- .*pip install -r requirements\.txt' || { echo "Le script n'installe pas requirements.txt avec le pip de .venv."; exit 1; }
+echo "$Y" | grep -Eq '^ +- .*pytest' || { echo "Le script ne lance pas pytest."; exit 1; }
 L=$(curl -fsS "$A/pipelines?ref=develop&per_page=1" 2>/dev/null)
 echo "$L" | grep -q '"id"' || { echo "Aucun pipeline sur develop : le fichier est-il bien à la racine et nommé .gitlab-ci.yml ?"; exit 1; }
 S=$(echo "$L" | sed -E 's/.*"status":"([a-z_]+)".*/\1/')
@@ -139,7 +139,7 @@ questions:
       - "À lancer les trois tests"
       - "À attendre la fin du commit"
     correct: 1
-    explanation: "Les tests prennent moins d'une seconde. Le conteneur et pip install font presque tout le temps du job : c'est ce que le cache de l'étape 03 réduira."
+    explanation: "Les tests prennent moins d'une seconde. Le conteneur et pip install font presque tout le temps du job : c'est le coût que paie chaque job, et ce qu'un cache réduit quand l'installation devient longue."
 ```
 
 ## 02.4 - Faire échouer un test

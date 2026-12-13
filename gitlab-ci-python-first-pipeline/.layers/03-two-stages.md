@@ -3,7 +3,7 @@ title: "03 - Deux stages et un cache"
 description: "Séparer l'installation et les tests en deux stages, constater que le second job ne trouve pas l'environnement du premier, le partager par un cache, puis fusionner develop dans main par une merge request qui affiche le pipeline et ferme l'issue #2."
 ---
 
-Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quelle étape casse. Le pipeline sera rouge entre 03.1 et 03.2 : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
+Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2 : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
 
 ## 03.1 - Séparer l'installation et les tests en deux stages
 
@@ -195,13 +195,13 @@ echo "$J" | grep -q '"name":"build-app"' && echo "$J" | grep -q '"name":"unit-te
 echo "Deux stages, et un pipeline vert grâce au cache."
 ```
 
-> ⚖️ Le découpage a un coût : deux conteneurs au lieu d'un, plus l'archivage du cache. Sur trois tests, le pipeline est plus lent qu'à l'étape 02 ; il paie quand l'installation est longue et les jobs nombreux. Ce cache sans clé est aussi naïf : il sert le même `.venv/` quelles que soient les dépendances. Le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) lui donne une clé et le compare à un **artefact**.
+> ⚖️ Le découpage a un coût : deux conteneurs au lieu d'un, plus l'archivage du cache. Sur trois tests, le pipeline est plus lent qu'à l'étape 02 ; il paie quand l'installation est longue et les jobs nombreux. GitLab ne garantit pas non plus qu'un cache soit restauré : un job qui en dépend peut échouer sans lui. Ce cache sans clé est enfin naïf : il sert le même `.venv/` quelles que soient les dépendances. Le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) lui donne une clé, le compare à un **artefact** et montre comment ne pas en dépendre.
 
 ## 03.3 - Voir le pipeline dans la merge request
 
 <!-- goal: observe -->
 
-Fusionnez `develop` dans `main` par une merge request, comme au lab précédent : source `develop`, cible `main`, titre `Tester automatiquement à chaque push`, description `Closes #2` (ou le numéro de votre issue), puis **Create merge request**.
+Fusionnez `develop` dans `main` par une merge request, comme au lab précédent : source `develop`, cible `main`, titre `Tester automatiquement à chaque push`, description `Closes #2` (ou le numéro de votre issue). Dans **Merge options**, décochez **Delete source branch when merge request is accepted** : `develop` sert encore aux labs suivants. Puis **Create merge request**.
 
 🧪 La page de la merge request affiche maintenant un encadré de pipeline : celui du dernier commit de `develop`, avec son statut. Cliquez sur **Merge**, puis ouvrez **Build > Pipelines** : la fusion a lancé un pipeline sur `main`.
 
