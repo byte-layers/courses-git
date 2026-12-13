@@ -130,6 +130,8 @@ Ouvrez **Plan > Work items** (**Plan > Issues** puis **New issue** sur d'ancienn
 | #1 | `Retrouver l'IPv4 d'une adresse IPv6 mappée` | Le script sait écrire une IPv4 en IPv6 ; il doit aussi faire le chemin inverse. |
 | #2 | `Tester automatiquement à chaque push` | Les tests doivent tourner à chaque git push, sans qu'on pense à les lancer. |
 
+Sur un projet neuf, GitLab leur donne les numéros #1 et #2. Si le projet avait déjà des issues, les vôtres reçoivent les numéros suivants : notez-les, les merge requests les citeront.
+
 L'étape 03 ferme la première ; le lab suivant, [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
 
 En images, de **Work items** aux deux issues ouvertes :
@@ -153,9 +155,8 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-I1=$(curl -fsS "$A/issues/1" 2>/dev/null) || { echo "L'issue #1 n'existe pas, ou les issues ne sont pas visibles sans connexion."; exit 1; }
-I2=$(curl -fsS "$A/issues/2" 2>/dev/null) || { echo "L'issue #2 n'existe pas encore."; exit 1; }
-echo "$I1" | grep -qi '"title":"[^"]*IPv4' || { echo "L'issue #1 doit parler de retrouver l'IPv4 : vérifiez l'ordre de création."; exit 1; }
-echo "$I2" | grep -qi '"title":"[^"]*push' || { echo "L'issue #2 doit parler des tests à chaque push."; exit 1; }
-echo "Les issues #1 et #2 sont en place."
+curl -fsS "$A/issues" >/dev/null 2>&1 || { echo "Les issues du projet ne sont pas visibles sans connexion : le projet est-il public ?"; exit 1; }
+curl -fsS "$A/issues?in=title&search=IPv4" 2>/dev/null | grep -q '"iid"' || { echo "Aucune issue dont le titre parle de retrouver l'IPv4."; exit 1; }
+curl -fsS "$A/issues?in=title&search=push" 2>/dev/null | grep -q '"iid"' || { echo "Aucune issue dont le titre parle des tests à chaque push."; exit 1; }
+echo "Les deux issues sont en place."
 ```

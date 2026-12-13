@@ -129,7 +129,7 @@ Ouvrez **Code > Merge requests**, puis **Create merge request** (**New merge req
 
 1. **Source branch** : `develop`, la branche qui apporte les changements ; **Target branch** : `main`, celle qui les reçoit. Cliquez sur **Compare branches and continue**.
 2. **Title** : `Retrouver l'IPv4 d'une adresse mappée`.
-3. **Description** : `Closes #1`. Ce mot-clé suivi d'un numéro fermera l'issue #1 au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
+3. **Description** : `Closes #1`, ou le numéro de votre issue IPv4 s'il est différent. Ce mot-clé suivi d'un numéro fermera l'issue au moment où la merge request sera fusionnée dans `main`, la branche par défaut.
 4. Dans **Merge options**, il n'y a pas de case **Delete source branch** : `develop` est protégée depuis 03.2, et GitLab ne supprime pas une branche source protégée.
 5. Cliquez sur **Create merge request**.
 
@@ -176,9 +176,9 @@ esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 curl -fsS "$A/merge_requests?state=merged&source_branch=develop&target_branch=main" 2>/dev/null | grep -q '"iid"' || { echo "Aucune merge request de develop vers main n'est fusionnée."; exit 1; }
 curl -fsS "$A/repository/files/ipconvert.py/raw?ref=main" 2>/dev/null | grep -q 'def to_ipv4' || { echo "main n'a pas encore to_ipv4."; exit 1; }
-curl -fsS "$A/issues/1" 2>/dev/null | grep -q '"state":"closed"' || { echo "L'issue #1 est encore ouverte : la description de la merge request contenait-elle Closes #1 ?"; exit 1; }
+curl -fsS "$A/issues?in=title&search=IPv4&state=closed" 2>/dev/null | grep -q '"iid"' || { echo "L'issue IPv4 est encore ouverte : la description de la merge request contenait-elle Closes suivi de son numéro ?"; exit 1; }
 curl -fsS "$A/repository/branches/develop" >/dev/null 2>&1 || { echo "develop a été supprimée à la fusion : republiez-la depuis votre clone (git switch develop && git push)."; exit 1; }
-echo "develop est fusionnée dans main, l'issue #1 est fermée, et develop existe toujours."
+echo "develop est fusionnée dans main, l'issue IPv4 est fermée, et develop existe toujours."
 ```
 
 > ⚖️ En tant que membre du projet avec les droits **Owner**, vous avez le droit de pousser sur `main`. Vous auriez donc pu fusionner en local, puis pousser `main` à jour ; ces commandes sont à lire, pas à lancer :
