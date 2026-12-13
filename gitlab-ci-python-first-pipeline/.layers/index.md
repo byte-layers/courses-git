@@ -14,17 +14,19 @@ options:
   allowManualProgress: false
   autoCompleteOnNext: unverifiable
 contract:
-  goal: "Écrire un premier .gitlab-ci.yml qui installe les dépendances Python avec pip et lance les tests pytest à chaque push, puis le découper en deux stages qui partagent l'environnement par un cache."
-  goal_verbs: [configure, test, observe]
+  goal: "Lancer un premier pipeline GitLab CI sur un projet Python à partir d'un .gitlab-ci.yml donné, lire ce qu'il fait et le faire échouer exprès, puis le faire évoluer en deux stages reliés par un cache et un troisième qui livre une archive en artefact."
+  goal_verbs: [run, observe, configure]
   level: beginner
-  profile: [learner, professional]
-  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou la page de rattrapage liée à la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
-  subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
+  profile: learner
+  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou la page de rattrapage", "Git : clone, commit, push", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
+  subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", pytest, cache, paths, artifacts, expire_in, merge request]
   scaffold: kit
-  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le code de l'outil et ses tests sont donnés, l'apprenant crée le projet et écrit le pipeline à partir de # TODO ; il ne lit le Python que pour comprendre ce que les jobs lancent."
+  scaffold_reason: "Le sujet est la CI GitLab : le code d'ipconvert, ses tests et chaque version du pipeline sont donnés dans le kit ; l'apprenant les lance, les casse exprès et lit ce que fait GitLab."
+  exercise: given
+  exercise_reason: "Pour ce public, écrire du YAML ligne à ligne apprend la syntaxe plus que la CI ; ce qui se retient, c'est la cause et l'effet : chaque partie fait prédire, lancer, observer et expliquer, avec une question d'observation notée, et un seul geste de modification (le contenu de l'archive)."
   delivery: platform
   validated_by: boris
-  validated_on: 2026-12-08
+  validated_on: 2026-12-13
 ---
 
 Le script `ipconvert` a ses tests, mais personne ne les lance : il faut y penser, avoir le bon Python, les bonnes dépendances. Dans ce lab, vous confiez ce travail à GitLab. Un fichier `.gitlab-ci.yml` à la racine du projet décrit un **pipeline** ; à chaque `git push`, GitLab le lance sur un **runner**, une machine qui exécute les commandes, et affiche le résultat dans le projet et dans les merge requests. C'est ce qui ferme l'issue #2, « Tester automatiquement à chaque push ».
