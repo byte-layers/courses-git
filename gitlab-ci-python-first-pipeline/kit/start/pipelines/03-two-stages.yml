@@ -1,8 +1,4 @@
-image: python:3.13-slim
-
-cache:
-  paths:
-    - .venv/
+image: python:3.13-slim      # en haut du fichier : vaut pour tous les jobs
 
 stages:
   - build

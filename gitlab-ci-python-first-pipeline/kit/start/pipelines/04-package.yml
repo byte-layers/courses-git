@@ -1,0 +1,30 @@
+image: python:3.13-slim
+
+cache:
+  paths:
+    - .venv/
+
+stages:
+  - build
+  - test
+  - package                  # après test : on n'archive que du code testé
+
+build-app:
+  stage: build
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  script:
+    - .venv/bin/pytest
+
+package-job:
+  stage: package
+  script:
+    - tar czf ipconvert.tar.gz ipconvert.py requirements.txt
+  artifacts:                 # gardé par GitLab, téléchargeable
+    paths:
+      - ipconvert.tar.gz
+    expire_in: 1 week        # supprimé au bout d'une semaine

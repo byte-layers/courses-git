@@ -1,0 +1,10 @@
+stages:          # la liste ordonnée des stages ; un seul ici
+  - test
+
+tests:           # un job : son nom est libre
+  stage: test                # le stage du job
+  image: python:3.13-slim    # le conteneur du job : Python 3.13 et pip
+  script:                    # les commandes, l'une après l'autre
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/pytest
