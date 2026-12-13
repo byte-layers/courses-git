@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-build-image v1 : construire l'image Docker d'une app Node, la pousser au registre, la scanner — 2026-12-13
+
+Lab clé en main (`exercise: given`, contrat validé par Boris le 2026-12-13), variante JS (calculatrice) des labs GitLab CI de GitOps J1. Le pipeline donné construit l'image avec BuildKit rootless, la pousse dans le Container Registry du projet sous le SHA du commit (seule valeur à trouver) et la scanne avec Trivy (image et Dockerfile). Sept expériences cassent exprès chaque maillon : `docker build` sans démon, construction sans poussée, poussée sans identifiants, image lancée en local, tags qui s'accumulent, image de base ancienne (le tag vulnérable reste au registre après le revert), Dockerfile sans `USER`. Rejoué en entier sur gitlab.com (runner local privilégié, les runners partagés étant coupés sur le groupe de test) ; relectures notées 63 puis 77,2.
+
 ## gitlab-ci-python-first-pipeline v3 : écrire le pipeline dans GitLab — 2026-12-08
 
 Retours de Boris : la lecture des commandes et de l'image passe de 01.2 à 02.1 « Rappels sur le fonctionnement du pipeline » ; 02.2 fait écrire `.gitlab-ci.yml` dans l'éditeur de pipeline de GitLab (ouvert sur `develop`, modèle d'exemple effacé), puis `git pull` ; l'édition locale devient une remarque ⚖️. Squelette plus fourni : stage, job, image et première commande donnés, `stage` et deux commandes à écrire. Contrôle de 02.2 durci (il acceptait le squelette tel quel). Changement de geste : étapes 02 et 03 rejouées, relecture des parties modifiées (pas de note globale).

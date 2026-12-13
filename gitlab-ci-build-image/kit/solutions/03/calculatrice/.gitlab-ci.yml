@@ -1,0 +1,100 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages:
+  - build
+  - test
+  - image
+  - package
+  - livraison
+
+default:
+  image: node:24-bookworm-slim
+  interruptible: true
+
+.npm:
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - .npm/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline --ignore-scripts
+
+build-app:
+  extends: .npm
+  stage: build
+  cache:
+    policy: pull-push
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+lint:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm run lint
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        paths:
+          - "**/*.js"
+        compare_to: refs/heads/main
+
+unit-tests:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm test
+
+build-image:
+  stage: image
+  needs: [unit-tests]
+  image:
+    name: moby/buildkit:v0.35.1-rootless@sha256:7d02292556e66feea6d2d89b7ec143503b57e4f59a4efc6b7ece8547e4d3e5be
+    entrypoint: [""]           # sinon l'image lance son démon et le job attend
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox   # rootless : pas de bac à sable par processus
+    IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+  before_script:
+    - mkdir -p ~/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_JOB_TOKEN\"}}}" > ~/.docker/config.json
+  script:
+    - buildctl-daemonless.sh build
+        --frontend dockerfile.v0
+        --local context=.
+        --local dockerfile=.
+        --output type=image,name=$IMAGE,push=true
+
+package:
+  stage: package
+  needs: [build-app, unit-tests]
+  script:
+    - tar czf calculatrice.tar.gz dist/
+  artifacts:
+    paths:
+      - calculatrice.tar.gz
+    expire_in: 1 day
+
+livrer:
+  stage: livraison
+  script:
+    - echo "Livraison de calculatrice.tar.gz"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
