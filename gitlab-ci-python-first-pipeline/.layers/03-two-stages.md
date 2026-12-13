@@ -3,7 +3,7 @@ title: "03 - Deux stages et un cache"
 description: "Séparer l'installation et les tests en deux stages, constater que le second job ne trouve pas l'environnement du premier, le partager par un cache, puis fusionner develop dans main par une merge request qui affiche le pipeline et ferme l'issue #2."
 ---
 
-Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2, puis pendant une expérience de 03.2 : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
+Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2, et pendant plusieurs expériences : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
 
 ## 03.1 - Séparer l'installation et les tests en deux stages
 
@@ -120,6 +120,32 @@ echo "$J" | grep -qE '"status":"(running|pending|created)"' && { echo "Le pipeli
 echo "Le pipeline a deux stages. Si unit-test-job est rouge, c'est attendu : passez à 03.2."
 ```
 
+🧪 **Inverser l'ordre des stages.** Dans `.gitlab-ci.yml`, écrivez `test` avant `build` dans la liste `stages`, puis publiez :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Inverse les stages" && git push
+```
+
+La colonne `test` passe maintenant en premier : `unit-test-job` démarre seul et échoue avant toute installation, et `build-app` ne démarre pas du tout (**skipped**). L'ordre des jobs vient de la liste `stages`, pas de leur place dans le fichier, et un stage en échec arrête les suivants. Annulez-le par un commit inverse :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit HEAD && git push
+```
+
+🧪 **Laisser échouer un job sans bloquer.** Le pipeline est rouge à cause de `unit-test-job`. Ajoutez à ce job la clé `allow_failure: true`, au même niveau que `stage` et `script`, puis publiez :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Laisse échouer unit-test-job" && git push
+```
+
+Le job reste en échec, mais il s'affiche en orange avec un point d'exclamation, et le pipeline passe au vert avec un avertissement (**passed with warnings**). Une merge request ne verrait plus rien de bloquant : `allow_failure` sert à un contrôle qui prévient sans arrêter, jamais aux tests qui doivent bloquer la fusion. Annulez ce commit :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit HEAD && git push
+```
+
+📖 [GitLab : `allow_failure`](https://docs.gitlab.com/ci/yaml/#allow_failure)
+
 🧪 **Ranger `image` sous `default:`.** Dans `.gitlab-ci.yml`, remplacez la ligne `image: python:3.13-slim` par une section `default:` qui la contient, indentée de deux espaces. Publiez, puis comparez le nouveau pipeline au précédent :
 
 ```exec
@@ -192,6 +218,7 @@ A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=develop" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur develop."; exit 1; }
 echo "$Y" | grep -A3 -E '^ *cache:' | grep -q '\.venv/' || { echo "Le fichier n'a pas de cache sur .venv/ : cache, puis paths (en haut du fichier, ou sous default:)."; exit 1; }
 echo "$Y" | sed -n '/^unit-test-job:/,/^$/p' | grep -q 'pip install' && { echo "unit-test-job réinstalle les dépendances : c'est le cache qui doit lui apporter .venv/."; exit 1; }
+echo "$Y" | grep -q 'allow_failure' && { echo "unit-test-job a encore allow_failure : annulez le commit « Laisse échouer unit-test-job » (git revert)."; exit 1; }
 L=$(curl -fsS "$A/pipelines?ref=develop&per_page=1" 2>/dev/null)
 ID=$(echo "$L" | sed -E 's/^\[\{"id":([0-9]+).*/\1/')
 S=$(echo "$L" | sed -E 's/.*"status":"([a-z_]+)".*/\1/')
@@ -257,12 +284,6 @@ case "$S" in
   failed) echo "Le pipeline de main a échoué : lisez le log du job en rouge."; exit 1 ;;
   *) echo "Le pipeline de main est encore « $S » : relancez la vérification dans une minute."; exit 1 ;;
 esac
-```
-
-Mettez votre clone à jour : la fusion a eu lieu sur GitLab, `main` doit la récupérer.
-
-```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git switch develop
 ```
 
 ## Récapitulatif

@@ -142,6 +142,14 @@ questions:
     explanation: "Les tests prennent moins d'une seconde. Le conteneur et pip install font presque tout le temps du job : c'est le coût que paie chaque job, et ce qu'un cache réduit quand l'installation devient longue."
 ```
 
+🧪 **Changer d'image.** Dans `.gitlab-ci.yml`, dans votre clone, remplacez `python:3.13-slim` par `python:3.12-slim`, puis publiez :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Essaie python:3.12-slim" && git push
+```
+
+Dans le log du nouveau job, la ligne `Using docker image … for python:3.12-slim` a changé, et l'en-tête de pytest affiche `platform linux -- Python 3.12…`. L'image est tout l'environnement du job : changer une ligne du pipeline change la version de Python des tests, sans rien installer nulle part. Gardez cette version : l'étape 03 réécrit le fichier.
+
 ## 02.4 - Faire échouer un test
 
 <!-- goal: test, observe -->
