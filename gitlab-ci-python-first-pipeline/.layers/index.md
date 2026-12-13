@@ -19,7 +19,7 @@ contract:
   level: beginner
   profile: [learner, professional]
   knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou les commandes du pli « Récupérer le projet » de la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
-  subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
+  subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths, allow_failure]
   scaffold: kit
   scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le projet et son code viennent du lab gitlab-python-project-setup ; l'apprenant écrit le pipeline à partir de # TODO, et ne lit le Python que pour comprendre ce que les jobs lancent."
   source: "gitops-lab-2606, J1-GITLAB/J1-1-FIRST-PIPELINE.md (chapitre confié par Boris, déjà joué en formation)"
