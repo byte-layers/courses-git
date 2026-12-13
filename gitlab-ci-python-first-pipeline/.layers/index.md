@@ -18,7 +18,7 @@ contract:
   goal_verbs: [configure, test, observe]
   level: beginner
   profile: [learner, professional]
-  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou la page de rattrapage liée à la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
+  knows: ["le projet ipconvert du lab gitlab-python-project-setup, ou les commandes du pli « Récupérer le projet » de la première étape", "ce qu'est un pipeline (ci-cd-why)", "ce qu'est un runner (gitlab-runner)"]
   subject: [.gitlab-ci.yml, Pipeline editor, stages, job, image, script, runner partagé, tags, pipeline, "Build > Pipelines", log de job, venv, "pip install -r", requirements.txt, pytest, cache, paths]
   scaffold: kit
   scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le projet et son code viennent du lab gitlab-python-project-setup ; l'apprenant écrit le pipeline à partir de # TODO, et ne lit le Python que pour comprendre ce que les jobs lancent."
@@ -40,6 +40,6 @@ Ce lab le fait avec **GitLab CI** sur `ipconvert`, le petit script Python du lab
 | 02 | Écrire un pipeline d'un seul job, lire son log, faire échouer un test |
 | 03 | Le découper en deux stages reliés par un cache, puis fusionner dans `main` |
 
-**Niveau** : vous avez fait le lab précédent, ou vous suivez la page de rattrapage (lien à l'étape 01). Pour le principe d'un pipeline et d'un runner : [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python.
+**Niveau** : vous avez fait le lab précédent, ou vous dépliez « Récupérer le projet » à l'étape 01. Pour le principe d'un pipeline et d'un runner : [CI/CD : automatiser les tests et la livraison](https://byte-layers.com/fr/bits/ci-cd-why) et [Les runners : qui exécute vos pipelines](https://byte-layers.com/fr/bits/gitlab-runner). Vous n'écrivez pas de Python.
 
 **Ce qu'il faut** : le compte GitLab et le clone du lab précédent (`~/byte-layers/git/ci-python/ipconvert`), Git et `curl`. Sur gitlab.com, les **runners partagés** exécutent les jobs : rien à installer. Si un job vous demande de valider votre compte, suivez le lien affiché (numéro de téléphone ou carte bancaire, non débitée). **Sous Windows**, utilisez le terminal **Git Bash**.

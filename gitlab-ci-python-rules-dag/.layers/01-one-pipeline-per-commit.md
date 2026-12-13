@@ -7,13 +7,140 @@ GitLab connaît plusieurs sortes de pipelines. Un **pipeline de branche** part d
 
 ## 01.1 - Ouvrir la branche et sa merge request
 
+<details>
+<summary>Vous arrivez sans le lab précédent ? **Récupérer le projet**</summary>
+
+Ces commandes recréent le projet `ipconvert` dans l'état où le lab précédent le laisse.
+
+Créez sur GitLab un projet **public** nommé `ipconvert`, avec **Initialize repository with a README** coché, et une
+issue intitulée `Tester automatiquement à chaque push`.
+
+Créez le dossier de travail :
+
+```exec
+mkdir -p ~/byte-layers/git/ci-python
+```
+
+Enregistrez l'adresse de clonage du projet (bouton **Code**) : copiez cette ligne dans un terminal en remplaçant l'exemple par votre adresse. Les vérifications des labs lisent ce fichier.
+
+```bash
+echo 'git@gitlab.com:ci-python-demo/ipconvert.git' > ~/byte-layers/git/ci-python/url
+```
+
+Clonez le projet dans le dossier de travail :
+
+```exec
+cd ~/byte-layers/git/ci-python && git clone "$(cat url)" ipconvert
+```
+
+> 🔍 **Comprendre la commande** : `$(cat url)` est remplacé, avant que `git clone` ne s'exécute, par le contenu du fichier `url`, l'adresse que vous venez d'enregistrer.
+
+Écrivez `ipconvert.py`, le convertisseur que les tests vérifient :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat > ipconvert.py <<'EOF'
+"""Petit convertisseur d'adresses IP, pour l'exemple."""
+import ipaddress
+
+
+def to_ipv6(ipv4):
+    """192.168.1.10 -> ::ffff:192.168.1.10 (IPv4 notée en IPv6)"""
+    return str(ipaddress.IPv6Address(f"::ffff:{ipaddress.IPv4Address(ipv4)}"))
+
+
+def to_ipv4(ipv6):
+    """::ffff:192.168.1.10 -> 192.168.1.10"""
+    return str(ipaddress.IPv6Address(ipv6).ipv4_mapped)
+EOF
+```
+
+> 🔍 **Comprendre la commande** : `cat > ipconvert.py <<'EOF'` écrit dans `ipconvert.py` toutes les lignes qui suivent, jusqu'à la ligne `EOF`. Les guillemets autour de `EOF` empêchent le shell d'interpréter le contenu. Les deux commandes suivantes écrivent leurs fichiers de la même façon.
+
+Écrivez `test_ipconvert.py`, les trois tests que lance `pytest` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat > test_ipconvert.py <<'EOF'
+import pytest
+
+import ipconvert
+
+
+def test_to_ipv6():
+    assert ipconvert.to_ipv6("192.168.1.10") == "::ffff:192.168.1.10"
+
+
+def test_refuse_une_adresse_invalide():
+    with pytest.raises(ValueError):
+        ipconvert.to_ipv6("999.1.1.1")
+
+
+def test_to_ipv4():
+    assert ipconvert.to_ipv4("::ffff:192.168.1.10") == "192.168.1.10"
+EOF
+```
+
+Écrivez `requirements.txt`, la seule dépendance du projet, `pytest` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && echo 'pytest==9.0.3' > requirements.txt
+```
+
+Écrivez `.gitignore`, pour que l'environnement virtuel et les caches ne soient pas versionnés :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && printf '.venv/\n__pycache__/\n.pytest_cache/\nnotes.txt\n' > .gitignore
+```
+
+Publiez ces quatre fichiers sur `main`, en un commit :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
+```
+
+Créez `develop` à partir de `main` (`git switch -c`), puis publiez-la sur GitLab (`git push -u`) :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch -c develop && git push -u origin develop
+```
+
+Puis posez sur `develop` le pipeline obtenu à la fin du lab 2 :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
+cat > .gitlab-ci.yml <<'EOF'
+image: python:3.13-slim
+
+cache:
+  paths:
+    - .venv/
+
+stages:
+  - build
+  - test
+
+build-app:
+  stage: build
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  script:
+    - .venv/bin/pytest
+EOF
+git add .gitlab-ci.yml && git commit -m "Pipeline en deux stages avec cache" && git push
+```
+
+Lancez ensuite la commande ci-dessous.
+
+</details>
+
 Partez de `develop` à jour, créez la branche `feat/rules` et publiez-la :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && git switch -c feat/rules && git push -u origin feat/rules
 ```
-
-**Rattrapage**, si vous arrivez sans le lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-3), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez ensuite une merge request de `feat/rules` vers **`develop`** : **Code > Merge requests**, **New merge request**, source `feat/rules`, cible `develop`, titre `Décider quand les jobs tournent`, puis **Create merge request**. Attention à la cible : GitLab propose `main`, la branche par défaut.
 

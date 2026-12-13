@@ -7,6 +7,115 @@ Le cache du lab [GitLab CI : lancer les tests d'un projet Python à chaque push]
 
 ## 01.1 - Ouvrir la branche et sa merge request
 
+<details>
+<summary>Vous arrivez sans le lab précédent ? **Récupérer le projet**</summary>
+
+Ces commandes recréent le projet `ipconvert` dans l'état où le lab précédent le laisse.
+
+Créez sur GitLab un projet **public** nommé `ipconvert`, avec **Initialize repository with a README** coché, et une
+issue intitulée `Tester automatiquement à chaque push`.
+
+Créez le dossier de travail :
+
+```exec
+mkdir -p ~/byte-layers/git/ci-python
+```
+
+Enregistrez l'adresse de clonage du projet (bouton **Code**) : copiez cette ligne dans un terminal en remplaçant l'exemple par votre adresse. Les vérifications des labs lisent ce fichier.
+
+```bash
+echo 'git@gitlab.com:ci-python-demo/ipconvert.git' > ~/byte-layers/git/ci-python/url
+```
+
+Clonez le projet dans le dossier de travail :
+
+```exec
+cd ~/byte-layers/git/ci-python && git clone "$(cat url)" ipconvert
+```
+
+> 🔍 **Comprendre la commande** : `$(cat url)` est remplacé, avant que `git clone` ne s'exécute, par le contenu du fichier `url`, l'adresse que vous venez d'enregistrer.
+
+Écrivez `ipconvert.py`, le convertisseur que les tests vérifient :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat > ipconvert.py <<'EOF'
+"""Petit convertisseur d'adresses IP, pour l'exemple."""
+import ipaddress
+
+
+def to_ipv6(ipv4):
+    """192.168.1.10 -> ::ffff:192.168.1.10 (IPv4 notée en IPv6)"""
+    return str(ipaddress.IPv6Address(f"::ffff:{ipaddress.IPv4Address(ipv4)}"))
+
+
+def to_ipv4(ipv6):
+    """::ffff:192.168.1.10 -> 192.168.1.10"""
+    return str(ipaddress.IPv6Address(ipv6).ipv4_mapped)
+EOF
+```
+
+> 🔍 **Comprendre la commande** : `cat > ipconvert.py <<'EOF'` écrit dans `ipconvert.py` toutes les lignes qui suivent, jusqu'à la ligne `EOF`. Les guillemets autour de `EOF` empêchent le shell d'interpréter le contenu. Les deux commandes suivantes écrivent leurs fichiers de la même façon.
+
+Écrivez `test_ipconvert.py`, les trois tests que lance `pytest` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && cat > test_ipconvert.py <<'EOF'
+import pytest
+
+import ipconvert
+
+
+def test_to_ipv6():
+    assert ipconvert.to_ipv6("192.168.1.10") == "::ffff:192.168.1.10"
+
+
+def test_refuse_une_adresse_invalide():
+    with pytest.raises(ValueError):
+        ipconvert.to_ipv6("999.1.1.1")
+
+
+def test_to_ipv4():
+    assert ipconvert.to_ipv4("::ffff:192.168.1.10") == "192.168.1.10"
+EOF
+```
+
+Écrivez `requirements.txt`, la seule dépendance du projet, `pytest` :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && echo 'pytest==9.0.3' > requirements.txt
+```
+
+Écrivez `.gitignore`, pour que l'environnement virtuel et les caches ne soient pas versionnés :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && printf '.venv/\n__pycache__/\n.pytest_cache/\nnotes.txt\n' > .gitignore
+```
+
+Publiez ces quatre fichiers sur `main`, en un commit :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git add . && git commit -m "Ajoute le convertisseur et ses tests" && git push
+```
+
+Créez `develop` à partir de `main` (`git switch -c`), puis publiez-la sur GitLab (`git push -u`) :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch -c develop && git push -u origin develop
+```
+
+Puis posez sur `develop` le pipeline obtenu à la fin du lab 3, tiré du dépôt du cours :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
+curl -fsSL https://raw.githubusercontent.com/byte-layers/courses-git/main/gitlab-ci-python-rules-dag/kit/solutions/03/.gitlab-ci.yml -o .gitlab-ci.yml
+echo 'FROM python:3.13-slim' > Dockerfile
+git add . && git commit -m "Pipeline : règles et DAG" && git push
+```
+
+Lancez ensuite la commande ci-dessous.
+
+</details>
+
 Partez de `develop` à jour, créez `feat/cache`, et retirez les attentes de 20 secondes du lab précédent, qui ne servaient qu'à la mesure :
 
 ```exec
@@ -14,8 +123,6 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch develop && git pull && gi
 ```
 
 `sed -i.bak '/sleep 20/d'` supprime du fichier chaque ligne qui contient `sleep 20` ; `.bak` est la copie de sécurité qu'exige `sed` sous macOS, effacée aussitôt.
-
-**Rattrapage**, si vous arrivez sans le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) : recréez son état avec la [page de rattrapage](https://github.com/byte-layers/courses-git/blob/main/stacks/gitlab-ci-python/RATTRAPAGE.md#lab-4), qui s'ouvre dans un nouvel onglet, puis lancez la commande ci-dessus.
 
 Ouvrez une merge request de `feat/cache` vers **`develop`**, titre `Cache à clé et factorisation`.
 
