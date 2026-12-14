@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-python-first-pipeline v4 : projet donné, expériences et observation — 2026-12-14
+
+Contrat validé par Boris le 2026-12-13 (profil professional, modèle J1-1 du lab gitops adapté, `allow_failure` dans le sujet). Le rattrapage devient un pli « Récupérer le projet » dans 01.1 (bloc `<details>`, layers-platform#326), qui recrée le projet et protège `develop`. Huit expériences 🧪 avec questions d'observation : lire le log, changer d'image, faire échouer un test, deux stages sans cache, inverser les stages, `allow_failure`, `image` sous `default:`, cache sur un seul job. Schéma du cache et cinq captures prises au rejeu. Relecture notée regard neuf 80/100 (grille v9), corrections appliquées, puis relecture des parties modifiées. Rejeu complet sur gitlab.com le 2026-12-14 (pli compris, 30 blocs et contrôles verts, runners partagés), qui a corrigé six libellés ou sorties. Les labs 3 à 5 ont le même pli sur `main`, sans nouvelle version : leurs v2 restent publiées, avec `RATTRAPAGE.md`.
+
 ## gitlab-ci-python-first-pipeline v3 : écrire le pipeline dans GitLab — 2026-12-08
 
 Retours de Boris : la lecture des commandes et de l'image passe de 01.2 à 02.1 « Rappels sur le fonctionnement du pipeline » ; 02.2 fait écrire `.gitlab-ci.yml` dans l'éditeur de pipeline de GitLab (ouvert sur `develop`, modèle d'exemple effacé), puis `git pull` ; l'édition locale devient une remarque ⚖️. Squelette plus fourni : stage, job, image et première commande donnés, `stage` et deux commandes à écrire. Contrôle de 02.2 durci (il acceptait le squelette tel quel). Changement de geste : étapes 02 et 03 rejouées, relecture des parties modifiées (pas de note globale).
