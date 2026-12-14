@@ -24,7 +24,7 @@ contract:
   scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le projet et son code viennent du lab gitlab-python-project-setup ; l'apprenant écrit le pipeline à partir de # TODO, et ne lit le Python que pour comprendre ce que les jobs lancent."
   source: "gitops-lab-2606, J1-GITLAB/J1-1-FIRST-PIPELINE.md (chapitre confié par Boris, déjà joué en formation)"
   source_use: adapt
-  source_reason: "Python et ipconvert au lieu de JavaScript ; projet créé au lab précédent ; pipeline écrit sur develop ; trois expériences ajoutées (lire le log, un test en échec, l'échec sans cache) ; phase 2 à écrire (règles : guidage qui décroît, profil professional) ; merge request finale en support, seule l'observation du pipeline dans la MR est nouvelle"
+  source_reason: "Python et ipconvert au lieu de JavaScript ; projet créé au lab précédent ; pipeline écrit sur develop ; huit expériences ajoutées (lire le log, un test en échec, l'échec sans cache ; puis, à la demande de Boris, changer d'image, inverser les stages, allow_failure, image sous default, cache sur un seul job) ; phase 2 à écrire (règles : guidage qui décroît, profil professional) ; merge request finale en support, seule l'observation du pipeline dans la MR est nouvelle"
   delivery: platform
   validated_by: boris
   validated_on: 2026-12-13

@@ -3,7 +3,11 @@ title: "03 - Deux stages et un cache"
 description: "Séparer l'installation et les tests en deux stages, constater que le second job ne trouve pas l'environnement du premier, le partager par un cache, puis fusionner develop dans main par une merge request qui affiche le pipeline et ferme l'issue #2."
 ---
 
-Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse. Le pipeline sera rouge entre 03.1 et 03.2, et pendant plusieurs expériences : c'est voulu. L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
+Avec un seul job, il faut ouvrir le log pour savoir si c'est l'installation ou les tests qui ont cassé. On les sépare en deux stages, `build` puis `test` : la vue du pipeline montre d'un coup d'œil quel stage casse.
+
+Chaque expérience de cette étape est un commit et un push, et souvent un `git revert` pour revenir en arrière : Git sert de banc d'essai. Le pipeline sera rouge entre 03.1 et 03.2, et pendant plusieurs expériences : c'est voulu.
+
+L'aide diminue : en 03.1, la structure du fichier ; en 03.2, une seule consigne.
 
 ## 03.1 - Séparer l'installation et les tests en deux stages
 
@@ -79,9 +83,13 @@ cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Sépare installation
 
 🧪 La vue a deux colonnes. `build-app` passe au vert, puis `unit-test-job` échoue :
 
+![La vue du pipeline : la colonne build avec build-app en vert, la colonne test avec unit-test-job en rouge](assets/03-1-two-stages.webp)
+
+Le log de `unit-test-job` se termine ainsi (le numéro de ligne peut différer) :
+
 ```text
 $ .venv/bin/pytest
-/usr/bin/bash: line 177: .venv/bin/pytest: No such file or directory
+/usr/bin/bash: line 182: .venv/bin/pytest: No such file or directory
 ERROR: Job failed: exit code 127
 ```
 
@@ -92,10 +100,10 @@ showNotice: false
 questions:
   - prompt: "Pourquoi unit-test-job ne trouve-t-il pas .venv/ ?"
     answers:
-      - "Chaque job démarre dans un conteneur neuf, avec le code du commit et rien d'autre"
       - "build-app a échoué sans le dire"
       - "pytest n'est pas dans requirements.txt"
-    correct: 1
+      - "Chaque job démarre dans un conteneur neuf, avec le code du commit et rien d'autre"
+    correct: 3
     explanation: "Le dossier .venv/ a disparu avec le conteneur de build-app. Le code 127 veut dire « commande introuvable ». Réinstaller dans chaque job annulerait le découpage : il faut transmettre .venv/ d'un job à l'autre."
 ```
 
@@ -138,7 +146,11 @@ cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit HEAD && git pus
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Laisse échouer unit-test-job" && git push
 ```
 
-Le job reste en échec, mais il s'affiche en orange avec un point d'exclamation, et le pipeline passe au vert avec un avertissement (**passed with warnings**). Une merge request ne verrait plus rien de bloquant : `allow_failure` sert à un contrôle qui prévient sans arrêter, jamais aux tests qui doivent bloquer la fusion. Annulez ce commit :
+Le job reste en échec, mais il s'affiche en orange avec un point d'exclamation, et le pipeline n'est plus rouge : son badge affiche **Warning**, en orange.
+
+![Le pipeline avec allow_failure : build-app en vert, unit-test-job en orange avec un point d'exclamation](assets/03-1-allow-failure.webp)
+
+Une merge request ne verrait plus rien de bloquant : `allow_failure` sert à un contrôle qui prévient sans arrêter, jamais aux tests qui doivent bloquer la fusion. Annulez ce commit :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit HEAD && git push
@@ -159,6 +171,12 @@ Rien ne change : mêmes deux jobs, même échec de `unit-test-job`, même ligne 
 <!-- goal: configure, observe -->
 
 Le **cache** de GitLab garde des fichiers d'un job pour les rendre aux jobs suivants : à la fin de chaque job, le runner archive les chemins listés ; au début de chaque job qui déclare ce cache, il restaure la dernière archive.
+
+```mermaid
+flowchart LR
+  A["build-app<br/>crée .venv/"] -- "Saving cache" --> C[("cache<br/>default-protected")]
+  C -- "Restoring cache" --> B["unit-test-job<br/>trouve .venv/"]
+```
 
 🚧 **À écrire** : ajoutez à `.gitlab-ci.yml` un cache pour tous les jobs, qui garde le dossier `.venv/`.
 
@@ -203,7 +221,7 @@ Publiez le fichier avec son cache : le `git push` lance un nouveau pipeline.
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Partage .venv par un cache" && git push
 ```
 
-🧪 Le pipeline passe au vert. Lisez la fin du log de `build-app` (`Saving cache…`, `Created cache`), puis le début de celui de `unit-test-job` (`Restoring cache…`, `Successfully extracted cache`). Le nom du cache, `default-protected`, vient de sa **clé** : sans clé, `default`, plus `-protected` sur une branche protégée. 📖 [Cache key names](https://docs.gitlab.com/ci/caching/#cache-key-names)
+🧪 Le pipeline passe au vert. Lisez la fin du log de `build-app` (`Saving cache…`, `Created cache`), puis le début de celui de `unit-test-job` (`Restoring cache…`, `Successfully extracted cache`). Au début de `build-app`, `Failed to extract cache` est normal ce coup-ci : il n'y avait encore rien à restaurer. Le nom du cache, `default-protected`, vient de sa **clé** : sans clé, `default`, plus `-protected` sur une branche protégée. 📖 [Cache key names](https://docs.gitlab.com/ci/caching/#cache-key-names)
 
 > ⚖️ **Sur une instance GitLab à vous**, le cache est gardé par le runner. Si `unit-test-job` affiche `WARNING: Cache file does not exist`, vos jobs ne partagent pas le même emplacement de cache : plusieurs runners ont besoin d'un cache partagé, par exemple S3. 📖 [Where the caches are stored](https://docs.gitlab.com/ci/caching/#where-the-caches-are-stored)
 
@@ -238,7 +256,11 @@ echo "Deux stages, et un pipeline vert grâce au cache."
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache sur build-app seulement" && git push
 ```
 
-`build-app` archive toujours `.venv/` (`Saving cache…`), mais le log de `unit-test-job` n'a plus de ligne `Restoring cache…`, et le job échoue de nouveau : `.venv/bin/pytest: No such file or directory`, code 127. Un job ne restaure que le cache qu'il déclare : le job qui écrit et celui qui lit doivent porter le même cache, d'où sa place sous `default:` ou en haut du fichier. Remettez le cache à sa place et republiez, pour repartir d'un pipeline vert :
+`build-app` archive toujours `.venv/` (`Saving cache…`), mais le log de `unit-test-job` n'a plus de ligne `Restoring cache…`, et le job échoue de nouveau : `.venv/bin/pytest: No such file or directory`, code 127.
+
+Un job ne restaure que le cache qu'il déclare : le job qui écrit et celui qui lit doivent porter le même cache, d'où sa place sous `default:` ou en haut du fichier.
+
+Remettez le cache à sa place et republiez, pour repartir d'un pipeline vert :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache pour tous les jobs" && git push
@@ -250,9 +272,15 @@ cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Cache pour tous les 
 
 <!-- goal: observe -->
 
-Fusionnez `develop` dans `main` par une merge request, comme au lab précédent : source `develop`, cible `main`, titre `Tester automatiquement à chaque push`, description `Closes #2` (ou le numéro de votre issue). Dans **Merge options**, décochez **Delete source branch when merge request is accepted** : `develop` sert encore aux labs suivants. Puis **Create merge request**.
+Le pipeline de `develop` est vert : il reste à porter ce travail sur `main`. La merge request montre ce pipeline à qui la relit, et ferme l'issue des tests.
 
-🧪 La page de la merge request affiche maintenant un encadré de pipeline : celui du dernier commit de `develop`, avec son statut. Cliquez sur **Merge**, puis ouvrez **Build > Pipelines** : la fusion a lancé un pipeline sur `main`.
+Fusionnez `develop` dans `main` par une merge request, comme au lab précédent : source `develop`, cible `main`, titre `Tester automatiquement à chaque push`, description `Closes #2` (ou le numéro de votre issue). Puis **Create merge request**. La case **Delete source branch** n'apparaît pas : `develop` est protégée, GitLab ne la supprime pas à la fusion, et elle sert encore aux labs suivants.
+
+🧪 La page de la merge request affiche maintenant un encadré de pipeline : celui du dernier commit de `develop`, avec son statut.
+
+![La merge request : Closes #1, puis l'encadré Pipeline passed sur develop](assets/03-3-mr-pipeline.webp)
+
+Cliquez sur **Merge**, puis ouvrez **Build > Pipelines** : la fusion a lancé un pipeline sur `main`.
 
 ```quiz
 title: "Qu'avez-vous observé ?"
@@ -261,10 +289,10 @@ showNotice: false
 questions:
   - prompt: "Si le dernier pipeline de develop avait été rouge, qu'aurait vu le relecteur avant de fusionner ?"
     answers:
-      - "L'encadré de pipeline en rouge, failed, dans la merge request"
       - "Rien : la merge request n'affiche que les fichiers modifiés"
+      - "L'encadré de pipeline en rouge, failed, dans la merge request"
       - "Un pipeline sur main"
-    correct: 1
+    correct: 2
     explanation: "La merge request montre le statut du pipeline de sa branche source : le relecteur sait avant de fusionner si les tests passent. Un réglage du projet peut même interdire la fusion tant qu'il n'est pas vert."
 ```
 

@@ -38,14 +38,14 @@ Un job démarre dans un **conteneur** neuf, créé à partir d'une **image** Doc
 | `image` | dans un job | l'image Docker du conteneur |
 | `script` | dans un job | les commandes, l'une après l'autre ; la première qui échoue arrête le job |
 
-Tout autre nom en haut du fichier est un **job** : son nom est libre.
+Un nom en haut du fichier qui n'est pas un mot-clé de GitLab est un **job** : son nom est libre. L'étape 03 présente les autres mots-clés de ce niveau, comme `default` et `cache`.
 
 Écrivez le fichier dans GitLab, avec l'éditeur de pipeline, qui vérifie la syntaxe pendant la frappe :
 
 1. Ouvrez l'éditeur sur `develop` : ajoutez `/-/ci/editor?branch_name=develop` à l'adresse du projet (par exemple `https://gitlab.com/ci-python-demo/ipconvert/-/ci/editor?branch_name=develop`). Le menu **Build > Pipeline editor** l'ouvrirait sur `main`.
 2. Dans la carte **Write your own**, cliquez sur **Start building**, puis effacez le pipeline d'exemple (Ctrl+A ou Cmd+A).
 
-🚧 **À écrire** : l'éditeur crée `.gitlab-ci.yml` à la racine du projet ; complétez-y ce squelette.
+🚧 **À écrire** : l'éditeur crée `.gitlab-ci.yml` à la racine du projet ; complétez-y ce squelette. Le script reprend les trois commandes de 02.1 : à vous de les placer.
 
 ```yaml
 stages:
@@ -61,6 +61,8 @@ tests:
 ```
 
 Quand l'éditeur affiche **Pipeline syntax is correct**, publiez avec le formulaire sous l'éditeur : **Commit message** `Lance les tests à chaque push`, **Branch** `develop`, puis **Commit changes**. GitLab lance aussitôt le premier pipeline.
+
+![L'éditeur de pipeline sur la branche develop : Pipeline syntax is correct au-dessus du fichier complété](assets/02-2-pipeline-editor.webp)
 
 📖 [GitLab : Pipeline editor](https://docs.gitlab.com/ci/pipeline_editor/#commit-changes-to-ci-configuration) · [`stages`](https://docs.gitlab.com/ci/yaml/#stages) · [`stage`](https://docs.gitlab.com/ci/yaml/#stage) · [`image`](https://docs.gitlab.com/ci/yaml/#image) · [`script`](https://docs.gitlab.com/ci/yaml/#script)
 
@@ -128,6 +130,8 @@ esac
 | `$ python -m venv .venv`, puis les autres `$ …` | chaque ligne du `script` et sa sortie |
 | `3 passed`, puis `Job succeeded` | pytest a réussi les trois tests, le job aussi |
 
+![La fin du log du job tests : l'installation de pytest, puis 3 passed et Job succeeded](assets/02-3-job-log.webp)
+
 ```quiz
 title: "Qu'avez-vous observé ?"
 tracksProgress: true
@@ -142,13 +146,13 @@ questions:
     explanation: "Les tests prennent moins d'une seconde. Le conteneur et pip install font presque tout le temps du job : c'est le coût que paie chaque job, et ce qu'un cache réduit quand l'installation devient longue."
 ```
 
-🧪 **Changer d'image.** Dans `.gitlab-ci.yml`, dans votre clone, remplacez `python:3.13-slim` par `python:3.12-slim`, puis publiez :
+🧪 **Changer d'image.** Dans `.gitlab-ci.yml`, dans votre clone, remplacez `python:3.13-slim` par `python:3.12-slim`, puis publiez ; `git commit -am` enregistre tous les fichiers suivis modifiés, avec un message :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Essaie python:3.12-slim" && git push
 ```
 
-Dans le log du nouveau job, la ligne `Using docker image … for python:3.12-slim` a changé, et l'en-tête de pytest affiche `platform linux -- Python 3.12…`. L'image est tout l'environnement du job : changer une ligne du pipeline change la version de Python des tests, sans rien installer nulle part. Gardez cette version : l'étape 03 réécrit le fichier.
+Dans le log du nouveau job, la ligne `Using docker image … for python:3.12-slim` a changé, et l'en-tête de pytest affiche `platform linux -- Python 3.12…`. L'image est tout l'environnement du job : changer une ligne du pipeline change la version de Python des tests, sans rien installer nulle part. Laissez `python:3.12-slim` : en 03.1, vous remplacez tout le fichier, image comprise.
 
 ## 02.4 - Faire échouer un test
 
@@ -162,18 +166,25 @@ cd ~/byte-layers/git/ci-python/ipconvert && sed -i.bak 's/== "192.168.1.10"/== "
 
 🔍 `sed -i.bak 's/avant/après/' fichier` remplace le texte dans le fichier ; `.bak` est la copie que `sed` exige sous macOS, supprimée aussitôt.
 
-Publiez le test cassé : `git commit -am` enregistre tous les fichiers suivis modifiés, avec un message.
+Publiez le test cassé :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Casse un test, pour voir" && git push
 ```
 
-Le nouveau pipeline passe au rouge, **failed**, et GitLab vous envoie un mail. Le log du job se termine ainsi :
+Le nouveau pipeline passe au rouge, **failed**, et GitLab vous envoie un mail. Le log du job montre l'assertion qui échoue, la différence entre les deux valeurs, puis le bilan :
 
 ```text
 >       assert ipconvert.to_ipv4("::ffff:192.168.1.10") == "192.168.1.11"
 E       AssertionError: assert '192.168.1.10' == '192.168.1.11'
+E
+E         - 192.168.1.11
+E         ?            ^
+E         + 192.168.1.10
+E         ?            ^
+…
 ========================= 1 failed, 2 passed in 0.02s ==========================
+Cleaning up project directory and file based variables
 ERROR: Job failed: exit code 1
 ```
 
@@ -184,10 +195,10 @@ showNotice: false
 questions:
   - prompt: "Pourquoi le pipeline entier est-il rouge ?"
     answers:
-      - "pytest rend le code 1, la commande échoue, donc le job, donc le pipeline"
       - "GitLab relit les tests et refuse le commit"
+      - "pytest rend le code 1, la commande échoue, donc le job, donc le pipeline"
       - "Le runner a manqué de temps"
-    correct: 1
+    correct: 2
     explanation: "Un job échoue dès qu'une commande de son script rend un code différent de 0 ; le pipeline prend le statut de ses jobs."
 ```
 
