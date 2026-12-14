@@ -45,7 +45,7 @@ Un nom en haut du fichier qui n'est pas un mot-clé de GitLab est un **job** : s
 1. Ouvrez l'éditeur sur `develop` : ajoutez `/-/ci/editor?branch_name=develop` à l'adresse du projet (par exemple `https://gitlab.com/ci-python-demo/ipconvert/-/ci/editor?branch_name=develop`). Le menu **Build > Pipeline editor** l'ouvrirait sur `main`.
 2. Dans la carte **Write your own**, cliquez sur **Start building**, puis effacez le pipeline d'exemple (Ctrl+A ou Cmd+A).
 
-🚧 **À écrire** : l'éditeur crée `.gitlab-ci.yml` à la racine du projet ; complétez-y ce squelette. Le script reprend les trois commandes de 02.1 : à vous de les placer.
+🚧 **À écrire** : l'éditeur crée `.gitlab-ci.yml` à la racine du projet ; complétez-y ce squelette. Le script reprend les trois commandes de 02.1 ; la première y est déjà, placez les deux autres.
 
 ```yaml
 stages:
@@ -62,7 +62,7 @@ tests:
 
 Quand l'éditeur affiche **Pipeline syntax is correct**, publiez avec le formulaire sous l'éditeur : **Commit message** `Lance les tests à chaque push`, **Branch** `develop`, puis **Commit changes**. GitLab lance aussitôt le premier pipeline.
 
-![L'éditeur de pipeline sur la branche develop : Pipeline syntax is correct au-dessus du fichier complété](assets/02-2-pipeline-editor.webp)
+![L'éditeur de pipeline sur la branche develop, avec le bandeau Pipeline syntax is correct](assets/02-2-pipeline-editor.webp)
 
 📖 [GitLab : Pipeline editor](https://docs.gitlab.com/ci/pipeline_editor/#commit-changes-to-ci-configuration) · [`stages`](https://docs.gitlab.com/ci/yaml/#stages) · [`stage`](https://docs.gitlab.com/ci/yaml/#stage) · [`image`](https://docs.gitlab.com/ci/yaml/#image) · [`script`](https://docs.gitlab.com/ci/yaml/#script)
 

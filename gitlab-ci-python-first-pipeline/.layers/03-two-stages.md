@@ -278,7 +278,7 @@ Fusionnez `develop` dans `main` par une merge request, comme au lab précédent 
 
 🧪 La page de la merge request affiche maintenant un encadré de pipeline : celui du dernier commit de `develop`, avec son statut.
 
-![La merge request : Closes #1, puis l'encadré Pipeline passed sur develop](assets/03-3-mr-pipeline.webp)
+![L'encadré de pipeline de la merge request : Pipeline passed, sur develop](assets/03-3-mr-pipeline.webp)
 
 Cliquez sur **Merge**, puis ouvrez **Build > Pipelines** : la fusion a lancé un pipeline sur `main`.
 
