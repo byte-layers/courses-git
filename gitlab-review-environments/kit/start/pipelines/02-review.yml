@@ -1,0 +1,104 @@
+# Étape 02 : le pipeline de départ, plus une review app par merge request.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages:
+  - build
+  - test
+  - package
+  - livraison
+  - review
+
+default:
+  image: node:24-bookworm-slim
+  interruptible: true
+
+.npm:
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - .npm/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline --ignore-scripts
+
+build-app:
+  extends: .npm
+  stage: build
+  cache:
+    policy: pull-push
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+lint:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm run lint
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        paths:
+          - "**/*.js"
+        compare_to: refs/heads/main
+
+unit-tests:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm test
+
+package:
+  stage: package
+  needs: [build-app, unit-tests]
+  script:
+    - tar czf calculatrice.tar.gz dist/
+  artifacts:
+    paths:
+      - calculatrice.tar.gz
+    expire_in: 1 day
+
+livrer:
+  stage: livraison
+  script:
+    - echo "Livraison de calculatrice.tar.gz"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+
+# La review app : une page statique qui embarque operations.js, publiée en
+# artefact ; gitlab.io la sert à une adresse propre au job.
+deploy:review:
+  extends: .npm
+  stage: review
+  needs: [unit-tests]
+  interruptible: false
+  script:
+    - mkdir -p public
+    - cp operations.js node_modules/lodash/lodash.min.js public/
+    - sed -e "s/__REF__/$CI_COMMIT_REF_NAME/g" -e "s/__SHA__/$CI_COMMIT_SHORT_SHA/g" review/index.html > public/index.html
+    - echo "Review app déployée pour $CI_COMMIT_REF_NAME"
+  artifacts:
+    paths:
+      - public/
+    expire_in: 1 week
+  environment:
+    name: review/$____  # la variable prédéfinie qui donne le nom de la branche, réduit pour une URL
+    url: https://$CI_PROJECT_ROOT_NAMESPACE.gitlab.io/-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/public/index.html
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"

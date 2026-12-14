@@ -1,0 +1,15 @@
+# Image de la calculatrice : dépendances de production seulement, utilisateur non root.
+# Node 16 sur Debian 11 : fin de vie de Node 16 en 2023
+FROM node:16-bullseye-slim@sha256:503446c15c6236291222f8192513c2eb56a02a8949cbadf4fe78cce19815c734
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+
+COPY operations.js server.js ./
+
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
