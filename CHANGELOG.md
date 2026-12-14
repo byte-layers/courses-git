@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-python-first-pipeline v4 : projet donné, expériences et observation — 2026-12-14
+
+Contrat validé par Boris le 2026-12-13 (profil professional, modèle J1-1 du lab gitops adapté, `allow_failure` dans le sujet). Le rattrapage devient un pli « Récupérer le projet » dans 01.1 (bloc `<details>`, layers-platform#326), qui recrée le projet et protège `develop`. Huit expériences 🧪 avec questions d'observation : lire le log, changer d'image, faire échouer un test, deux stages sans cache, inverser les stages, `allow_failure`, `image` sous `default:`, cache sur un seul job. Schéma du cache et cinq captures prises au rejeu. Relecture notée regard neuf 80/100 (grille v9), corrections appliquées, puis relecture des parties modifiées. Rejeu complet sur gitlab.com le 2026-12-14 (pli compris, 30 blocs et contrôles verts, runners partagés), qui a corrigé six libellés ou sorties. Les labs 3 à 5 ont le même pli sur `main`, sans nouvelle version : leurs v2 restent publiées, avec `RATTRAPAGE.md`.
+
 ## gitlab-review-environments v1 : une review app par merge request, qui s'arrête seule — 2026-12-14
 
 Lab clé en main (`exercise: given`, contrat validé par Boris le 2026-12-13), suite JS (calculatrice) des labs GitLab CI de GitOps J1. Un job donné publie une review app simulée par merge request (page statique servie par gitlab.io, sans serveur) dans l'environnement `review/$CI_COMMIT_REF_SLUG` (seule valeur à trouver en 02) ; l'apprenant l'arrête de trois façons : bouton Stop avec `on_stop` (03.1), `auto_stop_in` (03.2, délai à écrire), fusion de la merge request (03.3). En 04, deux déploiements simultanés, puis `resource_group` qui les met en file. En 05, pour aller plus loin, une vraie review app (conteneur Docker sur le poste) par un runner local qui emprunte le socket Docker.

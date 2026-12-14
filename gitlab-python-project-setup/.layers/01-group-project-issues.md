@@ -91,7 +91,7 @@ Ouvrez **Plan > Issues**, puis **New issue**, et créez ces deux issues, dans ce
 | #1 | `Retrouver l'IPv4 d'une adresse IPv6 mappée` | Le script sait écrire une IPv4 en IPv6 ; il doit aussi faire le chemin inverse. |
 | #2 | `Tester automatiquement à chaque push` | Les tests doivent tourner à chaque git push, sans qu'on pense à les lancer. |
 
-L'étape 03 ferme la première ; le lab suivant, [Créer son premier pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
+L'étape 03 ferme la première ; le lab suivant, [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ferme la seconde.
 
 📖 [GitLab : Create an issue](https://docs.gitlab.com/user/project/issues/create_issues/)
 
