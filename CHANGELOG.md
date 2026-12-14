@@ -2,6 +2,12 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-review-environments v1 : une review app par merge request, qui s'arrête seule — 2026-12-14
+
+Lab clé en main (`exercise: given`, contrat validé par Boris le 2026-12-13), suite JS (calculatrice) des labs GitLab CI de GitOps J1. Un job donné publie une review app simulée par merge request (page statique servie par gitlab.io, sans serveur) dans l'environnement `review/$CI_COMMIT_REF_SLUG` (seule valeur à trouver en 02) ; l'apprenant l'arrête de trois façons : bouton Stop avec `on_stop` (03.1), `auto_stop_in` (03.2, délai à écrire), fusion de la merge request (03.3). En 04, deux déploiements simultanés, puis `resource_group` qui les met en file. En 05, pour aller plus loin, une vraie review app (conteneur Docker sur le poste) par un runner local qui emprunte le socket Docker.
+
+Rejoué en entier sur gitlab.com (projet public, runner local pour 05), captures prises au rejeu ; relecture notée puis relecture des parties modifiées après rejeu. Non testé : runners partagés de gitlab.com, Windows. Limite : gitlab.com sert 60 requêtes non authentifiées par heure et par IP, pages gitlab.io comprises.
+
 ## gitlab-ci-build-image v1 : construire l'image Docker d'une app Node, la pousser au registre, la scanner — 2026-12-13
 
 Lab clé en main (`exercise: given`, contrat validé par Boris le 2026-12-13), variante JS (calculatrice) des labs GitLab CI de GitOps J1. Le pipeline donné construit l'image avec BuildKit rootless, la pousse dans le Container Registry du projet sous le SHA du commit (seule valeur à trouver) et la scanne avec Trivy (image et Dockerfile). Sept expériences cassent exprès chaque maillon : `docker build` sans démon, construction sans poussée, poussée sans identifiants, image lancée en local, tags qui s'accumulent, image de base ancienne (le tag vulnérable reste au registre après le revert), Dockerfile sans `USER`. Rejoué en entier sur gitlab.com (runner local privilégié, les runners partagés étant coupés sur le groupe de test) ; relectures notées 63 puis 77,2.
