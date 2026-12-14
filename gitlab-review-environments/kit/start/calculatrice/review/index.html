@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Calculatrice : review de __REF__</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; }
+.bandeau { background: #fff4d6; padding: .5rem 1rem; border-radius: .5rem; }
+input { width: 5rem; }
+</style>
+</head>
+<body>
+<p class="bandeau">Review app de la branche <strong>__REF__</strong>, commit <code>__SHA__</code></p>
+<h1>Calculatrice</h1>
+<form id="calcul">
+  <input id="a" type="number" value="2">
+  <select id="operation"></select>
+  <input id="b" type="number" value="3">
+  <button>=</button>
+  <output id="resultat"></output>
+</form>
+<script src="lodash.min.js"></script>
+<script>
+  // operations.js est un module Node : on lui fournit module et require.
+  var module = { exports: {} };
+  function require() { return window._; }
+</script>
+<script src="operations.js"></script>
+<script>
+  var operations = module.exports;
+  var choix = document.getElementById('operation');
+  Object.keys(operations).forEach(function (nom) {
+    choix.add(new Option(nom, nom));
+  });
+  document.getElementById('calcul').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = Number(document.getElementById('a').value);
+    var b = Number(document.getElementById('b').value);
+    document.getElementById('resultat').textContent = operations[choix.value](a, b);
+  });
+</script>
+</body>
+</html>
