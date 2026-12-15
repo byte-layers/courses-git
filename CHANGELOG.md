@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-delivery-challenge v1 : livrer la calculatrice, un pipeline GitLab complet sans guide — 2026-12-15
+
+Challenge de fin des labs GitLab CI de GitOps J1 (contrat validé par Boris le 2026-12-07, preuve « verify + jeton read_api », calculatrice gardée comme cas). Cahier des charges en cinq objectifs : un pipeline par changement, `needs` et cache npm sur le lockfile, image du commit au registre sans dind, scans Trivy qui bloquent, review app par merge request qui s'arrête seule. Kit : la calculatrice sans pipeline et `tools/api.sh`, qui lit l'API avec un jeton en lecture seule rangé dans `atelier/.jeton-gitlab`. Six contrôles par l'API. Relectures notées 65 puis 76,7 (grille v9), corrections, puis relecture des parties modifiées. Rejeu complet sur gitlab.com le 2026-12-14 avec un runner local de groupe : les six contrôles sont verts sur deux merge requests, et le contrôle 01 échoue d'abord, comme il doit. `.gitignore` ignore désormais `atelier/`, comme le disent les labs 7 et 8.
+
 ## gitlab-ci-python-first-pipeline v4 : projet donné, expériences et observation — 2026-12-14
 
 Contrat validé par Boris le 2026-12-13 (profil professional, modèle J1-1 du lab gitops adapté, `allow_failure` dans le sujet). Le rattrapage devient un pli « Récupérer le projet » dans 01.1 (bloc `<details>`, layers-platform#326), qui recrée le projet et protège `develop`. Huit expériences 🧪 avec questions d'observation : lire le log, changer d'image, faire échouer un test, deux stages sans cache, inverser les stages, `allow_failure`, `image` sous `default:`, cache sur un seul job. Schéma du cache et cinq captures prises au rejeu. Relecture notée regard neuf 80/100 (grille v9), corrections appliquées, puis relecture des parties modifiées. Rejeu complet sur gitlab.com le 2026-12-14 (pli compris, 30 blocs et contrôles verts, runners partagés), qui a corrigé six libellés ou sorties. Les labs 3 à 5 ont le même pli sur `main`, sans nouvelle version : leurs v2 restent publiées, avec `RATTRAPAGE.md`.
