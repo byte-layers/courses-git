@@ -1,5 +1,5 @@
 ---
-title: "GitLab CI : scanner la calculatrice, puis bloquer à un seuil"
+title: "GitLab CI : chercher les failles d'une application Node, puis bloquer le pipeline à un seuil de sévérité"
 description: "Lab GitLab CI clé en main : lancer des jobs de scan donnés (npm audit, Trivy, gitleaks, Semgrep) sur la calculatrice, voir ce que chacun trouve et ce qu'il ne voit pas, les rendre bloquants à un seuil, corriger jusqu'au vert, puis vérifier les paquets et épingler les images."
 tags:
   - lab
@@ -49,6 +49,6 @@ Au début, les scans **signalent** sans bloquer. À l'étape 05, ils **bloquent*
 
 **Ce qu'il faut** : VS Code avec l'extension byte_layers, un compte gitlab.com avec une clé SSH enregistrée, Git et `curl`. Node n'est pas nécessaire sur votre poste : tout tourne dans le pipeline.
 
-Sur gitlab.com, les jobs sont exécutés par des **runners partagés** : vous n'avez rien à installer. Si un job échoue en vous demandant de valider votre compte, suivez le lien affiché : GitLab demande par exemple un numéro de téléphone ou une carte bancaire, qui ne sera pas débitée. Ce lab lance une quinzaine de pipelines ; les minutes de calcul de l'offre gratuite sont limitées ([page des tarifs](https://about.gitlab.com/pricing/)).
+Sur gitlab.com, les jobs sont exécutés par des **runners partagés** : vous n'avez rien à installer. Si un job échoue en vous demandant de valider votre compte, suivez le lien affiché : GitLab demande par exemple un numéro de téléphone ou une carte bancaire, qui ne sera pas débitée. Ce lab lance une dizaine de pipelines ; les minutes de calcul de l'offre gratuite sont limitées ([page des tarifs](https://about.gitlab.com/pricing/)).
 
 **Sous Windows**, utilisez le terminal **Git Bash**, livré avec Git, comme terminal de VS Code.

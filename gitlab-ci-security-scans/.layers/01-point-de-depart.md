@@ -94,7 +94,7 @@ Le pipeline de départ, dans `atelier/calculatrice/.gitlab-ci.yml`, a quatre sta
 | `package` | `package` | une archive de `dist/` |
 | `livraison` | `livrer` | une livraison simulée, à lancer à la main sur `main` |
 
-Les jobs Node étendent le modèle `.npm`, rangé dans `ci/npm.yml` et inclus par `include: local:` : `npm ci` avec un cache npm. `npm ci` installe les versions exactes de `package-lock.json`, dont lodash 4.17.4. `workflow:rules` lance un seul pipeline par commit, `needs` fait partir les jobs sans attendre leur stage. Aucun job ne cherche de faille : c'est l'objet des étapes suivantes.
+Les jobs Node étendent le modèle `.npm`, rangé dans `ci/npm.yml` et inclus par `include: local:` : `npm ci --ignore-scripts` avec un cache npm ; `--ignore-scripts` empêche les paquets d'exécuter leurs propres scripts d'installation. `npm ci` installe les versions exactes de `package-lock.json`, dont lodash 4.17.4. `workflow:rules` lance un seul pipeline par commit, `needs` fait partir les jobs sans attendre leur stage. Aucun job ne cherche de faille : c'est l'objet des étapes suivantes.
 
 Ouvrez **Build**, **Pipelines** : le pipeline passe au vert en deux ou trois minutes, `livrer` restant `manual`, en attente d'un clic. Le terminal donne le même état :
 
@@ -104,7 +104,7 @@ label: "Afficher le dernier pipeline de main"
 sh atelier/tools/pipeline.sh
 ```
 
-La première ligne donne le numéro et l'état du pipeline, la deuxième sa durée, les suivantes chaque job, son état et sa durée. Un job encore `pending` ou `running` : relancez la commande un peu plus tard.
+La première ligne donne le numéro et l'état du pipeline, la deuxième sa durée une fois qu'il est fini, les suivantes chaque job, son état et sa durée. Un job encore `pending` ou `running` : relancez la commande un peu plus tard.
 
 ```verify
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1

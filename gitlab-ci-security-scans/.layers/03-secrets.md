@@ -119,7 +119,7 @@ File:        config.js
 Line:        2
 ```
 
-suivie de `leaks found: 1`. Le job est en échec, en orange : `allow_failure` laisse passer le pipeline.
+suivie de `leaks found: 1`. L'entropie change d'une clé à l'autre. Le job est en échec, en orange : `allow_failure` laisse passer le pipeline.
 
 ```verify
 OUT=$(sh atelier/tools/pipeline.sh --branch essai-secret) || exit 1
@@ -154,8 +154,6 @@ echo "La clé n'est plus dans les fichiers, mais gitleaks la trouve encore dans 
 ```
 
 ## 03.3 - Ranger la branche d'essai
-
-<!-- goal: secure -->
 
 Revenez sur `main` et supprimez la branche d'essai, sur votre poste et sur GitLab :
 

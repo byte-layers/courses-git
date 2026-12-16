@@ -1,6 +1,6 @@
 ---
 title: "06 - Vérifier les paquets et épingler les images"
-description: "Ajouter un job donné qui vérifie la signature des paquets npm, épingler chaque image du pipeline par son empreinte, et lire ce que garantit --ignore-scripts, déjà dans le modèle .npm."
+description: "Ajouter un job donné qui vérifie la signature des paquets npm, épingler chaque image du pipeline par son empreinte, voir une empreinte altérée faire échouer un job, et lire ce que garantit --ignore-scripts."
 ---
 
 Les scans des étapes 02 à 05 cherchent des failles **connues** dans ce que le pipeline installe. Ils ne disent pas si ce qui est installé est bien ce qui a été publié. La **chaîne d'approvisionnement** est tout ce qui arrive dans le pipeline sans être écrit par l'équipe : les paquets npm, les images Docker des jobs. Cette étape vérifie les uns et fige les autres.
@@ -92,9 +92,77 @@ questions:
     explanation: "Avec une empreinte, le runner tire exactement l'image qu'elle désigne. L'envers : une nouvelle version corrigée de Trivy ne sera pas prise d'elle-même. Mettre à jour une empreinte est un geste volontaire, qu'un outil comme Renovate propose par merge request."
 ```
 
-## 06.2 - Ranger
+## 06.2 - Altérer une empreinte
 
-Le projet `calculatrice-securite` ne sert plus. Supprimez-le sur gitlab.com : **Settings**, **General**, **Advanced**, **Delete project**. gitlab.com le garde quelques jours avant de l'effacer pour de bon.
+<!-- goal: run, observe, secure -->
+
+🧪 **Expérience.** Une empreinte désigne un contenu exact. Changez un seul caractère de celle de Semgrep, comme si l'image publiée n'était plus celle qu'on attend :
+
+| Morceau | Rôle |
+|---|---|
+| `sed -i.bak 's/cc1b68266f/cc1b68266e/' …` | remplace le `f` du début de l'empreinte de Semgrep par un `e` ; `-i.bak` modifie le fichier en gardant une copie `.bak`, sous macOS comme sous Linux |
+| `rm -f ….bak` | supprime la copie |
+
+```exec
+label: "Altérer l'empreinte de Semgrep"
+---
+sed -i.bak 's/cc1b68266f/cc1b68266e/' atelier/calculatrice/.gitlab-ci.yml && rm -f atelier/calculatrice/.gitlab-ci.yml.bak && grep -n 'semgrep/semgrep' atelier/calculatrice/.gitlab-ci.yml
+```
+
+```quiz
+prompt: "Avant de pousser : que fait le job semgrep avec cette empreinte ?"
+answers:
+  - "Il tourne avec semgrep 1.184.0 : le tag devant l'empreinte suffit"
+  - "Il échoue avant même de démarrer : aucune image n'a cette empreinte, le runner ne peut pas la tirer"
+  - "Il tourne avec la dernière version de semgrep"
+correct: 2
+explanation: "Quand une empreinte est donnée, le runner tire l'image qu'elle désigne, et rien d'autre : le tag ne sert plus de repli. Aucune image n'a cette empreinte, le job échoue au moment de tirer l'image. C'est la garantie que donne l'épinglage : une image différente ne passe pas en silence."
+```
+
+Publiez l'empreinte altérée sur `main` :
+
+```exec
+label: "Publier l'empreinte altérée"
+---
+(cd atelier/calculatrice && git commit -am "Empreinte de Semgrep altérée" && git push)
+```
+
+Quand le pipeline est fini, lisez le log de `semgrep` : il s'arrête dès la préparation du job, sur une erreur de téléchargement de l'image.
+
+```exec
+label: "Lire le log de semgrep"
+---
+sh atelier/tools/pipeline.sh --log semgrep
+```
+
+```verify
+grep -q 'cc1b68266e' atelier/calculatrice/.gitlab-ci.yml || { echo "L'empreinte de Semgrep n'est pas altérée : lancez le bloc sed ci-dessus."; exit 1; }
+OUT=$(sh atelier/tools/pipeline.sh) || exit 1
+echo "$OUT" | head -1 | grep -qE ' (failed|success)$' || { echo "Le pipeline de main tourne encore : relancez la vérification dans une minute."; exit 1; }
+echo "$OUT" | grep -q '^semgrep failed ' || { echo "semgrep n'est pas en échec : $(echo "$OUT" | grep '^semgrep'). Le dernier pipeline est-il celui de « Empreinte de Semgrep altérée » ?"; exit 1; }
+echo "Le runner a refusé l'image : aucune ne porte cette empreinte."
+```
+
+Remettez la bonne empreinte, en reprenant le pipeline du kit, et publiez :
+
+```exec
+label: "Remettre la bonne empreinte"
+---
+cp atelier/pipelines/06-chaine.yml atelier/calculatrice/.gitlab-ci.yml && (cd atelier/calculatrice && git commit -am "Empreinte de Semgrep rétablie" && git push)
+```
+
+```verify
+grep -q 'cc1b68266f' atelier/calculatrice/.gitlab-ci.yml || { echo "L'empreinte de Semgrep n'est pas rétablie : lancez le bloc ci-dessus."; exit 1; }
+OUT=$(sh atelier/tools/pipeline.sh) || exit 1
+echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute."; exit 1; }
+echo "La bonne empreinte est rétablie, le pipeline est vert."
+```
+
+⚖️ **Remarque.** L'empreinte fige l'outil, pas ce qu'il sait. La base de vulnérabilités de Trivy et les règles que `semgrep --config auto` tire du registre changent chaque jour : main peut passer au rouge sans changement de code. C'est voulu pour la base de vulnérabilités ; pour les règles, un projet qui veut des résultats stables écrit ses propres règles ou fixe un jeu de règles (`--config p/javascript`, ou un fichier de règles dans le dépôt).
+
+## 06.3 - Ranger
+
+Le projet `calculatrice-securite` ne sert plus. Supprimez-le sur gitlab.com : **Settings**, **General**, **Advanced**, **Delete project**. gitlab.com le garde 30 jours avant de l'effacer pour de bon.
 
 Si vous avez créé un jeton en 01.2, supprimez son fichier, puis révoquez-le sur gitlab.com : **Edit profile**, **Personal access tokens**, **Revoke** sur sa ligne.
 

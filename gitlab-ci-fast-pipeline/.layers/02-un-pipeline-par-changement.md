@@ -198,7 +198,7 @@ D=atelier/calculatrice
 grep -q 'CI_OPEN_MERGE_REQUESTS' "$D/.gitlab-ci.yml" || { echo "main n'a pas encore workflow:rules : la merge request est-elle fusionnée ? Puis git pull, dans $D."; exit 1; }
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1
 echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute."; exit 1; }
-echo "main a workflow:rules, et son pipeline est vert. Notez sa durée : $(echo "$OUT" | sed -n 2p)."
+echo "main a workflow:rules, et son pipeline est vert, $(echo "$OUT" | sed -n 2p) : notez-la."
 ```
 
 ⚖️ **Remarque.** Ce `workflow` garde le pipeline de merge request et écarte celui de branche. L'inverse se défend aussi : garder les pipelines de branche et n'avoir aucun pipeline de merge request. Le pipeline de merge request a deux avantages : il s'affiche dans la merge request, et des réglages comme *Pipelines must succeed* s'appuient sur lui. Écrire ces trois règles soi-même vaut mieux que reprendre un modèle de GitLab : le modèle *MergeRequest-Pipelines* est déprécié, et il ne crée aucun pipeline sur une branche sans merge request.

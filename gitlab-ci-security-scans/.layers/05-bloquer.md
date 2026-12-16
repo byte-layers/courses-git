@@ -7,7 +7,7 @@ Un scan qui signale en orange se lit une fois, puis s'oublie. Pour qu'une faille
 
 ## 05.1 - Rendre les scans bloquants
 
-<!-- goal: configure, secure -->
+<!-- goal: secure -->
 
 `atelier/pipelines/05-bloquer.yml` reprend le pipeline de l'étape 04, sans `allow_failure` sur les quatre scans. Deux jobs changent aussi de commande :
 
@@ -40,7 +40,7 @@ label: "Prendre le pipeline de l'étape 05"
 cp atelier/pipelines/05-bloquer.yml atelier/calculatrice/.gitlab-ci.yml
 ```
 
-Il reste deux blancs dans la commande de Trivy. Le premier est le **seuil** : la sévérité à partir de laquelle Trivy compte une vulnérabilité, la même que celle de npm audit. Le second est l'**option qui fait échouer le job** : à l'étape 02, Trivy trouvait lodash et sortait quand même avec le code 0. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez les deux `____`.
+Il reste deux blancs dans la commande de Trivy. Le premier est le **seuil**, le même que celui de npm audit. Trivy ne prend pas un seuil mais la liste des sévérités qu'il retient : pour bloquer à partir de HIGH, on écrirait `HIGH,CRITICAL`. Le second est l'**option qui fait échouer le job** : à l'étape 02, Trivy trouvait lodash et sortait quand même avec le code 0. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez les deux `____`.
 
 📖 [Trivy : Filtering, By Severity](https://trivy.dev/latest/docs/configuration/filtering/#by-severity) et [Trivy : Others, Exit Code](https://trivy.dev/latest/docs/configuration/others/#exit-code)
 
@@ -109,7 +109,7 @@ echo "Le pipeline de main est rouge : lodash bloque."
 
 <!-- goal: run, secure -->
 
-La correction est de passer à une version de lodash qui corrige ces vulnérabilités. npm audit propose 4.18.1. Sur un poste avec Node, `npm install lodash@4.18.1` mettrait à jour `package.json` et `package-lock.json`. Le kit les donne tous deux déjà mis à jour, dans `atelier/correctif/` : copiez-les dans la calculatrice.
+Pour retrouver le vert, la calculatrice passe à une version de lodash qui corrige les vulnérabilités de 4.17.4 : npm audit propose 4.18.1. Sur un poste avec Node, `npm install lodash@4.18.1` mettrait à jour `package.json` et `package-lock.json`. Le kit les donne tous deux déjà mis à jour, dans `atelier/correctif/` : copiez-les dans la calculatrice.
 
 ```exec
 label: "Copier package.json et package-lock.json corrigés"
@@ -140,16 +140,16 @@ showNotice: false
 questions:
   - prompt: "Demain, une vulnérabilité HIGH est publiée pour lodash 4.18.1. Que fait le pipeline de main au prochain push ?"
     answers:
-      - "Il reste vert : les deux seuils sont à critical, une HIGH est affichée sans bloquer"
+      - "Il reste vert : les deux seuils sont à critical ; npm audit affiche la HIGH sans échouer, Trivy ne la montre même pas"
       - "Il échoue : un scan bloque à toute nouvelle vulnérabilité"
       - "Il reste vert : un scan ne relit pas une dépendance déjà acceptée"
     correct: 1
-    explanation: "Le seuil fait le tri : sous critical, npm audit et Trivy affichent la vulnérabilité sans échouer. Une vulnérabilité CRITICAL, elle, ferait échouer le pipeline suivant, sans que le code ait changé : la base des scanners évolue chaque jour."
+    explanation: "Le seuil fait le tri : sous critical, npm audit affiche la vulnérabilité sans échouer, et Trivy, qui ne retient que CRITICAL, ne l'affiche pas. Une vulnérabilité CRITICAL, elle, ferait échouer le pipeline suivant, sans que le code ait changé : la base des scanners évolue chaque jour."
   - prompt: "Une vulnérabilité CRITICAL est publiée, sans aucune version corrigée. Que fait trivy-fs ?"
     answers:
       - "Il échoue : CRITICAL dépasse le seuil"
       - "Il échoue, et npm-audit aussi"
-      - "Il l'affiche sans échouer, à cause de --ignore-unfixed ; npm-audit, lui, échoue"
+      - "Il réussit sans la montrer : --ignore-unfixed l'écarte ; npm-audit, lui, échoue"
     correct: 3
     explanation: "--ignore-unfixed écarte ce qu'aucune version ne corrige : l'équipe ne peut rien faire de plus que surveiller. npm audit n'a pas cette option : il échoue dès qu'une vulnérabilité critique touche le paquet installé. Deux scanners, deux politiques : c'est un choix à faire en connaissance de cause."
 ```

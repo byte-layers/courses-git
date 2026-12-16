@@ -200,7 +200,7 @@ Rouvrez l'onglet **Full configuration** : la configuration complète est la mêm
 
 ## 05.4 - Ranger
 
-Le projet `calculatrice-rapide` ne sert plus. Supprimez-le sur gitlab.com : **Settings**, **General**, **Advanced**, **Delete project**. gitlab.com le garde quelques jours avant de l'effacer pour de bon.
+Le projet `calculatrice-rapide` ne sert plus. Supprimez-le sur gitlab.com : **Settings**, **General**, **Advanced**, **Delete project**. gitlab.com le garde 30 jours avant de l'effacer pour de bon.
 
 Si vous avez créé un jeton en 01.2, supprimez son fichier, puis révoquez-le sur gitlab.com : **Edit profile**, **Personal access tokens**, **Revoke** sur sa ligne.
 

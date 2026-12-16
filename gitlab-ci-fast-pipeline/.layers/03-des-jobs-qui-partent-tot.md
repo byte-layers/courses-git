@@ -110,7 +110,7 @@ sh atelier/tools/pipeline.sh
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1
 echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute."; exit 1; }
 grep -q 'needs: \[\]' atelier/calculatrice/.gitlab-ci.yml || { echo "Le pipeline local n'a pas needs: [] : refaites 03.1."; exit 1; }
-echo "Le pipeline avec needs est vert. Sa durée : $(echo "$OUT" | sed -n 2p)."
+echo "Le pipeline avec needs est vert, $(echo "$OUT" | sed -n 2p)."
 ```
 
 ```quiz

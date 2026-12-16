@@ -97,7 +97,7 @@ echo "npm-audit signale en orange, trivy-fs reste vert, le pipeline passe."
 
 <!-- goal: observe -->
 
-🧪 **Expérience.** Lisez la fin du log de chaque scan. Celui de npm audit d'abord :
+🧪 **Expérience.** Lisez la fin du log de `npm-audit` et de `trivy-fs`. Celui de npm audit d'abord :
 
 ```exec
 label: "Lire le log de npm-audit"
@@ -154,4 +154,4 @@ questions:
     explanation: "Les dépendances de développement ne partent pas en production : les deux scanners les écartent ici, l'un par option, l'autre par défaut. Elles tournent pourtant dans le pipeline : avec --include-dev-deps, Trivy trouve chez les dépendances de mocha une CRITICAL de plus (minimist 0.0.8) et des HIGH (minimatch 3.0.4). Les scanner aussi se défend, avec un seuil à part."
 ```
 
-⚖️ **Remarque.** Deux scanners de dépendances ne donnent jamais exactement la même liste : chacun lit sa propre base (les avis de GitHub pour npm audit, plusieurs bases dont la NVD pour Trivy), et les fusionne à sa façon. Un projet en garde souvent un seul comme référence pour bloquer, et lit l'autre pour s'informer.
+⚖️ **Remarque.** Deux scanners de dépendances donnent rarement exactement la même liste : chacun lit sa propre base (les avis de GitHub pour npm audit, plusieurs bases dont la NVD pour Trivy), et les fusionne à sa façon. Un projet en garde souvent un seul comme référence pour bloquer, et lit l'autre pour s'informer.

@@ -103,13 +103,13 @@ label: "Afficher le dernier pipeline de main"
 sh atelier/tools/pipeline.sh
 ```
 
-La première ligne donne le numéro et l'état du pipeline, la deuxième sa durée, les suivantes chaque job, son état et sa durée. Un job encore `pending` ou `running`, ou une durée qui manque : relancez la commande un peu plus tard. Le pipeline passe au vert en trois ou quatre minutes, `livrer` restant `manual`, en attente d'un clic.
+La première ligne donne le numéro et l'état du pipeline, la deuxième sa durée une fois qu'il est fini, les suivantes chaque job, son état et sa durée. Un job encore `pending` ou `running` : relancez la commande un peu plus tard. Le pipeline passe au vert en un peu plus de deux minutes, `livrer` restant `manual`, en attente d'un clic.
 
 ```verify
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1
 echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute. En échec ? Ouvrez Build > Pipelines et lisez le log du job en rouge."; exit 1; }
 echo "$OUT" | grep -q '^integration-tests success ' || { echo "Le dernier pipeline de main n'a pas de integration-tests réussi : le pipeline est-il bien celui du kit ?"; exit 1; }
-echo "Le pipeline de départ est vert. Notez sa durée : $(echo "$OUT" | sed -n 2p)."
+echo "Le pipeline de départ est vert, $(echo "$OUT" | sed -n 2p) : notez-la."
 ```
 
 ```quiz
