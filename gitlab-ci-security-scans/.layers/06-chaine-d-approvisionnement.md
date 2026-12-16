@@ -102,7 +102,7 @@ questions:
 
 <!-- goal: run, observe, secure -->
 
-🧪 **Expérience.** Une empreinte désigne un contenu exact. Changez un seul caractère de celle de Semgrep, comme si l'image publiée n'était plus celle qu'on attend :
+🧪 **Expérience.** Une empreinte désigne un contenu exact. Changez un seul caractère de celle de Semgrep : le pipeline demandera une image que le registre n'a pas.
 
 | Morceau | Rôle |
 |---|---|
@@ -119,10 +119,10 @@ sed -i.bak 's/cc1b68266f/cc1b68266e/' atelier/calculatrice/.gitlab-ci.yml && rm 
 prompt: "Avant de pousser : que fait le job semgrep avec cette empreinte ?"
 answers:
   - "Il tourne avec semgrep 1.184.0 : le tag devant l'empreinte suffit"
-  - "Il échoue avant même de démarrer : aucune image n'a cette empreinte, le runner ne peut pas la tirer"
+  - "Il échoue avant de lancer son script : aucune image n'a cette empreinte, le runner ne peut pas la tirer"
   - "Il tourne avec la dernière version de semgrep"
 correct: 2
-explanation: "Quand une empreinte est donnée, le runner tire l'image qu'elle désigne, et rien d'autre : le tag ne sert plus de repli. Aucune image n'a cette empreinte, le job échoue au moment de tirer l'image. C'est la garantie que donne l'épinglage : une image différente ne passe pas en silence."
+explanation: "Quand une empreinte est donnée, le runner tire l'image qu'elle désigne, et rien d'autre : le tag ne sert plus de repli. Aucune image n'a cette empreinte, le job échoue au moment de tirer l'image. C'est la garantie de l'épinglage : le runner reçoit exactement cette image, ou rien ; il ne retombe jamais sur le tag."
 ```
 
 Publiez l'empreinte altérée sur `main` :

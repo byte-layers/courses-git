@@ -40,7 +40,7 @@ label: "Prendre le pipeline de l'étape 05"
 cp atelier/pipelines/05-bloquer.yml atelier/calculatrice/.gitlab-ci.yml
 ```
 
-Il reste deux blancs dans la commande de Trivy. Le premier est le **seuil**, le même que celui de npm audit. Trivy ne prend pas un seuil mais la liste des sévérités qu'il retient : pour bloquer à partir de HIGH, on écrirait `HIGH,CRITICAL`. Le second est l'**option qui fait échouer le job** : à l'étape 02, Trivy trouvait lodash et sortait quand même avec le code 0. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez les deux `____`.
+Il reste deux blancs dans la commande de Trivy. Le premier fixe le **seuil**, le même que celui de npm audit ; Trivy l'écrit comme la liste des sévérités qu'il retient : pour bloquer à partir de HIGH, on écrirait `HIGH,CRITICAL`. Le second est l'**option qui fait échouer le job** : à l'étape 02, Trivy trouvait lodash et sortait quand même avec le code 0. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez les deux `____`.
 
 📖 [Trivy : Filtering, By Severity](https://trivy.dev/latest/docs/configuration/filtering/#by-severity) et [Trivy : Others, Exit Code](https://trivy.dev/latest/docs/configuration/others/#exit-code)
 
@@ -65,7 +65,7 @@ L=$(grep -E '^ *- trivy fs ' "$F")
 echo "$L" | grep -qE -- '--severity[ =][A-Z,]*CRITICAL' || { echo "La commande de Trivy n'a pas de --severity qui compte CRITICAL : $L"; exit 1; }
 echo "$L" | grep -qE -- '--exit-code[ =][1-9]' || { echo "La commande de Trivy n'a pas d'option qui la fait échouer : sans elle, Trivy sort avec 0 quoi qu'il trouve. $L"; exit 1; }
 [ "$(grep -c 'allow_failure: true' "$F")" -eq 1 ] || { echo "Un scan garde allow_failure: true : seul livrer, le job manuel, doit l'avoir."; exit 1; }
-echo "Les quatre scans bloquent, Trivy au seuil CRITICAL."
+echo "Les quatre scans bloquent, Trivy compris."
 ```
 
 Publiez ce pipeline sur `main`, qui a toujours lodash 4.17.4 :
@@ -94,7 +94,7 @@ label: "Afficher le dernier pipeline de main"
 sh atelier/tools/pipeline.sh
 ```
 
-Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois. Le graphe du pipeline regroupe en tête les jobs en échec :
+Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois. Ouvrez-le et choisissez **Group jobs by** : **Job dependencies** : les jobs en échec sont regroupés en tête.
 
 ![Le pipeline de main en échec, groupé par Job dependencies : npm-audit et trivy-fs en rouge sous Failed jobs, gitleaks, semgrep et les autres jobs verts, livrer sauté (projet de test calculatrice-securite-r6, décembre 2026)](assets/05-1-pipeline-rouge.webp)
 

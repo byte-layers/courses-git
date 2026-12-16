@@ -43,7 +43,7 @@ Au début, les scans **signalent** sans bloquer. À l'étape 05, ils **bloquent*
 | 03 | Scanner les secrets avec gitleaks, glisser un faux secret, voir qu'il reste dans l'historique |
 | 04 | Scanner le code avec Semgrep, glisser un `eval` que seul lui voit |
 | 05 | Rendre les scans bloquants à un seuil, corriger lodash, retrouver le vert |
-| 06 | Vérifier la signature des paquets, épingler les images par leur empreinte, ranger |
+| 06 | Vérifier la signature des paquets, épingler les images par leur empreinte, voir une empreinte altérée échouer, ranger |
 
 **Niveau** : vous savez lire un `.gitlab-ci.yml` avec `stages`, `needs`, `extends` et `allow_failure`. Le bit [SAST, SCA, secrets](https://byte-layers.com/fr/bits/sast-sca-secrets) donne les trois familles de scans ; le lab [Un pipeline plus rapide](https://byte-layers.com/fr/labs/gitlab-ci-fast-pipeline) construit le pipeline de départ, décrit à l'étape 01, sans être nécessaire.
 
