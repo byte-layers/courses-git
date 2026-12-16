@@ -38,12 +38,12 @@ Ce lab le rend plus rapide par petites retouches, une par étape. Chaque version
 | 01 | Ouvrir le lab, publier la calculatrice et son pipeline lent sur un projet neuf |
 | 02 | Voir une merge request lancer deux pipelines, puis n'en garder qu'un avec `workflow:rules` |
 | 03 | Faire partir les jobs sans attendre leur stage avec `needs`, puis annuler un pipeline devenu inutile |
-| 04 | Garder les paquets npm d'un pipeline à l'autre avec un cache, et lire son log |
+| 04 | Garder les paquets npm d'un pipeline à l'autre avec un cache, lire son log, puis changer sa clé |
 | 05 | Ranger la configuration répétée dans un modèle, avec `extends`, `!reference` et `include`, puis ranger le projet |
 
-**Niveau** : vous savez lire un `.gitlab-ci.yml` avec `stages`, `script`, `rules` et `artifacts`, et vous savez ouvrir une merge request. Les bits [Le pipeline en graphe](https://byte-layers.com/fr/bits/pipeline-dag) et [Cache ou artefact](https://byte-layers.com/fr/bits/cache-vs-artifacts) donnent les notions que ce lab met en œuvre. Le pipeline de départ, donné, est décrit à l'étape 01.
+**Niveau** : vous savez lire un `.gitlab-ci.yml` avec `stages`, `script`, `rules` et `artifacts`, et vous savez ouvrir une merge request. Les bits [Le pipeline en graphe](https://byte-layers.com/fr/bits/pipeline-dag) et [Cache ou artefact](https://byte-layers.com/fr/bits/cache-vs-artifacts) donnent les notions que ce lab met en œuvre ; [Le runner GitLab](https://byte-layers.com/fr/bits/gitlab-runner) dit où tournent les jobs. Le pipeline de départ, donné, est décrit à l'étape 01.
 
-**Ce qu'il faut** : VS Code avec l'extension byte_layers, un compte gitlab.com, Git et `curl`. Node n'est pas nécessaire sur votre poste : tout tourne dans le pipeline.
+**Ce qu'il faut** : VS Code avec l'extension byte_layers, un compte gitlab.com avec une clé SSH enregistrée, Git et `curl`. Node n'est pas nécessaire sur votre poste : tout tourne dans le pipeline.
 
 Sur gitlab.com, les jobs sont exécutés par des **runners partagés** : vous n'avez rien à installer. Si un job échoue en vous demandant de valider votre compte, suivez le lien affiché : GitLab demande par exemple un numéro de téléphone ou une carte bancaire, qui ne sera pas débitée. Ce lab lance une quinzaine de pipelines ; les minutes de calcul de l'offre gratuite sont limitées ([page des tarifs](https://about.gitlab.com/pricing/)).
 

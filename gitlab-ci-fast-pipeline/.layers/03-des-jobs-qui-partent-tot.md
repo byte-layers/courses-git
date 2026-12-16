@@ -39,9 +39,9 @@ package:
 
 | Élément | Rôle |
 |---|---|
-| `needs: [build-app]` | `integration-tests` appelle le code construit : il attend `build-app`, et lui seul |
+| `needs: [build-app]` | `integration-tests` appelle le code construit, dans `dist/` : il attend `build-app`, et lui seul |
 | `needs: [build-app, unit-tests]` | `package` emballe `dist/`, et seulement si les tests passent ; il n'attend plus `lint` ni `integration-tests` |
-| `interruptible: true`, sous `default` | chaque job accepte d'être annulé quand un pipeline plus récent démarre sur la même branche ; la section 03.2 s'en sert |
+| `interruptible: true`, sous `default` | chaque job accepte d'être annulé quand un pipeline plus récent démarre sur la même branche |
 
 Copiez ce pipeline à la place de celui de la calculatrice :
 
@@ -76,7 +76,7 @@ unit-tests:
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'needs: \[build-app, unit-tests\]' "$F" || { echo "$F n'est pas le pipeline de l'étape 03 : copiez atelier/pipelines/03-needs.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F."; exit 1; }
-[ "$(grep -cE '^  needs: \[\] *(#.*)?$' "$F")" -eq 2 ] || { echo "lint et unit-tests doivent avoir needs: [] tous les deux : une liste vide, entre crochets."; exit 1; }
+[ "$(grep -cE '^  needs: \[ *\] *(#.*)?$' "$F")" -eq 2 ] || { echo "lint et unit-tests doivent avoir needs: [] tous les deux : une liste vide, entre crochets."; exit 1; }
 echo "lint et unit-tests n'attendent plus aucun job."
 ```
 
@@ -127,10 +127,10 @@ questions:
     explanation: "Les jobs qui n'attendent rien tournent en parallèle de build-app. La durée du pipeline devient celle de son plus long chemin : build-app, integration-tests et ses 60 secondes, puis rien d'autre, livrer étant manuel. needs ne raccourcit aucun job ; il supprime des attentes."
   - prompt: "unit-tests échoue. Que devient package ?"
     answers:
-      - "Il ne démarre pas : il a unit-tests dans ses needs"
       - "Il démarre quand même : il est dans un autre stage"
+      - "Il ne démarre pas : il a unit-tests dans ses needs"
       - "Il démarre dès que build-app est fini, et l'échec de unit-tests est ignoré"
-    correct: 1
+    correct: 2
     explanation: "Un job ne part que si les jobs de sa liste needs ont réussi. package attend build-app et unit-tests : l'échec de l'un suffit à le bloquer, quel que soit le stage."
 ```
 
@@ -138,15 +138,15 @@ questions:
 
 <!-- goal: run, observe -->
 
-🧪 **Expérience.** Vous poussez un commit, puis, avant que son pipeline soit fini, un second. Le premier pipeline teste un code que plus personne ne livrera. Sur gitlab.com, l'option **Auto-cancel redundant pipelines** d'un projet est active par défaut (**Settings**, **CI/CD**, **General pipelines**) : un nouveau pipeline sur une branche annule les plus anciens de cette branche, mais seulement les jobs qui l'acceptent, ceux qui ont `interruptible: true`.
+🧪 **Expérience.** Vous poussez un commit, puis, avant que son pipeline soit fini, un second. Le premier pipeline teste un code que plus personne ne livrera. Sur gitlab.com, l'option **Auto-cancel redundant pipelines** d'un projet est active par défaut (**Settings**, **CI/CD**, **General pipelines**) : un nouveau pipeline sur une branche annule les plus anciens de cette branche, sauf si l'un d'eux a déjà démarré un job qui refuse l'annulation, un job sans `interruptible: true`.
 
 ```quiz
 prompt: "Avant de regarder : vous poussez deux commits à quelques secondes d'écart sur main. Que devient le premier pipeline ?"
 answers:
   - "Il va jusqu'au bout, comme le second"
-  - "Il est annulé : ses jobs sont interruptibles et un pipeline plus récent tourne sur main"
   - "Il échoue : deux pipelines ne peuvent pas tourner sur la même branche"
-correct: 2
+  - "Il est annulé : ses jobs sont interruptibles et un pipeline plus récent tourne sur main"
+correct: 3
 explanation: "Le second pipeline rend le premier redondant. Comme tous ses jobs ont interruptible: true, hérité de default, GitLab peut l'annuler, et l'annule."
 ```
 
@@ -183,10 +183,10 @@ showNotice: false
 questions:
   - prompt: "Un job deploy-production, en cours, n'a pas interruptible: true. Un nouveau commit arrive sur main. Que fait l'annulation automatique ?"
     answers:
-      - "Elle n'annule pas le pipeline : un job en cours qui n'accepte pas l'annulation le protège"
       - "Elle annule deploy-production au milieu de son travail"
+      - "Elle n'annule pas le pipeline : un job en cours qui n'accepte pas l'annulation le protège"
       - "Elle met deploy-production en pause jusqu'à la fin du nouveau pipeline"
-    correct: 1
+    correct: 2
     explanation: "Par défaut, GitLab n'annule un pipeline en cours que si ses jobs en cours sont interruptibles. Un déploiement arrêté au milieu laisserait la production dans un état inconnu : c'est pour lui qu'on garde interruptible: false."
 ```
 

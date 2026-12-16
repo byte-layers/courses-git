@@ -1,6 +1,6 @@
 ---
 title: "04 - Un cache npm qui se réutilise"
-description: "Donner aux jobs un cache npm dont la clé suit package-lock.json, le voir restauré dans le log d'un job, puis voir la clé changer quand le fichier change."
+description: "Donner aux jobs un cache npm dont la clé suit package-lock.json, le voir restauré dans le log d'un job, puis changer le fichier et voir la clé changer."
 ---
 
 Chaque job Node télécharge les mêmes paquets depuis le registre npm, à chaque pipeline. Un **cache** garde des fichiers d'un job à l'autre, et d'un pipeline à l'autre : le job le restaure au début, et peut le sauver à la fin. Cette étape met en cache le dossier où npm range les paquets qu'il télécharge.
@@ -49,7 +49,7 @@ cp atelier/pipelines/04-cache.yml atelier/calculatrice/.gitlab-ci.yml
 📖 [GitLab : CI/CD YAML syntax reference, cache:key:files](https://docs.gitlab.com/ci/yaml/#cachekeyfiles)
 
 ```hint
-`package.json` donne des plages de versions, comme `^4.18.0`, qui peuvent installer une version plus récente demain. Le fichier que lit `npm ci` fige chaque paquet à une version exacte, dépendances des dépendances comprises.
+Ici, `package.json` fige lodash et mocha, mais pas leurs propres dépendances, dont il ne parle pas. Le fichier que lit `npm ci` fige chaque paquet à une version exacte, dépendances des dépendances comprises.
 ```
 
 ```solution
@@ -67,7 +67,7 @@ cp atelier/pipelines/04-cache.yml atelier/calculatrice/.gitlab-ci.yml
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'prefix: npm' "$F" || { echo "$F n'est pas le pipeline de l'étape 04 : copiez atelier/pipelines/04-cache.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F."; exit 1; }
-grep -qE '^        - package-lock\.json *(#.*)?$' "$F" || { echo "La clé du cache ne suit pas package-lock.json. package.json donne des plages de versions : il ne dit pas exactement ce qui est installé."; exit 1; }
+grep -qE '^        - ["'\'']?package-lock\.json["'\'']? *(#.*)?$' "$F" || { echo "La clé du cache ne suit pas package-lock.json. package.json donne des plages de versions : il ne dit pas exactement ce qui est installé."; exit 1; }
 echo "La clé du cache suit package-lock.json."
 ```
 
@@ -135,13 +135,6 @@ title: "Ce que vous avez vu"
 tracksProgress: true
 showNotice: false
 questions:
-  - prompt: "Vous mettez à jour lodash : package-lock.json change. Que fait le pipeline suivant ?"
-    answers:
-      - "Il calcule une nouvelle clé, ne trouve pas de cache sous cette clé, télécharge les paquets et sauve un nouveau cache"
-      - "Il reprend l'ancien cache, qui contient le vieux lodash, et installe la mauvaise version"
-      - "Il échoue : la clé du cache ne correspond plus"
-    correct: 1
-    explanation: "La clé est une empreinte de package-lock.json : un fichier changé donne une autre clé. L'ancien cache n'est pas utilisé, il n'échoue rien. Et npm ci installe toujours les versions du lockfile : un cache trop vieux ne ferait que retélécharger."
   - prompt: "Regardez aussi le log de package. Que fait ce job qu'il ne faisait pas avant l'étape 04 ?"
     answers:
       - "Il lance npm ci et restaure le cache npm, alors qu'il ne fait qu'emballer dist/"
@@ -151,4 +144,58 @@ questions:
     explanation: "default s'applique à tous les jobs, package et livrer compris : ils restaurent le cache et installent des paquets dont ils n'ont pas besoin. L'étape 05 réserve ce réglage aux jobs Node."
 ```
 
-⚖️ **Remarque.** Tous les jobs sauvent le cache à la fin, même ceux qui n'y ont rien ajouté : c'est la politique par défaut, `pull-push`. Quand plusieurs jobs tournent en même temps, ils réécrivent le même cache. L'étape 05 ne laisse qu'un job le sauver. Une branche protégée, comme `main`, a aussi ses caches à elle : GitLab ajoute `-protected` à leur clé, pour qu'une branche non protégée ne puisse pas les modifier.
+## 04.3 - Changer le lockfile, voir la clé changer
+
+<!-- goal: run, observe -->
+
+🧪 **Expérience.** La clé du cache est une empreinte de `package-lock.json`. Changez ce fichier sans toucher aux paquets : passez la version de la calculatrice de 1.0.0 à 1.0.1, dans `package.json` et dans `package-lock.json`.
+
+| Morceau | Rôle |
+|---|---|
+| `sed -i.bak '1,10s/…/…/' package-lock.json` | remplace `"version": "1.0.0"` par `"version": "1.0.1"` dans les dix premières lignes, celles qui décrivent la calculatrice elle-même ; `-i.bak` modifie le fichier en gardant une copie `.bak`, sous macOS comme sous Linux |
+| `sed -i.bak '3s/…/…/' package.json` | la même chose, à la ligne 3 de `package.json` |
+| `rm -f *.bak` | supprime les copies |
+
+```exec
+label: "Passer la calculatrice en 1.0.1"
+---
+(cd atelier/calculatrice && sed -i.bak '1,10s/"version": "1.0.0"/"version": "1.0.1"/' package-lock.json && sed -i.bak '3s/"version": "1.0.0"/"version": "1.0.1"/' package.json && rm -f *.bak && git diff --stat)
+```
+
+```quiz
+prompt: "Avant de pousser : que fait unit-tests dans le pipeline suivant ?"
+answers:
+  - "Il reprend le cache d'avant : les paquets n'ont pas changé"
+  - "Il échoue : la clé du cache ne correspond plus"
+  - "Il cherche un cache sous une nouvelle clé, ne le trouve pas, et npm ci télécharge les paquets"
+correct: 3
+explanation: "La clé est une empreinte du contenu de package-lock.json, pas des paquets qu'il décrit : un fichier changé donne une autre clé, même si les paquets sont les mêmes. Faute de cache, rien n'échoue : npm ci retélécharge, et un job sauve le nouveau cache à la fin."
+```
+
+Publiez le changement :
+
+```exec
+label: "Publier la version 1.0.1"
+---
+(cd atelier/calculatrice && git commit -am "Version 1.0.1" && git push)
+```
+
+Quand le pipeline est fini, relisez les lignes du cache de `unit-tests` : la clé, après `npm-`, n'est plus la même qu'en 04.2.
+
+```exec
+label: "Lire le cache dans le log de unit-tests"
+---
+sh atelier/tools/pipeline.sh --log unit-tests
+```
+
+```verify
+grep -q '"version": "1.0.1"' atelier/calculatrice/package-lock.json || { echo "package-lock.json n'est pas en 1.0.1 : lancez le bloc qui change la version."; exit 1; }
+git -C atelier/calculatrice log -1 --format=%s | grep -q '1.0.1' || { echo "Le dernier commit n'est pas « Version 1.0.1 » : publiez le changement."; exit 1; }
+OUT=$(sh atelier/tools/pipeline.sh) || exit 1
+echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de main n'est pas vert : $(echo "$OUT" | head -1). En cours ? Relancez la vérification dans une minute."; exit 1; }
+LOG=$(sh atelier/tools/pipeline.sh --log unit-tests) || exit 1
+echo "$LOG" | grep -qi 'Successfully extracted cache' && { echo "unit-tests a encore trouvé un cache : le pipeline affiché est-il celui de « Version 1.0.1 » ?"; exit 1; }
+echo "Nouvelle clé, pas de cache trouvé : unit-tests a retéléchargé les paquets."
+```
+
+⚖️ **Remarque.** Tous les jobs ont la politique par défaut, `pull-push` : chacun peut sauver le cache à la fin. Quand plusieurs jobs tournent en même temps, ils écrivent sous la même clé, et le dernier qui finit l'emporte. L'étape 05 ne laisse qu'un job le sauver. Une branche protégée, comme `main`, a aussi ses caches à elle : GitLab ajoute `-protected` à leur clé, pour qu'une branche non protégée ne puisse pas les modifier.

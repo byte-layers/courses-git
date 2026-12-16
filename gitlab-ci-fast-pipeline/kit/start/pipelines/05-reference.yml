@@ -65,7 +65,7 @@ integration-tests:
     - !reference [.npm, before_script]
     - echo "Démarrage du service simulé"
   script:
-    - node -e "require('./operations').add(2, 3) === 5 || process.exit(1)"
+    - node -e "require('./dist/operations').add(2, 3) === 5 || process.exit(1)"
     - sleep 60  # simule une suite d'intégration plus longue
 
 package:

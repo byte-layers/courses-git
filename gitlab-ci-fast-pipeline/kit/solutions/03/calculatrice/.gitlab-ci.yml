@@ -48,7 +48,7 @@ integration-tests:
   needs: [build-app]
   script:
     - npm ci --ignore-scripts
-    - node -e "require('./operations').add(2, 3) === 5 || process.exit(1)"
+    - node -e "require('./dist/operations').add(2, 3) === 5 || process.exit(1)"
     - sleep 60  # simule une suite d'intégration plus longue
 
 package:

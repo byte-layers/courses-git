@@ -62,9 +62,9 @@ Regardez `integration-tests` dans le fichier copié avant de le pousser.
 prompt: "Avant de pousser : que devient integration-tests, qui étend .npm mais a son propre before_script ?"
 answers:
   - "Il lance npm ci, puis l'echo : extends ajoute ses lignes à celles du modèle"
-  - "Il ne lance que l'echo : son before_script remplace celui du modèle, et le job échoue faute de lodash"
   - "Le pipeline est refusé : un job ne peut pas redéfinir une clé de son modèle"
-correct: 2
+  - "Il ne lance que l'echo : son before_script remplace celui du modèle, et le job échoue faute de lodash"
+correct: 3
 explanation: "extends fusionne les dictionnaires clé par clé, mais une liste n'est pas fusionnée : celle du job remplace celle du modèle. Le before_script du job n'a plus npm ci, et la calculatrice a besoin de lodash."
 ```
 
@@ -141,10 +141,10 @@ showNotice: false
 questions:
   - prompt: "Dans la configuration complète, quelle est la policy du cache de lint ?"
     answers:
-      - "pull, celle du modèle .npm, que lint ne redéfinit pas"
       - "pull-push, la politique par défaut de GitLab"
+      - "pull, celle du modèle .npm, que lint ne redéfinit pas"
       - "lint n'a pas de cache : extends ne recopie pas le cache"
-    correct: 1
+    correct: 2
     explanation: "lint reprend tout le modèle, cache compris, et ne redéfinit rien du cache : sa policy est pull. Seul build-app, qui redéfinit policy, sauve le cache."
   - prompt: "Vous ajoutez une option à la commande npm ci du modèle .npm. Combien de lignes changez-vous ?"
     answers:
@@ -201,6 +201,12 @@ Rouvrez l'onglet **Full configuration** : la configuration complète est la mêm
 ## 05.4 - Ranger
 
 Le projet `calculatrice-rapide` ne sert plus. Supprimez-le sur gitlab.com : **Settings**, **General**, **Advanced**, **Delete project**. gitlab.com le garde quelques jours avant de l'effacer pour de bon.
+
+Si vous avez créé un jeton en 01.2, supprimez son fichier, puis révoquez-le sur gitlab.com : **Edit profile**, **Personal access tokens**, **Revoke** sur sa ligne.
+
+```bash
+rm -f atelier/.jeton-gitlab
+```
 
 Votre dossier `atelier/` reste sur votre poste, avec l'historique Git de la calculatrice. Supprimez-le si vous voulez repartir du kit :
 

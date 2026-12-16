@@ -11,13 +11,14 @@
 #                   et de npm ci
 # Lit l'API de GitLab sans connexion : le projet doit être public. Sans connexion, gitlab.com
 # accepte 60 requêtes par heure et par adresse IP ; avec un jeton d'accès personnel (portée
-# read_api) dans la variable GITLAB_TOKEN, la limite est bien plus haute.
+# read_api) dans le fichier atelier/.jeton-gitlab ou la variable GITLAB_TOKEN, la limite est bien plus haute.
 R=$(git -C atelier/calculatrice remote get-url origin 2>/dev/null)
 [ -n "$R" ] || { echo "atelier/calculatrice n'a pas de remote origin : refaites 01.2, depuis le dossier du lab." >&2; exit 1; }
 case "$R" in
   git@*) H="https://$(echo "$R" | sed -E 's#git@([^:]+):.*#\1#')"; P=$(echo "$R" | sed -E 's#git@[^:]+:##') ;;
   *) H=$(echo "$R" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$R" | sed -E 's#^https?://[^/]+/##') ;;
 esac
+[ -z "$GITLAB_TOKEN" ] && [ -s atelier/.jeton-gitlab ] && GITLAB_TOKEN=$(cat atelier/.jeton-gitlab)
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 get() {
   if [ -n "$GITLAB_TOKEN" ]; then O=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $GITLAB_TOKEN" "$1"); else O=$(curl -sS -w '\n%{http_code}' "$1"); fi
@@ -37,7 +38,7 @@ show() {  # $1 : requête qui choisit le pipeline, $2 : message si aucun
   D=$(get "$A/pipelines/$ID") || exit 1
   echo "pipeline $ID $(echo "$D" | sed -E 's/^[^]]*"status":"([a-z_]+)".*/\1/')"
   echo "$D" | sed -nE 's/.*"duration":([0-9]+).*/durée \1 s/p'
-  get "$A/pipelines/$ID/jobs?per_page=100" | split | sed -nE 's/^[0-9]+,"status":"([a-z_]+)","stage":"[^"]*","name":"([^"]+)".*"duration":([0-9]+)[.0-9]*,.*/\2 \1 \3 s/p; t; s/^[0-9]+,"status":"([a-z_]+)","stage":"[^"]*","name":"([^"]+)".*/\2 \1 - s/p'
+  get "$A/pipelines/$ID/jobs?per_page=100" | split | sed -nE -e 's/^[0-9]+,"status":"([a-z_]+)","stage":"[^"]*","name":"([^"]+)".*"duration":([0-9]+)[.0-9]*,.*/\2 \1 \3 s/p' -e 't' -e 's/^[0-9]+,"status":"([a-z_]+)","stage":"[^"]*","name":"([^"]+)".*/\2 \1 - s/p'
 }
 case "$1" in
   "") show "ref=main" "sur main : le git push a-t-il réussi ?" ;;

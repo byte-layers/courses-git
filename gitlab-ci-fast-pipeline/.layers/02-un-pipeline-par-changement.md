@@ -55,10 +55,10 @@ label: "Publier la branche et ouvrir la merge request"
 ```quiz
 prompt: "Avant de regarder : combien de pipelines ce push lance-t-il sur le commit « Tester multiply » ?"
 answers:
-  - "Un : un commit, un pipeline"
   - "Deux : un pipeline de branche pour le push, un pipeline de merge request pour la merge request ouverte"
+  - "Un : un commit, un pipeline"
   - "Aucun : un pipeline ne se lance que sur main"
-correct: 2
+correct: 1
 explanation: "Le push lance le pipeline de la branche. La merge request ouverte en lance un second, parce que le fichier a au moins un job prévu pour les merge requests : la règle $CI_PIPELINE_SOURCE == \"merge_request_event\" de unit-tests."
 ```
 
@@ -86,10 +86,10 @@ showNotice: false
 questions:
   - prompt: "Vous poussez un second commit sur test-multiply, la merge request toujours ouverte. Combien de pipelines en plus ?"
     answers:
-      - "Deux de plus : chaque push sur une branche qui a une merge request ouverte en lance deux"
       - "Un de plus : GitLab n'en relance qu'un"
       - "Aucun : la merge request est déjà testée"
-    correct: 1
+      - "Deux de plus : chaque push sur une branche qui a une merge request ouverte en lance deux"
+    correct: 3
     explanation: "Rien n'a changé dans la configuration : chaque push lance le pipeline de branche, et chaque nouveau commit d'une merge request ouverte lance son pipeline de merge request. Le doublon se répète à chaque commit."
 ```
 
@@ -124,12 +124,12 @@ Les règles se lisent de haut en bas, et la première qui correspond décide :
 | `$CI_COMMIT_BRANCH && $____` avec `when: never` | un pipeline de branche, sur une branche qui a une merge request ouverte | pas de pipeline |
 | `$CI_COMMIT_BRANCH` | tout autre pipeline de branche, par exemple sur `main` | créé |
 
-Un pipeline qu'aucune règle ne retient n'est pas créé. Il reste à trouver la variable de la deuxième règle : GitLab la définit dans un pipeline de branche seulement quand cette branche est la source d'une merge request ouverte. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez `____` par son nom, sans le `$`, déjà écrit. Le commentaire peut rester.
+Un pipeline qu'aucune règle ne retient n'est pas créé. Il reste à trouver la variable de la deuxième règle : GitLab la définit seulement quand la branche est la source d'une merge request ouverte. Ouvrez `atelier/calculatrice/.gitlab-ci.yml` et remplacez `____` par son nom, sans le `$`, déjà écrit. Le commentaire peut rester.
 
 📖 [GitLab : Predefined CI/CD variables reference](https://docs.gitlab.com/ci/variables/predefined_variables/#predefined-variables)
 
 ```hint
-Dans la table des variables prédéfinies, cherchez celles dont le nom commence par `CI_OPEN_`. Celle qu'il faut liste les merge requests ouvertes dont la branche est la source, et n'existe que dans un pipeline de branche.
+Dans la table des variables prédéfinies, cherchez celles dont le nom commence par `CI_OPEN_`. Celle qu'il faut liste les merge requests ouvertes dont la branche est la source : elle n'existe que si la branche en a une.
 ```
 
 ```solution
@@ -168,7 +168,7 @@ label: "Lister les pipelines du nouveau commit"
 sh atelier/tools/pipeline.sh --commit
 ```
 
-Le nouveau commit n'a plus qu'un pipeline, de merge request. Ouvrez-le : il contient tous les jobs. Dans un pipeline de merge request, un job sans `rules` tourne comme dans un pipeline de branche.
+Le nouveau commit n'a plus qu'un pipeline, de merge request. Ouvrez-le : il contient tous les jobs sauf `livrer`, réservé à `main` par sa règle. En 02.1, le pipeline de merge request n'avait que `unit-tests`, le seul job prévu pour les merge requests ; avec `workflow:rules`, un job sans `rules` tourne aussi dans les pipelines de merge request.
 
 ```verify
 OUT=$(sh atelier/tools/pipeline.sh --commit) || exit 1
@@ -201,4 +201,4 @@ echo "$OUT" | head -1 | grep -q ' success$' || { echo "Le dernier pipeline de ma
 echo "main a workflow:rules, et son pipeline est vert. Notez sa durée : $(echo "$OUT" | sed -n 2p)."
 ```
 
-⚖️ **Remarque.** Ce `workflow` garde le pipeline de merge request et écarte celui de branche. L'inverse se défend aussi : garder les pipelines de branche et n'avoir aucun pipeline de merge request. Le pipeline de merge request a deux avantages : il s'affiche dans la merge request, et des réglages comme *Pipelines must succeed* s'appuient sur lui. GitLab fournit ce choix tout fait : un modèle nommé *MergeRequest-Pipelines*, à inclure avec `include: template:`.
+⚖️ **Remarque.** Ce `workflow` garde le pipeline de merge request et écarte celui de branche. L'inverse se défend aussi : garder les pipelines de branche et n'avoir aucun pipeline de merge request. Le pipeline de merge request a deux avantages : il s'affiche dans la merge request, et des réglages comme *Pipelines must succeed* s'appuient sur lui. Écrire ces trois règles soi-même vaut mieux que reprendre un modèle de GitLab : le modèle *MergeRequest-Pipelines* est déprécié, et il ne crée aucun pipeline sur une branche sans merge request.
