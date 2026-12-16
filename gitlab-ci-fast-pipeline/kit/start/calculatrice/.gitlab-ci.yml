@@ -1,0 +1,59 @@
+# Pipeline de départ du lab : il marche, mais il est lent et se répète.
+stages:
+  - build
+  - test
+  - package
+  - livraison
+
+default:
+  image: node:24-bookworm-slim
+
+build-app:
+  stage: build
+  script:
+    - npm ci --ignore-scripts
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+lint:
+  stage: test
+  script:
+    - npm ci --ignore-scripts
+    - npm run lint
+
+unit-tests:
+  stage: test
+  script:
+    - npm ci --ignore-scripts
+    - npm test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+integration-tests:
+  stage: test
+  script:
+    - npm ci --ignore-scripts
+    - node -e "require('./operations').add(2, 3) === 5 || process.exit(1)"
+    - sleep 60  # simule une suite d'intégration plus longue
+
+package:
+  stage: package
+  script:
+    - tar czf calculatrice.tar.gz dist/
+  artifacts:
+    paths:
+      - calculatrice.tar.gz
+    expire_in: 1 day
+
+livrer:
+  stage: livraison
+  script:
+    - echo "Livraison de calculatrice.tar.gz"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
