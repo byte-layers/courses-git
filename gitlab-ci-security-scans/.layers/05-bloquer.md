@@ -94,7 +94,9 @@ label: "Afficher le dernier pipeline de main"
 sh atelier/tools/pipeline.sh
 ```
 
-Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois.
+Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois. Le graphe du pipeline regroupe en tête les jobs en échec :
+
+![Le pipeline de main en échec, groupé par Job dependencies : npm-audit et trivy-fs en rouge sous Failed jobs, gitleaks, semgrep et les autres jobs verts, livrer sauté (projet de test calculatrice-securite-r6, décembre 2026)](assets/05-1-pipeline-rouge.webp)
 
 ```verify
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1

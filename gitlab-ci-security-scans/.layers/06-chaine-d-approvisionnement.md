@@ -59,7 +59,13 @@ label: "Lire le log de npm-signatures"
 sh atelier/tools/pipeline.sh --log npm-signatures
 ```
 
-La fin du log compte les paquets vérifiés : `audited … packages in …s`, puis `… packages have verified registry signatures`.
+La fin du log compte les paquets vérifiés :
+
+```text
+$ npm audit signatures
+audited 25 packages in 0s
+25 packages have verified registry signatures
+```
 
 ```verify
 F=atelier/calculatrice/.gitlab-ci.yml
@@ -127,12 +133,18 @@ label: "Publier l'empreinte altérée"
 (cd atelier/calculatrice && git commit -am "Empreinte de Semgrep altérée" && git push)
 ```
 
-Quand le pipeline est fini, lisez le log de `semgrep` : il s'arrête dès la préparation du job, sur une erreur de téléchargement de l'image.
+Quand le pipeline est fini, lisez le log de `semgrep` : il s'arrête dès la préparation du job, avant le script.
 
 ```exec
 label: "Lire le log de semgrep"
 ---
 sh atelier/tools/pipeline.sh --log semgrep
+```
+
+Le runner demande l'image au registre par son empreinte, et le registre ne la connaît pas :
+
+```text
+ERROR: Job failed: failed to pull image "semgrep/semgrep:1.184.0@sha256:cc1b68266e…" with specified policies [always]: … manifest unknown
 ```
 
 ```verify
