@@ -100,6 +100,8 @@ explanation: "build-app n'attend rien, comme tout job du premier stage. lint et 
 
 Ouvrez le pipeline dans **Build**, **Pipelines** : lint et unit-tests tournent en même temps que build-app. Choisissez **Group jobs by** : **Job dependencies**, puis activez **Show dependencies** : des traits relient chaque job à ceux qu'il attend.
 
+![Le pipeline groupé par Job dependencies : build-app, lint et unit-tests dans la première colonne, integration-tests et package reliés à ceux qu'ils attendent, livrer à part, manuel (projet de test calculatrice-rapide-r5, décembre 2026)](assets/03-1-needs-graphe.webp)
+
 ```exec
 label: "Afficher le dernier pipeline de main"
 ---

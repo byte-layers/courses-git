@@ -56,7 +56,7 @@ case "$1" in
     J=$(get "$A/pipelines/$ID/jobs?per_page=100" | split | sed -nE "s/^([0-9]+),\"status\":\"[a-z_]+\",\"stage\":\"[^\"]*\",\"name\":\"$2\".*/\1/p")
     [ -n "$J" ] || { echo "Le dernier pipeline de main n'a pas de job $2." >&2; exit 1; }
     echo "job $2 ($J), pipeline $ID"
-    get "$A/jobs/$J/trace" | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g; s/^section_[a-z]+:[0-9]+:[a-z_0-9]+\r?//' | tr -d '\r' | grep -iE 'cache|npm ci|added [0-9]+ packages' ;;
+    get "$A/jobs/$J/trace" | tr -d '\r' | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g; s/^[0-9]{4}-[0-9-]+T[0-9:.]+Z [0-9]{2}[OE]\+? ?//; s/section_(start|end):[0-9]+:[a-z_0-9.]+//g' | grep -vE '^ *$|presigned URL|Selecting primary cache URL|Downloading cache from|Uploading cache.zip' | grep -iE 'cache|npm ci|added [0-9]+ packages' ;;
   *) echo "Option inconnue : $1" >&2; exit 1 ;;
 esac
 exit 0
