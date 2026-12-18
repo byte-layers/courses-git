@@ -1,0 +1,87 @@
+# Étape 05 : un modèle .npm que seuls les jobs Node étendent.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - build
+  - test
+  - package
+  - livraison
+
+default:
+  image: node:24-bookworm-slim
+  interruptible: true
+
+.npm:
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - .npm/
+    policy: pull
+  before_script:
+    - npm ci --cache .npm --prefer-offline --ignore-scripts
+
+build-app:
+  extends: .npm
+  stage: build
+  cache:
+    policy: pull-push
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+lint:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm run lint
+
+unit-tests:
+  extends: .npm
+  stage: test
+  needs: []
+  script:
+    - npm test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+integration-tests:
+  extends: .npm
+  stage: test
+  needs: [build-app]
+  before_script:
+    - echo "Démarrage du service simulé"
+  script:
+    - node -e "require('./dist/operations').add(2, 3) === 5 || process.exit(1)"
+    - sleep 60  # simule une suite d'intégration plus longue
+
+package:
+  stage: package
+  needs: [build-app, unit-tests]
+  script:
+    - tar czf calculatrice.tar.gz dist/
+  artifacts:
+    paths:
+      - calculatrice.tar.gz
+    expire_in: 1 day
+
+livrer:
+  stage: livraison
+  script:
+    - echo "Livraison de calculatrice.tar.gz"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true

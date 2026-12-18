@@ -1,0 +1,17 @@
+{
+  "name": "calculatrice",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "lint": "node --check operations.js && node --check test.js && node --check build.js && node --check server.js",
+    "start": "node server.js",
+    "test": "mocha test.js"
+  },
+  "dependencies": {
+    "lodash": "4.17.4"
+  },
+  "devDependencies": {
+    "mocha": "5.2.0"
+  }
+}
