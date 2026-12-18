@@ -62,7 +62,7 @@ F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'audit-level=critical' "$F" || { echo "$F n'est pas le pipeline de l'étape 05 : copiez atelier/pipelines/05-bloquer.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F."; exit 1; }
 L=$(grep -E '^ *- trivy fs ' "$F")
-echo "$L" | grep -qE -- '--severity[ =][A-Z,]*CRITICAL' || { echo "La commande de Trivy n'a pas de --severity qui compte CRITICAL : $L"; exit 1; }
+echo "$L" | grep -qE -- '--severity[ =]CRITICAL( |$)' || { echo "Attendu : --severity CRITICAL, le seuil de npm audit. Trouvé : $L"; exit 1; }
 echo "$L" | grep -qE -- '--exit-code[ =][1-9]' || { echo "La commande de Trivy n'a pas d'option qui la fait échouer : sans elle, Trivy sort avec 0 quoi qu'il trouve. $L"; exit 1; }
 [ "$(grep -c 'allow_failure: true' "$F")" -eq 1 ] || { echo "Un scan garde allow_failure: true : seul livrer, le job manuel, doit l'avoir."; exit 1; }
 echo "Les quatre scans bloquent, Trivy compris."
@@ -94,7 +94,7 @@ label: "Afficher le dernier pipeline de main"
 sh atelier/tools/pipeline.sh
 ```
 
-Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois. Ouvrez-le et choisissez **Group jobs by** : **Job dependencies** : les jobs en échec sont regroupés en tête.
+Dans **Build**, **Pipelines**, le pipeline de `main` est rouge, pour la première fois. Ouvrez-le et choisissez **Job dependencies** dans **Group jobs by** ; les jobs en échec sont regroupés en tête.
 
 ![Le pipeline de main en échec, groupé par Job dependencies : npm-audit et trivy-fs en rouge sous Failed jobs, gitleaks, semgrep et les autres jobs verts, livrer sauté (projet de test calculatrice-securite-r6, décembre 2026)](assets/05-1-pipeline-rouge.webp)
 

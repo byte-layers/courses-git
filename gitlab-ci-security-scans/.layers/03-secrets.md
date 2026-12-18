@@ -147,6 +147,7 @@ explanation: "Supprimer un fichier crée un nouveau commit ; l'ancien, avec la c
 
 ```verify
 [ -f atelier/calculatrice/config.js ] && { echo "config.js est encore là : lancez le bloc qui le supprime."; exit 1; }
+[ "$(git -C atelier/calculatrice rev-parse HEAD)" = "$(git -C atelier/calculatrice rev-parse @{u} 2>/dev/null)" ] || { echo "Le commit qui supprime config.js n'est pas publié : relancez le bloc qui le supprime et le pousse."; exit 1; }
 OUT=$(sh atelier/tools/pipeline.sh --branch essai-secret) || exit 1
 echo "$OUT" | head -1 | grep -qE ' (success|failed)$' || { echo "Le pipeline de essai-secret tourne encore : relancez la vérification dans une minute."; exit 1; }
 echo "$OUT" | grep -q '^gitleaks failed ' || { echo "gitleaks n'est pas en échec dans le dernier pipeline de essai-secret : $(echo "$OUT" | grep '^gitleaks')."; exit 1; }
