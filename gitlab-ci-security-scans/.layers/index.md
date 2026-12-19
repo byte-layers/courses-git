@@ -15,7 +15,7 @@ options:
   allowManualProgress: false
   autoCompleteOnNext: unverifiable
 contract:
-  goal: "Lancer des jobs de scan donnés (npm audit, Trivy fs, gitleaks, Semgrep) sur la calculatrice, lire ce que chacun trouve et ce qu'il ne voit pas, puis les rendre bloquants à un seuil et corriger jusqu'au vert."
+  goal: "Lancer des jobs de scan donnés (npm audit, Trivy fs, gitleaks, Semgrep) sur la calculatrice, lire ce que chacun trouve et ce qu'il ne voit pas, puis les rendre bloquants à un seuil et corriger jusqu'au vert, puis vérifier la signature des paquets et épingler les images par leur empreinte."
   goal_verbs: [run, observe, secure]
   level: intermediate
   profile: [learner, professional]
@@ -27,7 +27,7 @@ contract:
   exercise_reason: "Un scanner se comprend en le voyant trouver, et rater : l'apprenant lance les jobs donnés, glisse un faux secret et un eval sur des branches d'essai, puis trouve deux valeurs (le seuil de sévérité, l'option qui fait échouer le job) pour rendre Trivy bloquant, et corrige la dépendance jusqu'au vert."
   delivery: platform
   validated_by: boris
-  validated_on: 2026-12-16
+  validated_on: 2026-12-19
 ---
 
 La **calculatrice** est une petite application Node.js : des opérations (`add`, `subtract`, `multiply`) qui s'appuient sur la bibliothèque **lodash**, leurs tests et un script qui construit le code livré. Son pipeline GitLab CI, donné dans le kit, construit, vérifie, teste et livre une archive. Il ne cherche aucune faille. Or la calculatrice dépend d'une **vieille version de lodash**, avec des vulnérabilités connues.
