@@ -4,7 +4,10 @@
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
 U=$(printf '\037')
 # Chaque bloc de premier niveau sur une ligne : nom, extends et texte, séparés par le caractère 0x1f.
 # Un nom entre guillemets ou suivi d'une ancre (&nom) est reconnu ; extends en ligne ou en liste.
@@ -37,7 +40,6 @@ for k in image config; do
   JOBS="$JOBS$(echo "$M" | cut -d"$U" -f1)
 "
 done
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "pipelines?sha=$H&ref=main&per_page=1") || exit 1
 P=$(echo "$J" | sed -nE 's/^\[\{"id":([0-9]+).*/\1/p')

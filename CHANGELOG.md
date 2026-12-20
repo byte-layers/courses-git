@@ -2,6 +2,14 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-delivery-challenge v2 : des contrôles qui lisent ce qui est publié — 2026-12-20
+
+Relecture indépendante des choix de la v1, demandée par Boris. Les contrôles 02, 03 et 04 lisent le `.gitlab-ci.yml` de `main` sur GitLab, et non plus le fichier local : un travail non poussé ne passe plus. Le contrôle 02 demande que les tests eux-mêmes partent sans attendre la construction ; `needs: []` sur la seule syntaxe ne suffit plus. La solution de la tâche 1 ne montre plus le `needs` et le cache de la tâche 2. Les prérequis citent les labs Node `gitlab-ci-fast-pipeline` et `gitlab-ci-security-scans` au lieu des labs Python. Une phrase dit quoi faire si l'image de base du `Dockerfile` vieillit. Contrôles 01 à 04 joués contre le pipeline final du rejeu de la v1 sur gitlab.com, et quatre cas justes ou faux du contrôle 02 joués en local ; pas de nouveau rejeu entier.
+
+## stacks/gitlab-ci v5 : les labs Node, du pipeline rapide à la livraison — 2026-12-20
+
+Le stack accueille les cinq contenus Node (calculatrice) : `gitlab-ci-fast-pipeline` dans « Accélérer », `gitlab-ci-security-scans` dans une nouvelle couche « Sécuriser », `gitlab-ci-build-image`, `gitlab-review-environments` et le challenge `gitlab-ci-delivery-challenge` dans « Livrer ».
+
 ## gitlab-ci-python-rules-dag v3 : des configurations à critiquer, un déploiement à commander — 2026-12-20
 
 Contrat validé par Boris le 2026-12-20, premier essai des « gestes de l'apprenant à l'ère de l'IA ». Nouveau titre. Trois configurations données ont un défaut que GitLab ne signale pas, à trouver et à corriger : `workflow:rules` mal ordonné (deux pipelines), `rules:changes` qui oublie `.gitlab-ci.yml` (vert sans tests), `interruptible` qui coupe un déploiement. `deploy:prod` part d'une consigne écrite par l'apprenant ; `needs` s'écrit à la main, après une prédiction. Contrôles plus tolérants sur l'écriture YAML, et un message quand GitLab limite les requêtes. Rejeu complet sur gitlab.com le 2026-12-20 (91 s puis 63 s avec `needs`), qui a fait remplacer une expérience : passer de Python 3.13 à 3.14 puis revenir cassait le cache `.venv`. Le rattrapage du lab 4 télécharge désormais le fichier du tag `gitlab-ci-python-rules-dag/v2`, inchangé pour ses lecteurs.
