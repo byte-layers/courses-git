@@ -1,9 +1,9 @@
 ---
 title: "01 - Un seul pipeline par commit"
-description: "Créer la branche feat/rules et sa merge request vers develop, comprendre pourquoi GitLab peut lancer deux pipelines pour un même commit, puis l'en empêcher avec les quatre règles de workflow:rules."
+description: "Ouvrir une merge request vers develop, compter les pipelines qu'un push déclenche, puis corriger un bloc workflow:rules qui ne fait pas ce qu'il annonce."
 ---
 
-GitLab connaît plusieurs sortes de pipelines. Un **pipeline de branche** part d'un push sur une branche. Un **pipeline de merge request** part d'un push sur la branche source d'une merge request ouverte, et s'affiche dans la merge request. Cette étape les règle une fois pour toutes. 01.1 et 01.2 sont des **supports** ; 01.3 est un **objectif**.
+GitLab connaît plusieurs sortes de pipelines. Un **pipeline de branche** part d'un push sur une branche. Un **pipeline de merge request** appartient à une merge request ouverte, et s'affiche sur sa page. Vous allez voir ce qui se passe quand un même push concerne les deux.
 
 ## 01.1 - Ouvrir la branche et sa merge request
 
@@ -161,11 +161,11 @@ echo "$M" | grep -q '"target_branch":"develop"' || { echo "La merge request de f
 echo "feat/rules a sa merge request ouverte vers develop."
 ```
 
-## 01.2 - Deux pipelines pour un commit
+## 01.2 - Compter les pipelines d'un commit
 
-Pour l'instant, aucun job de votre fichier ne parle de merge request : GitLab ne lance que des pipelines de branche, et la merge request affiche celui de sa branche source. Tout change dès qu'un job a une règle qui vise les merge requests, comme celle de l'étape 02 : GitLab lance alors, pour **chaque** push sur `feat/rules`, un pipeline de branche **et** un pipeline de merge request, pour le même commit. Les deux font le même travail, et vous payez deux fois les minutes de runner.
+<!-- goal: observe -->
 
-Si vous voulez le voir, ajoutez provisoirement ce job à la fin de `.gitlab-ci.yml`, publiez, puis ouvrez **Build > Pipelines** : deux lignes portent le même commit, l'une étiquetée **branch**, l'autre **merge request**.
+Pour l'instant, aucun job du fichier ne parle de merge request : un push sur `feat/rules` ne lance qu'un pipeline de branche. Ajoutez à la fin de `.gitlab-ci.yml` ce job, que sa règle réserve aux pipelines de merge request :
 
 ```yaml
 mr-check:
@@ -176,60 +176,96 @@ mr-check:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 ```
 
-Retirez ensuite ce job avant de continuer. 📖 [GitLab : Avoid duplicate pipelines](https://docs.gitlab.com/ci/jobs/job_rules/#avoid-duplicate-pipelines)
-
-```acknowledge
-J'ai compris d'où vient le doublon : un pipeline de branche et un pipeline de merge request pour le même commit
+```quiz
+title: "Avant de publier"
+questions:
+  - prompt: "Vous allez pousser un seul commit sur feat/rules, qui a une merge request ouverte. Combien de pipelines vont partir ?"
+    answers:
+      - "Aucun : mr-check attend la fusion"
+      - "Un, avec les trois jobs"
+      - "Deux, pour le même commit"
+    correct: 3
+    explanation: "Publiez et comptez : la réponse est dans Build > Pipelines."
 ```
 
-## 01.3 - Un seul pipeline avec workflow:rules
+Publiez ce changement, en un commit et un push :
 
-<!-- goal: configure, observe -->
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Ajoute un job de merge request" && git push
+```
 
-Le bloc **`workflow:rules`**, en haut du fichier, décide si un pipeline a le droit d'exister. GitLab lit ses règles dans l'ordre et s'arrête à la **première** qui correspond : sans `when`, elle laisse le pipeline exister ; avec `when: never`, elle l'interdit. Si aucune ne correspond, pas de pipeline.
+🧪 Ouvrez **Build > Pipelines**. Deux lignes portent le même commit, l'une étiquetée **branch**, l'autre **merge request**. Ouvrez chacune et regardez ses jobs.
+
+```quiz
+title: "Qu'avez-vous observé ?"
+tracksProgress: true
+showNotice: false
+questions:
+  - prompt: "Où se trouvent les jobs ?"
+    answers:
+      - "Les trois jobs sont dans les deux pipelines"
+      - "mr-check dans le pipeline de merge request, build-app et unit-test-job dans celui de branche"
+      - "Les trois jobs sont dans le pipeline de merge request, l'autre est vide"
+    correct: 2
+    explanation: "Un job sans rules n'entre pas dans un pipeline de merge request, tant que le fichier n'a pas de bloc workflow:rules. Le résultat d'un commit est donc coupé en deux : il faut ouvrir deux pipelines pour le connaître."
+```
+
+## 01.3 - Corriger un workflow:rules qui laisse passer le doublon
+
+<!-- goal: review, configure, observe -->
+
+Le bloc **`workflow:rules`**, en haut du fichier, décide si un pipeline a le droit d'exister. GitLab lit ses règles dans l'ordre et s'arrête à la **première** qui correspond : sans `when`, le pipeline existe ; avec `when: never`, il est refusé. Si aucune règle ne correspond, il n'y a pas de pipeline.
 
 Les règles s'écrivent avec des **variables prédéfinies**, que GitLab remplit pour chaque pipeline :
 
 | Variable | Ce qu'elle contient |
 |---|---|
-| `CI_PIPELINE_SOURCE` | l'origine du pipeline : `push`, `merge_request_event`, `web` (bouton **Run pipeline**)… |
+| `CI_PIPELINE_SOURCE` | l'origine du pipeline : `push`, `merge_request_event`, `web` (bouton **New pipeline**)… |
 | `CI_COMMIT_BRANCH` | la branche, pour un pipeline de branche ; vide dans un pipeline de merge request |
 | `CI_DEFAULT_BRANCH` | la branche par défaut du projet, ici `main` |
 | `CI_OPEN_MERGE_REQUESTS` | les merge requests ouvertes depuis cette branche ; vide s'il n'y en a pas |
 
-🚧 **À écrire** : ajoutez ce bloc en tête de `.gitlab-ci.yml`, et complétez la troisième règle.
+Une variable seule, comme `if: $CI_COMMIT_BRANCH`, est vraie quand elle n'est pas vide.
+
+Voici une proposition qui doit ne garder que le pipeline de merge request. Elle a **un défaut**, que GitLab ne signalera pas. Collez-la telle quelle en tête de `.gitlab-ci.yml` :
 
 ```yaml
 workflow:
   rules:
-    # 1) un pipeline de merge request : on le lance
+    # un pipeline de merge request : on le lance
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    # 2) un push sur la branche par défaut : on le lance
+    # un push sur la branche par défaut : on le lance
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    # TODO : 3) un push sur une branche qui a une merge request ouverte :
-    #        pas de pipeline de branche ; un if qui teste CI_COMMIT_BRANCH
-    #        et CI_OPEN_MERGE_REQUESTS (opérateur &&), avec when: never
-    # 4) un push sur une autre branche : on le lance
+    # un push sur une autre branche : on le lance
     - if: $CI_COMMIT_BRANCH
+    # un push sur une branche qui a une merge request ouverte : refusé
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
 ```
 
-📖 [GitLab : `workflow:rules`](https://docs.gitlab.com/ci/yaml/#workflowrules) · [`rules:if`, expressions et `&&`](https://docs.gitlab.com/ci/jobs/job_rules/#cicd-variable-expressions) · [Predefined CI/CD variables](https://docs.gitlab.com/ci/variables/predefined_variables/)
-
-```hint
-Deux lignes : `- if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS`, puis, alignée sous `if`, `when: never`. Une variable seule dans une expression est vraie si elle n'est pas vide.
-```
-
-Publiez :
+Publiez la proposition sans la corriger, pour voir ce qu'elle fait :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Un seul pipeline par commit" && git push
 ```
 
-Dans **Build > Pipelines**, le nouveau commit n'a qu'un pipeline, étiqueté **merge request** : la règle 3 a refusé le pipeline de branche, puisque `feat/rules` a une merge request ouverte, et la règle 1 a laissé passer celui de la merge request. Sur `develop` ou sur une branche sans merge request, la règle 4 lance le pipeline de branche comme avant ; sur `main`, la règle 2.
+🧪 Le fichier est accepté et tout passe au vert. Pourtant **Build > Pipelines** montre encore deux pipelines pour ce commit, et c'est pire qu'avant : avec `workflow:rules`, les jobs sans `rules` entrent aussi dans le pipeline de merge request. `build-app` et `unit-test-job` tournent maintenant deux fois.
 
-> ⚖️ Ces quatre règles sont celles que GitLab recommande pour passer des pipelines de branche aux pipelines de merge request sans doublon ; GitLab les fournit aussi en modèle prêt à inclure, `Workflows/MergeRequest-Pipelines.gitlab-ci.yml`. 📖 [Switch between branch pipelines and merge request pipelines](https://docs.gitlab.com/ci/yaml/workflow/#switch-between-branch-pipelines-and-merge-request-pipelines)
+🚧 **À corriger** : trouvez pourquoi le pipeline de branche n'est pas refusé, et corrigez le bloc. Une branche **sans** merge request doit garder son pipeline de branche.
+
+Pour chercher, prenez un push sur `feat/rules` et lisez les règles de haut en bas, comme GitLab : laquelle correspond la première ?
+
+Le job `mr-check` a fini de servir : supprimez-le du fichier.
+
+📖 [GitLab : `workflow:rules`](https://docs.gitlab.com/ci/yaml/#workflowrules) · [Switch between branch pipelines and merge request pipelines](https://docs.gitlab.com/ci/yaml/workflow/#switch-between-branch-pipelines-and-merge-request-pipelines)
+
+```hint
+Les quatre règles sont justes, c'est leur ordre qui ne l'est pas. Une règle placée après une autre qui correspond toujours avant elle n'est jamais lue.
+```
 
 ````solution
+Pour un push sur `feat/rules`, la troisième règle, `if: $CI_COMMIT_BRANCH`, correspond toujours : GitLab s'arrête là et ne lit jamais celle qui refuse. Le cas particulier passe avant le cas général.
+
 `.gitlab-ci.yml` :
 
 ```yaml
@@ -264,6 +300,14 @@ unit-test-job:
 ```
 ````
 
+Publiez la correction, puis comptez de nouveau les pipelines du dernier commit :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Refuse le pipeline de branche en double" && git push
+```
+
+Le nouveau commit n'a plus qu'un pipeline, étiqueté **merge request**.
+
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
 [ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
@@ -272,13 +316,18 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
-echo "$Y" | grep -q 'CI_OPEN_MERGE_REQUESTS' || { echo "La règle 3 de workflow:rules manque."; exit 1; }
-echo "$Y" | grep -q 'when: never' || { echo "La règle 3 doit finir par when: never."; exit 1; }
+echo "$Y" | grep -q '^workflow:' || { echo "Le bloc workflow manque en tête de .gitlab-ci.yml."; exit 1; }
+echo "$Y" | grep -q '^mr-check:' && { echo "Le job mr-check est encore dans le fichier : retirez-le."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
+job workflow | grep -qE '(if: *\$CI_COMMIT_BRANCH|- *when: *always) *$' || { echo "Aucune règle générale trouvée : une branche sans merge request doit garder son pipeline, avec if: \$CI_COMMIT_BRANCH."; exit 1; }
 L=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null)
 N=$(echo "$L" | grep -o '"source":"[a-z_]*"' | wc -l | tr -d ' ')
-[ "$N" = "1" ] || { echo "Le dernier commit de feat/rules a $N pipelines au lieu d'un seul."; exit 1; }
-echo "$L" | grep -q '"source":"merge_request_event"' || { echo "Le pipeline du dernier commit n'est pas un pipeline de merge request : la merge request est-elle ouverte ?"; exit 1; }
+[ "$N" = "1" ] || { echo "Le dernier commit de feat/rules a $N pipeline(s) au lieu d'un seul : quelle règle correspond la première pour un push sur feat/rules ?"; exit 1; }
+echo "$L" | grep -q '"source":"merge_request_event"' || { echo "Il reste le pipeline de branche : c'est celui de la merge request qu'il faut garder."; exit 1; }
 echo "Un seul pipeline pour le dernier commit, celui de la merge request."
 ```
+
+> ⚖️ Ces règles ne prévoient pas les **tags** Git : pousser un tag ne lance aucun pipeline. Un projet qui livre par tag ajoute une règle `if: $CI_COMMIT_TAG`. 📖 [GitLab : variables prédéfinies](https://docs.gitlab.com/ci/variables/predefined_variables/)

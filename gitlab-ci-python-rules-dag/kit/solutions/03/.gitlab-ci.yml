@@ -37,6 +37,7 @@ unit-test-job:
       changes:
         - "**/*.py"
         - "requirements*.txt"
+        - ".gitlab-ci.yml"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 fake-scan:
@@ -56,6 +57,7 @@ docker-build:
 
 deploy:prod:
   stage: deploy
+  interruptible: false
   script:
     - echo "Déploiement (factice) de $CI_COMMIT_SHORT_SHA"
   rules:
