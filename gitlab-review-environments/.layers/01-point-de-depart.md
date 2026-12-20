@@ -36,7 +36,7 @@ Les environnements du lab vivront dans un projet à eux. Sur gitlab.com, créez 
 
 ![Le formulaire Create blank project de gitlab.com : nom calculatrice-review, visibilité Public, case Initialize repository with a README décochée (gitlab.com, décembre 2026)](assets/01-2-create-blank-project.webp)
 
-**Facultatif, mais conseillé : un jeton de lecture.** Les vérifications du lab et `pipeline.sh` lisent l'API de GitLab. Sans connexion, gitlab.com n'accepte que 60 requêtes par heure depuis une même adresse IP, et ce lab peut en faire davantage. Un **jeton d'accès personnel** en lecture seule relève cette limite. Sur gitlab.com : votre avatar, **Edit profile**, **Personal access tokens**, **Generate token**, **Legacy token** ; un nom (`byte-layers-lab`), une expiration courte (une semaine), la seule portée **read_api**. Copiez le jeton `glpat-` affiché, puis rangez-le dans `atelier/.jeton-gitlab` ; la commande le lit au clavier sans l'afficher :
+**Un jeton de lecture.** Les vérifications du lab et `pipeline.sh` lisent l'API de GitLab, qui ne liste les environnements d'un projet qu'à un utilisateur connecté. Il leur faut donc un **jeton d'accès personnel**, en lecture seule. Sur gitlab.com : votre avatar, **Edit profile**, **Personal access tokens**, **Generate token**, **Legacy token** ; un nom (`byte-layers-lab`), une expiration courte (une semaine), la seule portée **read_api**. Copiez le jeton `glpat-` affiché, puis rangez-le dans `atelier/.jeton-gitlab` ; la commande le lit au clavier sans l'afficher :
 
 ```bash
 printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > atelier/.jeton-gitlab; chmod 600 atelier/.jeton-gitlab; unset T
@@ -45,11 +45,9 @@ printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > at
 | Morceau | Rôle |
 |---|---|
 | `stty -echo; read -r T; stty echo` | lit le jeton sans l'afficher, dans la variable `T` |
-| `printf '%s' "$T" > atelier/.jeton-gitlab` | l'écrit dans le fichier, sans retour à la ligne ; `pipeline.sh` le lit s'il existe |
+| `printf '%s' "$T" > atelier/.jeton-gitlab` | l'écrit dans le fichier, sans retour à la ligne ; `pipeline.sh` l'y lit |
 | `chmod 600` | rend le fichier lisible par vous seul |
 | `unset T` | efface le jeton de la mémoire du terminal |
-
-Sans jeton, le lab marche aussi, mais une vérification peut répondre que GitLab limite les requêtes : il faut alors attendre jusqu'à une heure.
 
 ⚖️ **Remarque.** Git ignore `atelier/`, et le jeton ne peut que lire, mais il lit tout ce que votre compte voit, projets privés compris. Il reste en clair sur votre disque jusqu'à son expiration : la fin du lab le supprime, et vous le révoquez sur gitlab.com.
 

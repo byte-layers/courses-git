@@ -11,7 +11,7 @@ case "$R" in
   git@*) H="https://$(echo "$R" | sed -E 's#git@([^:]+):.*#\1#')"; P=$(echo "$R" | sed -E 's#git@[^:]+:##') ;;
   *) H=$(echo "$R" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$R" | sed -E 's#^https?://[^/]+/##') ;;
 esac
-case "$H" in *gitlab*) ;; *) echo "Le remote origin pointe vers $H, pas vers GitLab : le jeton ne part pas ailleurs que sur GitLab." >&2; exit 1 ;; esac
+case "$H" in https://gitlab.*|https://*.gitlab.*) ;; *) echo "Le remote origin pointe vers $H, pas vers GitLab : le jeton ne part pas ailleurs que sur GitLab." >&2; exit 1 ;; esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 [ -n "$1" ] && A="$A/$1"
 T=$(mktemp); trap 'rm -f "$T"' EXIT

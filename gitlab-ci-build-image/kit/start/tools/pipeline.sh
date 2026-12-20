@@ -11,12 +11,12 @@ case "$R" in
   *) H=$(echo "$R" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$R" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 [ -z "$GITLAB_TOKEN" ] && [ -s atelier/.jeton-gitlab ] && GITLAB_TOKEN=$(cat atelier/.jeton-gitlab)
-# Le jeton ne part que vers GitLab, jamais vers un autre hôte
-case "$H" in *gitlab*) ;; *) GITLAB_TOKEN="" ;; esac
+# Le jeton ne part qu'en HTTPS, et vers un hôte nommé gitlab
+case "$H" in https://gitlab.*|https://*.gitlab.*) ;; *) GITLAB_TOKEN="" ;; esac
 get() { if [ -n "$GITLAB_TOKEN" ]; then curl -fsS -H "Authorization: Bearer $GITLAB_TOKEN" "$1"; else curl -fsS "$1"; fi; }
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 if [ -n "$GITLAB_TOKEN" ]; then C=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GITLAB_TOKEN" "$A"); else C=$(curl -s -o /dev/null -w '%{http_code}' "$A"); fi
-[ "$C" = 429 ] && { echo "GitLab limite les requêtes sans connexion (60 par heure et par adresse IP) : réessayez un peu plus tard." >&2; exit 1; }
+[ "$C" = 429 ] && { echo "GitLab limite les requêtes (429 ; sans jeton, 60 par heure et par adresse IP) : réessayez un peu plus tard." >&2; exit 1; }
 [ "$C" = 401 ] && { echo "GitLab refuse le jeton (401) : il a expiré ou il est mal copié ; recréez-le, ou supprimez atelier/.jeton-gitlab pour continuer sans." >&2; exit 1; }
 [ "$C" = 200 ] || { echo "Le projet n'est pas visible sans connexion (code $C) : Settings > General > Visibility, passez-le en Public." >&2; exit 1; }
 L=$(get "$A/pipelines?ref=main&per_page=1" 2>/dev/null)

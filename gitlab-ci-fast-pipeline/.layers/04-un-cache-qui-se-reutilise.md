@@ -67,7 +67,7 @@ Ici, `package.json` fige lodash et mocha, mais pas leurs propres dépendances, d
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'prefix: npm' "$F" || { echo "$F n'est pas le pipeline de l'étape 04 : copiez atelier/pipelines/04-cache.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F."; exit 1; }
-grep -qE '^        - ["'\'']?package-lock\.json["'\'']? *(#.*)?$' "$F" || { echo "La clé du cache ne suit pas le bon fichier. package.json donne des plages de versions : il faut le fichier qui fixe la version exacte de chaque paquet."; exit 1; }
+grep -qE '^        - ["'\'']?package-lock\.json["'\'']? *(#.*)?$' "$F" || { echo "La clé du cache ne suit pas le bon fichier. package.json ne dit rien des dépendances de lodash et de mocha : il faut le fichier que lit npm ci, qui fixe la version exacte de chaque paquet."; exit 1; }
 echo "La clé du cache suit package-lock.json."
 ```
 

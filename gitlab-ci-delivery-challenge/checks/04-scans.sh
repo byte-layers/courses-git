@@ -28,7 +28,7 @@ for k in image config; do
     END { for (i=1;i<=NR;i++) { if (name[i] ~ /^\./ || name[i] ~ /^(variables|default|stages|workflow|include)$/) continue
           full=txt[i]; n=split(ext[i], es, ","); for (x=1;x<=n;x++) if (es[x]!="") full=full " " by[es[x]]
           if (full ~ R) print name[i] U full } }')
-  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans $F (écrit en clair dans le job ou dans le modèle qu'il étend directement)."; exit 1; }
+  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans le .gitlab-ci.yml de main sur GitLab (écrit en clair dans le job ou dans le modèle qu'il étend directement). Corrigez-le, puis poussez main."; exit 1; }
   echo "$M" | while IFS="$U" read -r n t; do
     echo "$t" | grep -qE -- '--exit-code[ =]1|TRIVY_EXIT_CODE:[[:space:]]*"?1' || { echo "ÉCHEC : le job $n lance trivy $k sans --exit-code 1 : il signale sans jamais faire échouer le job."; exit 1; }
     echo "$t" | grep -qE '\|\|[[:space:]]*(true|:|exit 0)([[:space:]]|$)|;[[:space:]]*(true|:)([[:space:]]|$)|exit_codes:' && { echo "ÉCHEC : le job $n peut laisser passer un échec (|| true, ; true ou allow_failure: exit_codes) : un scan doit bloquer."; exit 1; }

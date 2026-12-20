@@ -6,8 +6,9 @@ Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier
 
 `gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-ci-build-image` et `gitlab-review-environments`, après une relecture indépendante demandée par Boris.
 
-- **Les quatre labs** : `pipeline.sh` dit quand GitLab refuse le jeton (expiré, mal copié) au lieu de parler de visibilité, et n'envoie le jeton qu'à un hôte GitLab. Le jeton est annoncé comme facultatif dès sa première phrase, avec ce qu'il peut lire.
-- **`gitlab-ci-build-image`, `gitlab-review-environments`** : le jeton facultatif est proposé en 01.2 et supprimé en 05.3 ; le tag contient le `.gitignore` qui rend vraie la phrase « Git l'ignore ».
+- **Les quatre labs** : `pipeline.sh` dit quand GitLab refuse le jeton (expiré, mal copié) au lieu de parler de visibilité, et n'envoie le jeton qu'en HTTPS, à un hôte nommé gitlab.
+- **`gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-review-environments`** : le jeton de lecture devient **nécessaire**. La v1 disait que le lab marche sans ; c'est faux, GitLab refuse sans connexion le log d'un job et la liste des environnements.
+- **`gitlab-ci-build-image`, `gitlab-review-environments`** : le jeton (facultatif dans le premier) est créé en 01.2 et supprimé en 05.3 ; le tag contient le `.gitignore` qui rend vraie la phrase « Git l'ignore ».
 - **`gitlab-ci-build-image`** : 04.1 et 04.2 vérifient que l'expérience a été jouée puis annulée.
 - **`gitlab-review-environments`** : les messages de l'étape 04 ne disent que ce qui est vérifié ; le lab 5 est cité au niveau attendu.
 - **`gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-review-environments`** : les messages d'échec orientent sans donner la valeur à trouver.
@@ -17,7 +18,7 @@ Outils essayés contre les projets de rejeu de la v1 sur gitlab.com (avec, sans,
 
 ## gitlab-ci-delivery-challenge v2 : des contrôles qui lisent ce qui est publié — 2026-12-20
 
-Relecture indépendante des choix de la v1, demandée par Boris. Les contrôles 02, 03 et 04 lisent le `.gitlab-ci.yml` de `main` sur GitLab, et non plus le fichier local : un travail non poussé ne passe plus. Le contrôle 02 demande que les tests eux-mêmes partent sans attendre la construction ; `needs: []` sur la seule syntaxe ne suffit plus. La solution de la tâche 1 ne montre plus le `needs` et le cache de la tâche 2. Les prérequis citent les labs Node `gitlab-ci-fast-pipeline` et `gitlab-ci-security-scans` au lieu des labs Python. Une phrase dit quoi faire si l'image de base du `Dockerfile` vieillit. Contrôles 01 à 04 joués contre le pipeline final du rejeu de la v1 sur gitlab.com, et quatre cas justes ou faux du contrôle 02 joués en local ; pas de nouveau rejeu entier.
+Relecture indépendante des choix de la v1, demandée par Boris. Les contrôles 02, 03 et 04 lisent le `.gitlab-ci.yml` de `main` sur GitLab, et non plus le fichier local : un travail non poussé ne passe plus. Le contrôle 02 demande que les tests eux-mêmes partent sans attendre la construction ; `needs: []` sur la seule syntaxe ne suffit plus, sauf si la commande de test est dans un modèle étendu. La solution de la tâche 1 ne montre plus le `needs` et le cache de la tâche 2. Les prérequis citent les labs Node `gitlab-ci-fast-pipeline` et `gitlab-ci-security-scans` au lieu des labs Python. Une phrase dit quoi faire si l'image de base du `Dockerfile` vieillit. Contrôles 01 à 04 joués contre le pipeline final du rejeu de la v1 sur gitlab.com, et quatre cas justes ou faux du contrôle 02 joués en local ; pas de nouveau rejeu entier.
 
 ## stacks/gitlab-ci v5 : les labs Node, du pipeline rapide à la livraison — 2026-12-20
 

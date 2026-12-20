@@ -7,9 +7,8 @@
 #   --log <job> [--branch <b>]
 #                 : les 40 dernières lignes du log de <job>, dans le dernier pipeline de main
 #                   ou de la branche <b>
-# Lit l'API de GitLab sans connexion : le projet doit être public. Sans connexion, gitlab.com
-# accepte 60 requêtes par heure et par adresse IP ; avec un jeton d'accès personnel (portée
-# read_api) dans le fichier atelier/.jeton-gitlab ou la variable GITLAB_TOKEN, la limite est bien plus haute.
+# Lit l'API de GitLab avec un jeton d'accès personnel (portée read_api), dans le fichier
+# atelier/.jeton-gitlab ou la variable GITLAB_TOKEN : GitLab le demande pour donner le log d'un job.
 R=$(git -C atelier/calculatrice remote get-url origin 2>/dev/null)
 [ -n "$R" ] || { echo "atelier/calculatrice n'a pas de remote origin : refaites 01.2, depuis le dossier du lab." >&2; exit 1; }
 case "$R" in
@@ -17,16 +16,16 @@ case "$R" in
   *) H=$(echo "$R" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$R" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 [ -z "$GITLAB_TOKEN" ] && [ -s atelier/.jeton-gitlab ] && GITLAB_TOKEN=$(cat atelier/.jeton-gitlab)
-# Le jeton ne part que vers GitLab, jamais vers un autre hôte
-case "$H" in *gitlab*) ;; *) GITLAB_TOKEN="" ;; esac
+# Le jeton ne part qu'en HTTPS, et vers un hôte nommé gitlab
+case "$H" in https://gitlab.*|https://*.gitlab.*) ;; *) GITLAB_TOKEN="" ;; esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 get() {
   if [ -n "$GITLAB_TOKEN" ]; then O=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $GITLAB_TOKEN" "$1"); else O=$(curl -sS -w '\n%{http_code}' "$1"); fi
   C=$(printf '%s\n' "$O" | tail -1); B=$(printf '%s\n' "$O" | sed '$d')
   case "$C" in
     200) printf '%s\n' "$B" ;;
-    429) echo "GitLab limite les requêtes sans connexion (60 par heure et par adresse IP) : réessayez un peu plus tard." >&2; exit 1 ;;
-    401) echo "GitLab refuse le jeton (401) : il a expiré ou il est mal copié ; recréez-le, ou supprimez atelier/.jeton-gitlab pour continuer sans." >&2; exit 1 ;;
+    429) echo "GitLab limite les requêtes (429 ; sans jeton, 60 par heure et par adresse IP) : réessayez un peu plus tard." >&2; exit 1 ;;
+    401) if [ -n "$GITLAB_TOKEN" ]; then echo "GitLab refuse le jeton (401) : il a expiré ou il est mal copié ; recréez-le (01.2)." >&2; else echo "GitLab demande un jeton pour cette lecture (401) : créez-le (01.2)." >&2; fi; exit 1 ;;
     403|404) echo "Le projet n'est pas visible sans connexion (code $C) : vérifiez l'adresse du remote, puis Settings > General > Visibility, passez-le en Public." >&2; exit 1 ;;
     *) echo "L'API de GitLab a répondu $C." >&2; exit 1 ;;
   esac
@@ -55,7 +54,8 @@ case "$1" in
     J=$(get "$A/pipelines/$ID/jobs?per_page=100" | split | sed -nE "s/^([0-9]+),\"status\":\"[a-z_]+\",\"stage\":\"[^\"]*\",\"name\":\"$2\".*/\1/p")
     [ -n "$J" ] || { echo "Le dernier pipeline de $B n'a pas de job $2." >&2; exit 1; }
     echo "job $2 ($J), pipeline $ID de $B"
-    get "$A/jobs/$J/trace" | tr -d '\r' | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g; s/^[0-9]{4}-[0-9-]+T[0-9:.]+Z [0-9]{2}[OE]\+? ?//; s/section_(start|end):[0-9]+:[a-z_0-9.]+//g' | grep -vE '^ *$|presigned URL|Selecting primary cache URL|Downloading cache from|Uploading cache.zip' | tail -40 ;;
+    O=$(get "$A/jobs/$J/trace") || exit 1
+    printf '%s\n' "$O" | tr -d '\r' | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g; s/^[0-9]{4}-[0-9-]+T[0-9:.]+Z [0-9]{2}[OE]\+? ?//; s/section_(start|end):[0-9]+:[a-z_0-9.]+//g' | grep -vE '^ *$|presigned URL|Selecting primary cache URL|Downloading cache from|Uploading cache.zip' | tail -40 ;;
   *) echo "Option inconnue : $1" >&2; exit 1 ;;
 esac
 exit 0

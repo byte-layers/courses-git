@@ -8,7 +8,7 @@ F="$D/.gitlab-ci.yml"
 git -C "$D" fetch -q origin 2>/dev/null
 Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
 [ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
-echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : $F lance Docker in Docker (dind), qu'exclut le cahier des charges."; exit 1; }
+echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : le .gitlab-ci.yml de main sur GitLab lance Docker in Docker (dind), qu'exclut le cahier des charges. Corrigez-le, puis poussez main."; exit 1; }
 # Les images des jobs et des services ; une valeur $VARIABLE est résolue dans les variables du fichier
 I=$(echo "$Y" | awk '
   function ind(l) { match(l, /^[[:space:]]*/); return RLENGTH }
