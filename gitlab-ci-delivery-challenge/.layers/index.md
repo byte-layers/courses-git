@@ -19,7 +19,7 @@ contract:
   goal_verbs: [configure, run, deploy, secure]
   level: intermediate
   profile: [learner, professional]
-  knows: ["workflow:rules, needs et cache par fichiers (gitlab-ci-python-rules-dag, gitlab-ci-python-cache-reuse)", "les scans Trivy (gitlab-ci-python-security ou gitlab-ci-build-image)", "gitlab-ci-build-image", "gitlab-review-environments"]
+  knows: ["workflow:rules, needs et cache par fichiers (gitlab-ci-fast-pipeline)", "les scans Trivy (gitlab-ci-security-scans)", "gitlab-ci-build-image", "gitlab-review-environments"]
   subject: ["workflow:rules", "needs", "cache:key:files", "scans", "Container Registry", "CI_COMMIT_SHA", "environment", "on_stop", "auto_stop_in"]
   delivery: platform
   proof: verify
@@ -57,7 +57,7 @@ Et une merge request, avec sa review app :
 
 ## Avant de commencer
 
-- **Ce qu'il faut savoir** : `workflow:rules`, `needs` et le cache par fichiers, que pratiquent les labs [GitLab CI : des jobs en DAG](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) et [GitLab CI : réutiliser le cache](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) ; les scans avec Trivy, du lab [GitLab CI : sécuriser le pipeline](https://byte-layers.com/fr/labs/gitlab-ci-python-security) ; l'image et le registre, du lab [Construire l'image Docker d'une app Node](https://byte-layers.com/fr/labs/gitlab-ci-build-image) ; les environnements de review, du lab [Une review app par merge request, qui s'arrête seule](https://byte-layers.com/fr/labs/gitlab-review-environments).
+- **Ce qu'il faut savoir** : `workflow:rules`, `needs` et le cache par fichiers, que pratique le lab [Un pipeline plus rapide, retouche par retouche](https://byte-layers.com/fr/labs/gitlab-ci-fast-pipeline) ; les scans avec Trivy, du lab [Chercher les failles d'une application Node, puis bloquer le pipeline](https://byte-layers.com/fr/labs/gitlab-ci-security-scans) ; l'image et le registre, du lab [Construire l'image Docker d'une app Node](https://byte-layers.com/fr/labs/gitlab-ci-build-image) ; les environnements de review, du lab [Une review app par merge request, qui s'arrête seule](https://byte-layers.com/fr/labs/gitlab-review-environments).
 - **Ce qu'il faut avoir** : un compte gitlab.com dont les **runners partagés** sont activés (gitlab.com demande de vérifier son identité avant le premier pipeline), Git avec une clé SSH déclarée sur gitlab.com, et `curl`. Node.js n'est pas nécessaire : tout tourne dans le pipeline.
 - **L'ordre compte** : chaque tâche reprend l'état laissé par la précédente.
 
