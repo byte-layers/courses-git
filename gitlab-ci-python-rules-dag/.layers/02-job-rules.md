@@ -97,7 +97,8 @@ grep -q 'deploy:prod' ~/byte-layers/git/ci-python/ipconvert/notes.txt 2>/dev/nul
 D=$(job deploy:prod)
 [ -n "$D" ] || { echo "Le job deploy:prod manque."; exit 1; }
 echo "$D" | grep -qE 'when: *manual' || { echo "deploy:prod doit attendre un clic : when: manual."; exit 1; }
-echo "$D" | grep -qE 'CI_DEFAULT_BRANCH|== *main' || { echo "deploy:prod doit être réservé à la branche par défaut : comparez la branche à CI_DEFAULT_BRANCH."; exit 1; }
+echo "$D" | grep -qE '!= *(\$CI_DEFAULT_BRANCH|main)' && { echo "Cette règle écarte la branche par défaut au lieu de la choisir."; exit 1; }
+echo "$D" | grep -qE 'CI_DEFAULT_BRANCH|(==|=~) */?\^?main' || { echo "deploy:prod doit être réservé à la branche par défaut : comparez la branche à CI_DEFAULT_BRANCH."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
 L=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null)
 echo "$L" | grep -q '"id"' || { echo "Aucun pipeline pour le dernier commit : GitLab a peut-être refusé le fichier ; ouvrez Build > Pipeline editor pour lire l'erreur."; exit 1; }
@@ -174,15 +175,11 @@ Quel fichier venez-vous de modifier pour changer la commande des tests ? Corresp
 ```
 
 ````solution
-La commande des tests et l'image Python sont dans `.gitlab-ci.yml` : il compte autant que le code. Les tests tourneront désormais à chaque push de cette merge request, puisque ce fichier y diffère de `develop`.
+La commande des tests et l'image Python sont dans `.gitlab-ci.yml` : il compte autant que le code.
 
-`.gitlab-ci.yml`, le job `unit-test-job` :
+`.gitlab-ci.yml`, les règles du job `unit-test-job` ; ne touchez pas encore à sa commande :
 
 ```yaml
-unit-test-job:
-  stage: test
-  script:
-    - .venv/bin/pytest
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -236,8 +233,10 @@ for I in $IDS; do
 done
 [ -n "$ABSENT" ] || { echo "Aucun pipeline de la merge request sans unit-test-job : publiez d'abord la proposition telle quelle, avec le README."; exit 1; }
 [ -n "$LAST" ] || { echo "Le dernier pipeline de la merge request n'a pas unit-test-job : vérifiez la liste changes."; exit 1; }
-echo "Les tests ignorent le README, et voient les changements du pipeline."
+echo "Les tests voient maintenant les changements du pipeline."
 ```
+
+> ⚖️ Les tests tourneront désormais à chaque push de cette merge request : `.gitlab-ci.yml` y diffère de `develop`, et la comparaison se fait avec `develop`, pas avec le push précédent.
 
 > ⚖️ `changes` ne sert bien que dans un pipeline de merge request. Ailleurs, GitLab compare au commit précédent, et une nouvelle branche compte comme un changement de tous les fichiers. C'est aussi pourquoi `unit-test-job` ne tourne ni sur `develop` après la fusion, ni sur une branche sans merge request : ici, c'est la merge request qui garantit les tests. Sur trois tests, le gain est mince ; il devient réel dans un dépôt qui regroupe plusieurs applications. 📖 [Jobs or pipelines run unexpectedly when using `changes`](https://docs.gitlab.com/ci/jobs/job_troubleshooting/#jobs-or-pipelines-run-unexpectedly-when-using-changes)
 

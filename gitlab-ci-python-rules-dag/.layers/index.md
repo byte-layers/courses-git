@@ -39,7 +39,7 @@ Ce lab travaille sur `ipconvert`, un petit script Python qui convertit des adres
 
 | Étape | Ce que vous faites |
 |---|---|
-| 01 | Provoquer deux pipelines pour un commit, puis corriger les règles qui devaient l'empêcher |
+| 01 | Compter les pipelines d'un commit, puis corriger les règles qui décident de leur existence |
 | 02 | Commander un déploiement manuel, trouver ce que les tests ne voient pas, ajouter un job selon un fichier |
 | 03 | Mesurer ce que `needs` fait gagner, annuler les pipelines dépassés, fusionner jusqu'à `main` |
 

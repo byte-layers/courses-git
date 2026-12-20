@@ -296,7 +296,7 @@ for X in $(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | tr '{' '\n
   D=$(curl -fsS "$A/pipelines/${X%%:*}/jobs" 2>/dev/null | tr '{' '\n' | grep '"name":"deploy:staging"')
   case "$D" in
     *'"status":"canceled"'*) CUT=yes ;;
-    *'"status":"success"'*) Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=${X#*:}" 2>/dev/null); safe deploy:staging && KEPT=$((KEPT + 1)) ;;
+    *'"status":"success"'*) Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=${X#*:}" 2>/dev/null) && safe deploy:staging && KEPT=$((KEPT + 1)) ;;
   esac
 done
 [ -n "$CUT" ] || { echo "Aucun deploy:staging annulé dans la merge request : poussez le second commit pendant que ce job tourne."; exit 1; }
@@ -304,13 +304,17 @@ done
 echo "Les pipelines dépassés s'annulent, les déploiements vont au bout."
 ```
 
+> ⚖️ La protection a un prix : dès qu'un job non interruptible a démarré, GitLab n'annule plus le pipeline du tout, tests compris. On la réserve donc aux jobs qui modifient quelque chose hors du pipeline.
+
 ## 03.3 - Fusionner jusqu'à main et déployer
 
 <!-- goal: observe -->
 
 Le job `deploy:prod` n'a encore jamais été vu dans un pipeline : sa règle le réserve à `main`.
 
-Fusionnez la merge request de `feat/rules` dans `develop`, une fois son pipeline vert, avec **Merge**. Ouvrez ensuite une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la de la même façon. Le dernier commit de `develop` a deux pipelines, et c'est normal : le premier est parti à la fusion, avant que cette merge request existe.
+Fusionnez la merge request de `feat/rules` dans `develop`, une fois son pipeline vert, avec **Merge**. Ouvrez ensuite une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la de la même façon.
+
+> ℹ️ Le dernier commit de `develop` a deux pipelines, et c'est normal : le premier est parti à la fusion de `feat/rules`, avant que la merge request vers `main` existe.
 
 🧪 La fusion lance un pipeline sur `main` : ouvrez-le dans **Build > Pipelines**. `deploy:prod` y est, avec un bouton ▶.
 

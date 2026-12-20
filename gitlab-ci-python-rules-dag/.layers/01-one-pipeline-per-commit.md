@@ -1,6 +1,6 @@
 ---
 title: "01 - Un seul pipeline par commit"
-description: "Ouvrir une merge request vers develop, compter les pipelines qu'un push déclenche, puis corriger un bloc workflow:rules qui devrait n'en laisser qu'un et en laisse passer deux."
+description: "Ouvrir une merge request vers develop, compter les pipelines qu'un push déclenche, puis corriger un bloc workflow:rules qui ne fait pas ce qu'il annonce."
 ---
 
 GitLab connaît plusieurs sortes de pipelines. Un **pipeline de branche** part d'un push sur une branche. Un **pipeline de merge request** appartient à une merge request ouverte, et s'affiche sur sa page. Vous allez voir ce qui se passe quand un même push concerne les deux.
@@ -322,7 +322,7 @@ Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/n
 echo "$Y" | grep -q '^workflow:' || { echo "Le bloc workflow manque en tête de .gitlab-ci.yml."; exit 1; }
 echo "$Y" | grep -q '^mr-check:' && { echo "Le job mr-check est encore dans le fichier : retirez-le."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
-job workflow | grep -qE 'if: *\$CI_COMMIT_BRANCH *$' || { echo "Une branche sans merge request n'aurait plus de pipeline : gardez la règle générale, if: \$CI_COMMIT_BRANCH."; exit 1; }
+job workflow | grep -qE '(if: *\$CI_COMMIT_BRANCH|- *when: *always) *$' || { echo "Aucune règle générale trouvée : une branche sans merge request doit garder son pipeline, avec if: \$CI_COMMIT_BRANCH."; exit 1; }
 L=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null)
 N=$(echo "$L" | grep -o '"source":"[a-z_]*"' | wc -l | tr -d ' ')
 [ "$N" = "1" ] || { echo "Le dernier commit de feat/rules a $N pipeline(s) au lieu d'un seul : quelle règle correspond la première pour un push sur feat/rules ?"; exit 1; }
