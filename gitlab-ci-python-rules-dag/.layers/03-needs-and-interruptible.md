@@ -1,6 +1,6 @@
 ---
 title: "03 - Démarrer plus tôt, annuler ce qui est dépassé"
-description: "Prédire puis mesurer la durée d'un pipeline avant et après needs, annuler les pipelines dépassés avec interruptible sans couper un déploiement en route, puis fusionner jusqu'à main et y lancer le déploiement manuel."
+description: "Prédire puis mesurer la durée d'un pipeline avant et après needs, annuler les pipelines dépassés avec interruptible et regarder ce qui a été coupé, puis fusionner jusqu'à main et y lancer le déploiement manuel."
 ---
 
 Les bons jobs entrent maintenant dans le pipeline. Reste le temps qu'ils prennent : des jobs attendent sans raison, et des pipelines continuent alors qu'un push plus récent les a rendus inutiles.
@@ -86,7 +86,7 @@ Publiez, et attendez la fin du pipeline :
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Tests et scan en parallèle" && git push
 ```
 
-🧪 Comparez les deux durées. Lors de notre essai sur gitlab.com, le pipeline est passé de @@AVANT@@ à @@APRES@@ secondes ; les vôtres varieront avec la charge des runners. Dans la vue du pipeline, l'option **Group jobs by** **Job dependencies** dessine le graphe : `unit-test-job` et `fake-scan` partent tous deux de `build-app`.
+🧪 Comparez les deux durées. Lors de notre essai sur gitlab.com, le pipeline est passé de 91 à 63 secondes ; les vôtres varieront avec la charge des runners. Dans la vue du pipeline, choisissez **Group jobs by > Job dependencies** et activez **Show dependencies** : `unit-test-job` et `fake-scan` partent tous deux de `build-app`.
 
 ```mermaid
 flowchart LR
@@ -103,6 +103,8 @@ flowchart LR
 
 Les stages gardent un rôle : ils rangent les jobs à l'affichage, et ils ordonnent ceux qui n'ont pas de `needs`. `deploy:prod`, sans `needs`, attend toujours la fin des stages précédents.
 
+> ⚖️ `needs` et `rules` se combinent avec une précaution : si un job cité dans `needs` n'entre pas dans le pipeline, à cause de ses `rules`, GitLab refuse de créer le pipeline. Ici, `build-app` y est toujours. Sinon, on écrit la dépendance avec `optional: true`. 📖 [`needs:optional`](https://docs.gitlab.com/ci/yaml/#needsoptional)
+
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
 [ -n "$C" ] || { echo "L'adresse du projet n'est pas enregistrée dans ~/byte-layers/git/ci-python/url."; exit 1; }
@@ -111,11 +113,14 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -q '^fake-scan:' || { echo "Le job fake-scan manque."; exit 1; }
-N=$(echo "$Y" | grep -cE 'needs: \[ *"?build-app"? *\]')
-N2=$(echo "$Y" | grep -A1 -E '^  needs:$' | grep -cE '^ *- *"?build-app"?$')
-[ $((N + N2)) -ge 2 ] || { echo "unit-test-job et fake-scan doivent dépendre chacun de build-app, avec needs."; exit 1; }
+for K in unit-test-job fake-scan; do
+  job $K | grep -A2 'needs:' | grep -q 'build-app' || { echo "$K doit dépendre de build-app, avec needs."; exit 1; }
+done
+job fake-scan | grep -A3 'needs:' | grep -q 'unit-test-job' && { echo "fake-scan attend encore unit-test-job : il n'a besoin que de build-app."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
 S=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null | sed -E 's/^\[\{[^}]*"status":"([a-z_]+)".*/\1/')
 case "$S" in
@@ -125,13 +130,13 @@ case "$S" in
 esac
 ```
 
-## 03.2 - Annuler un pipeline dépassé sans couper un déploiement
+## 03.2 - Annuler les pipelines dépassés avec interruptible
 
 <!-- goal: review, configure, observe -->
 
 Quand vous poussez deux commits coup sur coup, le pipeline du premier ne sert plus à rien. GitLab sait l'annuler, si le réglage **Auto-cancel redundant pipelines** est actif (**Settings > CI/CD**, section **General pipelines** ; il l'est par défaut) et si les jobs déjà démarrés sont déclarés **interruptibles**.
 
-Voici une proposition qui le fait en une ligne pour tous les jobs. Dans `.gitlab-ci.yml`, mettez-la à la place de la ligne `image` du haut du fichier ; si vous avez déjà une section `default:`, ajoutez-y seulement `interruptible: true`.
+Voici une proposition qui le fait en une ligne pour tous les jobs. Une section `default:` donne une valeur à chaque job qui ne dit rien :
 
 ```yaml
 default:
@@ -139,7 +144,9 @@ default:
   interruptible: true
 ```
 
-Pour la mettre à l'épreuve, ajoutez un déploiement d'essai. Avec `needs: []`, il n'attend aucun autre job et démarre tout de suite :
+Votre fichier a déjà une section `default:` ? Ajoutez-y la ligne `interruptible: true`. Sinon, mettez ces trois lignes à la place de la ligne `image` du haut du fichier.
+
+Pour mettre la proposition à l'épreuve, ajoutez un déploiement d'essai. Avec `needs: []`, il n'attend aucun autre job et démarre tout de suite :
 
 ```yaml
 deploy:staging:
@@ -275,19 +282,25 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
-echo "$Y" | grep -q 'interruptible: true' || { echo "Aucun job n'est déclaré interruptible."; exit 1; }
-echo "$Y" | sed -n '/^"*deploy:prod"*:/,/^$/p' | grep -q 'interruptible: false' || { echo "Un push pourrait encore couper deploy:prod : déclarez-le non interruptible."; exit 1; }
-echo "$Y" | grep -q '^"*deploy:staging' && { echo "deploy:staging est encore dans le fichier : retirez-le une fois l'essai fini."; exit 1; }
+echo "$Y" | grep -qE 'interruptible: *true' || { echo "Aucun job n'est déclaré interruptible."; exit 1; }
+safe() { job "$1" | grep -qE 'interruptible: *false' || { ! job "$1" | grep -qE 'interruptible: *true' && ! job default | grep -qE 'interruptible: *true'; }; }
+safe deploy:prod || { echo "Un push pourrait encore couper deploy:prod : déclarez-le non interruptible."; exit 1; }
+[ -z "$(job deploy:staging)" ] || { echo "deploy:staging est encore dans le fichier : retirez-le une fois l'essai fini."; exit 1; }
 IID=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/rules" 2>/dev/null | sed -E 's/^\[\{"id":[0-9]+,"iid":([0-9]+).*/\1/')
 case "$IID" in ''|*[!0-9]*) echo "Aucune merge request ouverte depuis feat/rules."; exit 1 ;; esac
-CUT=""; KEPT=""
-for I in $(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | grep -o '"id":[0-9]*' | cut -d: -f2 | head -8); do
-  J=$(curl -fsS "$A/pipelines/$I/jobs" 2>/dev/null | tr '{' '\n' | grep '"name":"deploy:staging"')
-  case "$J" in *'"status":"canceled"'*) CUT=yes ;; *'"status":"success"'*) KEPT=yes ;; esac
+CUT=""; KEPT=0
+for X in $(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | tr '{' '\n' | sed -nE 's/^"id":([0-9]+),.*"sha":"([0-9a-f]+)".*/\1:\2/p' | head -8); do
+  D=$(curl -fsS "$A/pipelines/${X%%:*}/jobs" 2>/dev/null | tr '{' '\n' | grep '"name":"deploy:staging"')
+  case "$D" in
+    *'"status":"canceled"'*) CUT=yes ;;
+    *'"status":"success"'*) Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=${X#*:}" 2>/dev/null); safe deploy:staging && KEPT=$((KEPT + 1)) ;;
+  esac
 done
 [ -n "$CUT" ] || { echo "Aucun deploy:staging annulé dans la merge request : poussez le second commit pendant que ce job tourne."; exit 1; }
-[ -n "$KEPT" ] || { echo "Aucun deploy:staging n'est allé au bout : prouvez la correction avec deux push rapprochés, puis attendez la fin."; exit 1; }
+[ $KEPT -ge 2 ] || { echo "Il faut deux deploy:staging non interruptibles allés au bout ($KEPT pour l'instant) : corrigez, poussez deux fois de suite, puis attendez la fin."; exit 1; }
 echo "Les pipelines dépassés s'annulent, les déploiements vont au bout."
 ```
 
@@ -297,9 +310,13 @@ echo "Les pipelines dépassés s'annulent, les déploiements vont au bout."
 
 Le job `deploy:prod` n'a encore jamais été vu dans un pipeline : sa règle le réserve à `main`.
 
-Fusionnez la merge request de `feat/rules` dans `develop`, une fois son pipeline vert, avec **Merge**. Ouvrez ensuite une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la de la même façon.
+Fusionnez la merge request de `feat/rules` dans `develop`, une fois son pipeline vert, avec **Merge**. Ouvrez ensuite une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la de la même façon. Le dernier commit de `develop` a deux pipelines, et c'est normal : le premier est parti à la fusion, avant que cette merge request existe.
 
-🧪 La fusion lance un pipeline sur `main` : ouvrez-le dans **Build > Pipelines**. `deploy:prod` y est, en attente, avec un bouton ▶. Une fois les autres jobs finis, regardez le statut du pipeline : **blocked**, ou **passed** si votre job a `allow_failure: true`. Est-ce ce que demandait la troisième phrase de votre consigne ? Cliquez sur ▶ : le log affiche le commit déployé.
+🧪 La fusion lance un pipeline sur `main` : ouvrez-le dans **Build > Pipelines**. `deploy:prod` y est, avec un bouton ▶.
+
+Attendez la fin des autres jobs et regardez le statut du pipeline : **blocked**, ou **passed** si votre job a `allow_failure: true`. Est-ce ce que demandait la troisième réponse de votre consigne ?
+
+Cliquez enfin sur ▶ : le log affiche le commit déployé.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -309,6 +326,8 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 M=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=main" 2>/dev/null)
 echo "$M" | grep -q 'needs:' || { echo "main n'a pas encore le pipeline de ce lab : les deux merge requests sont-elles fusionnées ?"; exit 1; }
 ID=$(curl -fsS "$A/pipelines?ref=main&per_page=1" 2>/dev/null | sed -E 's/^\[\{"id":([0-9]+).*/\1/')

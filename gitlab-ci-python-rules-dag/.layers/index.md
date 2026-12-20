@@ -25,7 +25,7 @@ contract:
   exercise: write
   source: "gitops-lab-2606, J1-GITLAB/J1-2-SERIOUS-TIPS.md, parties 1 à 3"
   source_use: adapt
-  source_reason: "Python et ipconvert au lieu de JavaScript ; les quatre manips du chapitre sont gardées ; trois configurations sont proposées avec un défaut silencieux à trouver ; le déploiement manuel part d'une consigne écrite par l'apprenant"
+  source_reason: "Python et ipconvert au lieu de JavaScript ; les quatre manips du chapitre sont reprises ; celle de rules:changes finit sur un changement de la commande des tests au lieu d'un fichier de code, pour montrer l'oubli ; trois configurations sont proposées avec un défaut silencieux à trouver ; le déploiement manuel part d'une consigne écrite par l'apprenant"
   delivery: platform
   validated_by: boris
   validated_on: 2026-12-20
@@ -41,7 +41,7 @@ Ce lab travaille sur `ipconvert`, un petit script Python qui convertit des adres
 |---|---|
 | 01 | Provoquer deux pipelines pour un commit, puis corriger les règles qui devaient l'empêcher |
 | 02 | Commander un déploiement manuel, trouver ce que les tests ne voient pas, ajouter un job selon un fichier |
-| 03 | Mesurer ce que `needs` fait gagner, annuler les pipelines dépassés sans couper un déploiement, fusionner jusqu'à `main` |
+| 03 | Mesurer ce que `needs` fait gagner, annuler les pipelines dépassés, fusionner jusqu'à `main` |
 
 **Niveau** : vous avez écrit le pipeline à deux stages du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous dépliez « Récupérer le projet » à l'étape 01. Vous n'écrivez pas de Python. Le principe des stages et du graphe de jobs est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 

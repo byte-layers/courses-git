@@ -11,11 +11,11 @@ Le mot-clé **`rules`**, écrit dans un job, décide si ce job entre dans le pip
 
 <!-- goal: configure, review -->
 
-L'équipe veut mettre `ipconvert` en production depuis GitLab. Le job s'appellera `deploy:prod` et sera factice : il affiche le commit, rien de plus. Ce qui compte est **quand** il tourne.
+L'équipe veut mettre `ipconvert` en production depuis GitLab : toujours la version de la branche par défaut, et jamais sans que quelqu'un l'ait décidé. Le job s'appellera `deploy:prod` et sera factice : il affiche le commit, rien de plus. Ce qui compte est **quand** il tourne.
 
 Vous pouvez faire écrire ce job par un assistant de code, ou l'écrire vous-même. Dans les deux cas, la consigne vient avant, et elle est de vous : ce qu'elle ne dit pas sera décidé à votre place.
 
-🚧 **À écrire** : dans le fichier `notes.txt` du projet, que Git ignore, écrivez votre consigne. Elle répond à trois questions :
+🚧 **À écrire** : dans le fichier `notes.txt` du projet, que Git ignore, écrivez votre consigne pour le job `deploy:prod`, en le nommant. Elle répond à trois questions :
 
 1. Sur quelle branche le job existe-t-il ?
 2. Qu'est-ce qui le lance ?
@@ -90,10 +90,14 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
-D=$(echo "$Y" | sed -n '/^"*deploy:prod"*:/,/^$/p')
+grep -q 'deploy:prod' ~/byte-layers/git/ci-python/ipconvert/notes.txt 2>/dev/null || { echo "Votre consigne pour deploy:prod n'est pas dans notes.txt."; exit 1; }
+D=$(job deploy:prod)
 [ -n "$D" ] || { echo "Le job deploy:prod manque."; exit 1; }
-echo "$D" | grep -qE 'when: *"?manual' || { echo "deploy:prod doit attendre un clic : when: manual."; exit 1; }
+echo "$D" | grep -qE 'when: *manual' || { echo "deploy:prod doit attendre un clic : when: manual."; exit 1; }
+echo "$D" | grep -qE 'CI_DEFAULT_BRANCH|== *main' || { echo "deploy:prod doit être réservé à la branche par défaut : comparez la branche à CI_DEFAULT_BRANCH."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
 L=$(curl -fsS "$A/pipelines?sha=$SHA" 2>/dev/null)
 echo "$L" | grep -q '"id"' || { echo "Aucun pipeline pour le dernier commit : GitLab a peut-être refusé le fichier ; ouvrez Build > Pipeline editor pour lire l'erreur."; exit 1; }
@@ -123,7 +127,7 @@ Voici une proposition. Ajoutez ces lignes au job `unit-test-job`, au même nivea
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-`**/` veut dire « dans n'importe quel dossier, racine comprise ». Les guillemets sont nécessaires : en YAML, une valeur qui commence par `*` a un autre sens.
+`**/` veut dire « dans n'importe quel dossier, racine comprise ». Les guillemets sont nécessaires : sans eux, YAML prend une valeur qui commence par `*` pour un alias, le rappel d'un bloc défini ailleurs.
 
 Ajoutez une phrase au README :
 
@@ -139,24 +143,24 @@ cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Tests selon les fich
 
 🧪 Ouvrez le pipeline de la merge request : `build-app` tourne, `unit-test-job` n'y est pas. Le README ne casse aucun test : c'est l'effet voulu.
 
-Essayez maintenant un changement qui peut tout casser. Dans `.gitlab-ci.yml`, passez l'image de `python:3.13-slim` à `python:3.14-slim`, puis publiez :
+Essayez maintenant un changement qui casse les tests. Un collègue veut ranger les tests dans un dossier `tests/`, et commence par la commande : dans `.gitlab-ci.yml`, remplacez `.venv/bin/pytest` par `.venv/bin/pytest tests/`. Le dossier n'existe pas encore. Publiez ce changement :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Passe à Python 3.14" && git push
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Range les tests dans un dossier" && git push
 ```
 
-🧪 Ouvrez le nouveau pipeline et regardez ses jobs.
+🧪 Ouvrez le nouveau pipeline, regardez sa couleur et ses jobs.
 
 ```quiz
 title: "Qu'avez-vous observé ?"
 tracksProgress: true
 showNotice: false
 questions:
-  - prompt: "Le pipeline est vert. Que savez-vous d'ipconvert sous Python 3.14 ?"
+  - prompt: "Le pipeline est vert. Que sait-on de la nouvelle commande ?"
     answers:
       - "Rien : unit-test-job n'est pas dans le pipeline"
-      - "Que ses trois tests passent"
-      - "Que ses tests ont échoué, sans bloquer"
+      - "Que les trois tests passent avec elle"
+      - "Qu'elle a échoué, sans bloquer le pipeline"
     correct: 1
     explanation: "Un job absent ne rend pas le pipeline rouge. Le relecteur de la merge request voit un pipeline vert et croit le changement testé."
 ```
@@ -166,11 +170,11 @@ questions:
 📖 [GitLab : `rules:changes`](https://docs.gitlab.com/ci/yaml/#ruleschanges)
 
 ```hint
-Quel fichier venez-vous de modifier pour changer de version de Python ? Correspond-il à l'un des deux motifs ?
+Quel fichier venez-vous de modifier pour changer la commande des tests ? Correspond-il à l'un des deux motifs ?
 ```
 
 ````solution
-La version de Python, et les commandes des tests, sont dans `.gitlab-ci.yml`. Il compte autant que le code.
+La commande des tests et l'image Python sont dans `.gitlab-ci.yml` : il compte autant que le code. Les tests tourneront désormais à chaque push de cette merge request, puisque ce fichier y diffère de `develop`.
 
 `.gitlab-ci.yml`, le job `unit-test-job` :
 
@@ -192,16 +196,18 @@ unit-test-job:
 Publiez la correction, puis cherchez `unit-test-job` dans le pipeline :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Teste aussi les changements du pipeline" && git push
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Complète les règles des tests" && git push
 ```
 
-`unit-test-job` est de retour, et son log montre qu'il tourne avec l'image `python:3.14-slim` : le changement de version est enfin testé. Les tests tourneront désormais à chaque push de cette merge request, puisque `.gitlab-ci.yml` y diffère de `develop`.
+`unit-test-job` est de retour, et le pipeline devient **rouge** : `ERROR: file or directory not found: tests/`. L'erreur était là depuis le commit précédent, derrière un pipeline vert.
 
-Le lab continue avec Python 3.13. Annulez seulement le commit du changement de version, l'avant-dernier :
+Annulez seulement le commit de votre collègue :
 
 ```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit HEAD~1 && git push
+cd ~/byte-layers/git/ci-python/ipconvert && git revert --no-edit ':/^Range les tests' && git push
 ```
+
+> 🔍 **Comprendre la commande** : `git revert` crée un commit qui défait celui qu'on lui donne. `':/^Range les tests'` désigne le commit le plus récent dont le message commence par ces mots ; vos corrections, dans d'autres commits, restent en place.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -211,11 +217,14 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
-T=$(echo "$Y" | sed -n '/^unit-test-job:/,/^$/p')
+T=$(job unit-test-job)
 echo "$T" | grep -q 'changes:' || { echo "unit-test-job n'a pas de règle changes."; exit 1; }
-echo "$T" | grep -qE 'gitlab-ci|\.ya?ml' || { echo "Un changement de version de Python ne lancerait toujours pas les tests : quel fichier manque dans changes ?"; exit 1; }
-echo "$Y" | grep -q 'python:3.14' && { echo "L'image est encore python:3.14-slim : annulez le commit « Passe à Python 3.14 »."; exit 1; }
+echo "$T" | grep -qE '^ *- *\*\*(/\*)?$' && { echo "Ce motif vise tous les fichiers : le README relancerait les tests."; exit 1; }
+echo "$T" | grep -qE 'gitlab|\.ya?ml' || { echo "Un changement de la commande des tests ne les lancerait toujours pas : quel fichier manque dans changes ?"; exit 1; }
+echo "$T" | grep -q 'pytest tests/' && { echo "La commande vise encore le dossier tests/ : annulez le commit « Range les tests dans un dossier »."; exit 1; }
 IID=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/rules" 2>/dev/null | sed -E 's/^\[\{"id":[0-9]+,"iid":([0-9]+).*/\1/')
 case "$IID" in ''|*[!0-9]*) echo "Aucune merge request ouverte depuis feat/rules."; exit 1 ;; esac
 IDS=$(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | grep -o '"id":[0-9]*' | cut -d: -f2 | head -6)
@@ -230,7 +239,7 @@ done
 echo "Les tests ignorent le README, et voient les changements du pipeline."
 ```
 
-> ⚖️ `changes` ne sert bien que dans un pipeline de merge request. Ailleurs, GitLab compare au commit précédent, et une nouvelle branche compte comme un changement de tous les fichiers. Sur trois tests, le gain est mince ; il devient réel dans un dépôt qui regroupe plusieurs applications. 📖 [Jobs or pipelines run unexpectedly when using `changes`](https://docs.gitlab.com/ci/jobs/job_troubleshooting/#jobs-or-pipelines-run-unexpectedly-when-using-changes)
+> ⚖️ `changes` ne sert bien que dans un pipeline de merge request. Ailleurs, GitLab compare au commit précédent, et une nouvelle branche compte comme un changement de tous les fichiers. C'est aussi pourquoi `unit-test-job` ne tourne ni sur `develop` après la fusion, ni sur une branche sans merge request : ici, c'est la merge request qui garantit les tests. Sur trois tests, le gain est mince ; il devient réel dans un dépôt qui regroupe plusieurs applications. 📖 [Jobs or pipelines run unexpectedly when using `changes`](https://docs.gitlab.com/ci/jobs/job_troubleshooting/#jobs-or-pipelines-run-unexpectedly-when-using-changes)
 
 ## 02.3 - Faire entrer un job si un fichier existe
 
@@ -276,6 +285,7 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -q 'exists:' || { echo "docker-build n'a pas de règle exists."; exit 1; }
 SHA=$(curl -fsS "$A/repository/branches/feat%2Frules" 2>/dev/null | sed -E 's/.*"commit":\{"id":"([0-9a-f]+)".*/\1/')
