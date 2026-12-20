@@ -1,6 +1,6 @@
 ---
-title: "Décider quand un job tourne"
-description: "Lab GitLab CI sur un projet Python : un seul pipeline par commit avec workflow:rules, des jobs qui ne tournent qu'au bon moment avec rules:if, rules:changes et rules:exists, puis des jobs qui démarrent dès que leurs dépendances sont prêtes avec needs, et des pipelines dépassés annulés avec interruptible."
+title: "GitLab CI : décider quand un pipeline et ses jobs tournent"
+description: "Lab GitLab CI sur un projet Python : un seul pipeline par commit avec workflow:rules, des jobs qui n'entrent qu'au bon moment avec rules, des jobs en parallèle avec needs, des pipelines dépassés annulés avec interruptible. Trois configurations proposées ont un défaut que GitLab ne signale pas : à vous de le trouver."
 tags:
   - lab
   - gitlab
@@ -14,33 +14,37 @@ options:
   allowManualProgress: false
   autoCompleteOnNext: unverifiable
 contract:
-  goal: "Décider quand un pipeline et ses jobs existent (workflow:rules, rules:if, rules:changes, rules:exists) et faire démarrer chaque job dès que ses dépendances sont prêtes (needs, interruptible), en constatant l'effet sur le nombre de pipelines et leur durée."
-  goal_verbs: [configure, observe, measure]
+  goal: "Décider quand un pipeline et ses jobs existent (workflow:rules, rules:if, rules:changes, rules:exists) et quand ils démarrent ou s'annulent (needs, interruptible), et repérer dans une configuration proposée le réglage faux qu'aucune erreur ne signale."
+  goal_verbs: [configure, observe, measure, review]
   level: intermediate
   profile: [learner, professional]
   knows: ["un pipeline Python en deux stages avec cache (gitlab-ci-python-first-pipeline)", "ouvrir une merge request (gitlab-python-project-setup)"]
-  subject: [pipeline de branche, pipeline de merge request, CI_PIPELINE_SOURCE, CI_COMMIT_BRANCH, CI_DEFAULT_BRANCH, CI_OPEN_MERGE_REQUESTS, "workflow:rules", "when: never", "rules:if", "when: manual", "rules:changes", "rules:exists", only/except, DAG, needs, Job dependencies, interruptible, Auto-cancel redundant pipelines]
+  subject: [pipeline de branche, pipeline de merge request, CI_PIPELINE_SOURCE, CI_COMMIT_BRANCH, CI_DEFAULT_BRANCH, CI_OPEN_MERGE_REQUESTS, "workflow:rules", "when: never", "rules:if", "when: manual", allow_failure, "rules:changes", "rules:exists", only/except, DAG, needs, Job dependencies, interruptible, Auto-cancel redundant pipelines]
   scaffold: kit
-  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le code de l'outil et ses tests sont donnés, l'apprenant crée le projet et écrit le pipeline à partir de # TODO ; il ne lit le Python que pour comprendre ce que les jobs lancent."
+  scaffold_reason: "Le sujet est GitLab et sa CI, pas Python : le projet vient des labs précédents. Les configurations sont données ; l'apprenant les met à l'épreuve, corrige celles qui ont un défaut, et écrit needs lui-même."
+  exercise: write
+  source: "gitops-lab-2606, J1-GITLAB/J1-2-SERIOUS-TIPS.md, parties 1 à 3"
+  source_use: adapt
+  source_reason: "Python et ipconvert au lieu de JavaScript ; les quatre manips du chapitre sont gardées ; trois configurations sont proposées avec un défaut silencieux à trouver ; le déploiement manuel part d'une consigne écrite par l'apprenant"
   delivery: platform
   validated_by: boris
-  validated_on: 2026-12-08
+  validated_on: 2026-12-20
 ---
 
-Le pipeline d'`ipconvert` lance tout, à chaque push, dans l'ordre des stages. C'est juste, mais c'est du temps de runner : des tests relancés quand seul le README change, des jobs qui attendent un stage entier alors qu'ils n'en ont pas besoin, des pipelines qui finissent alors qu'un push plus récent les rend inutiles. Sur gitlab.com, ces minutes sont comptées. Dans ce lab, vous décidez **quand** un pipeline existe, **quand** chaque job y entre, et **quand** il démarre.
+Un pipeline GitLab qui lance tout à chaque push gaspille du temps : des tests relancés pour une faute dans le README, des jobs qui attendent sans raison, des pipelines qui finissent alors qu'un push plus récent les a rendus inutiles. Quelques lignes de configuration règlent cela. Mais une règle fausse ne provoque pas d'erreur : le pipeline reste vert, et les tests n'ont pas tourné.
 
-Vous travaillez sur une branche `feat/rules`, avec une merge request ouverte vers `develop`, comme une équipe qui prépare un changement.
+Ce lab travaille sur `ipconvert`, un petit script Python qui convertit des adresses IPv4 en IPv6 et inversement. Son pipeline a deux jobs : `build-app` installe les dépendances, `unit-test-job` lance les tests. Vous décidez **quand** le pipeline existe, **quand** chaque job y entre et **quand** il démarre.
 
-| Étape | Ce que vous faites | Rôle |
-|---|---|---|
-| 01 | Ouvrir la merge request, n'avoir qu'un pipeline par commit avec `workflow:rules` | support, puis objectif |
-| 02 | Faire entrer un job selon la branche, les fichiers changés, ou la présence d'un fichier | objectif, avec une expérience |
-| 03 | Mesurer stages contre `needs`, annuler les pipelines dépassés, fusionner jusqu'à `main` | objectif, avec des expériences ; 03.2 moins guidée |
+À trois reprises, vous recevez une configuration plausible, comme en donnerait un assistant de code ou un collègue pressé. GitLab l'accepte, et elle a un défaut. Vous la mettez à l'épreuve, vous trouvez le défaut et vous le corrigez.
 
-**Niveau** : vous avez écrit le pipeline à deux stages du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous dépliez « Récupérer le projet » à l'étape 01. Le principe des stages et du DAG est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
+| Étape | Ce que vous faites |
+|---|---|
+| 01 | Provoquer deux pipelines pour un commit, puis corriger les règles qui devaient l'empêcher |
+| 02 | Commander un déploiement manuel, trouver ce que les tests ne voient pas, ajouter un job selon un fichier |
+| 03 | Mesurer ce que `needs` fait gagner, annuler les pipelines dépassés sans couper un déploiement, fusionner jusqu'à `main` |
 
-**Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`.
+**Niveau** : vous avez écrit le pipeline à deux stages du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous dépliez « Récupérer le projet » à l'étape 01. Vous n'écrivez pas de Python. Le principe des stages et du graphe de jobs est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 
-**Vos fichiers** vivent dans `~/byte-layers/git/ci-python/ipconvert`. Chaque « À écrire » donne le lien vers la documentation de GitLab, un indice, puis la solution en dernier recours. La section 03.2 est moins guidée : un objectif et une vérification.
+**Ce qu'il faut** : le projet `ipconvert` et son clone (`~/byte-layers/git/ci-python/ipconvert`), Git et `curl`. Un assistant de code est facultatif, à l'étape 02 seulement. **Sous Windows**, utilisez le terminal **Git Bash**.
 
-**Sous Windows**, tapez les commandes dans le terminal **Git Bash**, livré avec Git.
+L'aide diminue : les défauts des étapes 01 et 02 viennent avec une piste, celui de 03.2 avec un objectif et la documentation. Chaque correction a un indice, puis la solution en dernier recours.

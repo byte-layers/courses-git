@@ -1,17 +1,19 @@
 ---
 title: "03 - Démarrer plus tôt, annuler ce qui est dépassé"
-description: "Mesurer la durée d'un pipeline où les stages s'enchaînent, puis avec needs, qui fait démarrer chaque job dès que ses dépendances sont prêtes ; rendre les jobs interruptibles pour qu'un push annule le pipeline dépassé ; fusionner jusqu'à main et y voir le déploiement manuel."
+description: "Prédire puis mesurer la durée d'un pipeline avant et après needs, annuler les pipelines dépassés avec interruptible sans couper un déploiement en route, puis fusionner jusqu'à main et y lancer le déploiement manuel."
 ---
 
-Par défaut, un stage attend que **tous** les jobs du stage précédent soient finis. Le mot-clé **`needs`** remplace cette attente par des dépendances explicites : un job démarre dès que les jobs qu'il cite ont réussi. Les jobs et leurs dépendances forment alors un graphe, le **DAG**. 03.1 est un **objectif**, mené comme une **expérience** ; 03.2 est un **objectif moins guidé** ; 03.3 est un **objectif**.
+Les bons jobs entrent maintenant dans le pipeline. Reste le temps qu'ils prennent : des jobs attendent sans raison, et des pipelines continuent alors qu'un push plus récent les a rendus inutiles.
 
-## 03.1 - Mesurer stages contre needs
+## 03.1 - Démarrer les jobs en parallèle avec needs
 
 <!-- goal: configure, measure -->
 
-🧪 **Expérience.** Pour rendre l'effet visible sur un projet aussi petit, on ajoute une attente artificielle de 20 secondes aux tests, et un faux job d'analyse dans un nouveau stage `scan`, lui aussi de 20 secondes. Le lab [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security) y mettra de vraies analyses.
+Par défaut, un stage attend que **tous** les jobs du stage précédent soient finis. Pour voir ce que cela coûte sur un petit projet, on ajoute deux attentes artificielles de 20 secondes. Dans `.gitlab-ci.yml` :
 
-Dans `.gitlab-ci.yml`, ajoutez `scan` entre `test` et `deploy` dans la liste `stages`, ajoutez `- sleep 20` en première ligne du `script` de `unit-test-job`, et ce job :
+1. ajoutez `scan` entre `test` et `deploy` dans la liste `stages` ;
+2. ajoutez `- sleep 20` en première ligne du `script` de `unit-test-job` ;
+3. ajoutez ce faux job d'analyse :
 
 ```yaml
 fake-scan:
@@ -21,36 +23,35 @@ fake-scan:
     - echo "scan ok"
 ```
 
-Publiez, attendez la fin du pipeline, et notez sa durée, affichée dans **Build > Pipelines** :
+Publiez, attendez la fin du pipeline et notez sa durée, affichée dans **Build > Pipelines** :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Ajoute un faux scan" && git push
 ```
 
-`unit-test-job` attend `build-app`, puis `fake-scan` attend `unit-test-job` : les deux attentes s'additionnent. Pourtant le scan n'a pas besoin des tests, seulement de ce que `build-app` prépare.
+`unit-test-job` attend `build-app`, puis `fake-scan` attend `unit-test-job` : les deux attentes s'additionnent. Pourtant le scan n'a pas besoin du résultat des tests.
 
-🚧 **À écrire** : faites dépendre `unit-test-job` et `fake-scan` de `build-app` seulement.
+Le mot-clé **`needs`** remplace l'attente du stage par des dépendances écrites : un job démarre dès que les jobs qu'il cite ont réussi. Les jobs et leurs dépendances forment alors un graphe, le **DAG**.
 
-```yaml
-  # TODO : dans unit-test-job et dans fake-scan, une dépendance
-  #        explicite à build-app, avec needs
+```quiz
+title: "Avant d'écrire"
+questions:
+  - prompt: "unit-test-job et fake-scan ne dépendront plus que de build-app. Que devient la durée du pipeline ?"
+    answers:
+      - "Elle ne change pas : les stages gardent leur ordre"
+      - "Elle baisse d'environ 20 secondes"
+      - "Elle baisse d'environ 40 secondes"
+    correct: 2
+    explanation: "Publiez et mesurez : les deux attentes de 20 secondes ont lieu en même temps, il en reste une."
 ```
 
-📖 [GitLab : `needs`](https://docs.gitlab.com/ci/yaml/#needs) · [Needs dependency visualization](https://docs.gitlab.com/ci/pipelines/#group-jobs-by-stage-or-needs-configuration)
+🚧 **À écrire** : dans `unit-test-job` et dans `fake-scan`, une dépendance à `build-app`, avec `needs`.
+
+📖 [GitLab : `needs`](https://docs.gitlab.com/ci/yaml/#needs)
 
 ```hint
-Une ligne dans chacun des deux jobs : `needs: [build-app]`.
+`needs` reçoit une liste de noms de jobs, entre crochets. La même ligne va dans les deux jobs, au même niveau que `stage`.
 ```
-
-Publiez, et attendez la fin du pipeline :
-
-```exec
-cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Tests et scan en parallèle" && git push
-```
-
-Comparez les deux durées. Sur les instances GitLab où le lab a été rejoué, le pipeline est passé de 67 secondes à 39, puis de 86 à 44 sur un runner plus chargé : les durées varient. L'écart vient de ce que les deux jobs de 20 secondes tournent en même temps, alors qu'ils sont dans deux stages différents. Dans la vue du pipeline, l'option **Group jobs by** **Job dependencies** dessine le graphe : deux flèches partent de `build-app`.
-
-Les stages gardent un rôle : ils rangent les jobs à l'affichage, et ils ordonnent ceux qui n'ont pas de `needs`. `deploy:prod`, sans `needs`, attend toujours la fin des stages précédents.
 
 ````solution
 `.gitlab-ci.yml`, les deux jobs :
@@ -67,6 +68,7 @@ unit-test-job:
       changes:
         - "**/*.py"
         - "requirements*.txt"
+        - ".gitlab-ci.yml"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 fake-scan:
@@ -77,6 +79,29 @@ fake-scan:
     - echo "scan ok"
 ```
 ````
+
+Publiez, et attendez la fin du pipeline :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Tests et scan en parallèle" && git push
+```
+
+🧪 Comparez les deux durées. Lors de notre essai sur gitlab.com, le pipeline est passé de @@AVANT@@ à @@APRES@@ secondes ; les vôtres varieront avec la charge des runners. Dans la vue du pipeline, l'option **Group jobs by** **Job dependencies** dessine le graphe : `unit-test-job` et `fake-scan` partent tous deux de `build-app`.
+
+```mermaid
+flowchart LR
+  subgraph S["Par stages : les attentes s'additionnent"]
+    direction LR
+    A1["build-app"] --> B1["unit-test-job<br/>20 s"] --> C1["fake-scan<br/>20 s"]
+  end
+  subgraph N["Avec needs : elles ont lieu en même temps"]
+    direction LR
+    A2["build-app"] --> B2["unit-test-job<br/>20 s"]
+    A2 --> C2["fake-scan<br/>20 s"]
+  end
+```
+
+Les stages gardent un rôle : ils rangent les jobs à l'affichage, et ils ordonnent ceux qui n'ont pas de `needs`. `deploy:prod`, sans `needs`, attend toujours la fin des stages précédents.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -100,26 +125,13 @@ case "$S" in
 esac
 ```
 
-## 03.2 - Annuler le pipeline dépassé
+## 03.2 - Annuler un pipeline dépassé sans couper un déploiement
 
-<!-- goal: configure, observe -->
+<!-- goal: review, configure, observe -->
 
-Cette section est **moins guidée** : un objectif, la documentation, et une vérification.
+Quand vous poussez deux commits coup sur coup, le pipeline du premier ne sert plus à rien. GitLab sait l'annuler, si le réglage **Auto-cancel redundant pipelines** est actif (**Settings > CI/CD**, section **General pipelines** ; il l'est par défaut) et si les jobs déjà démarrés sont déclarés **interruptibles**.
 
-Quand vous poussez deux commits coup sur coup, le pipeline du premier ne sert plus à rien : seul compte celui du dernier. GitLab peut l'annuler, à deux conditions. Le réglage **Auto-cancel redundant pipelines** doit être actif, dans **Settings > CI/CD**, section **General pipelines** ; il l'est par défaut. Et les jobs déjà démarrés doivent être déclarés **interruptibles** : par prudence, GitLab n'arrête pas un job en cours qui n'a pas dit qu'on pouvait l'interrompre. Un pipeline dont aucun job n'a encore démarré est annulé dans tous les cas.
-
-**Objectif** : dans `.gitlab-ci.yml`, rendre tous les jobs interruptibles en une seule déclaration, puis pousser deux commits à quelques secondes d'intervalle, et voir le premier pipeline passer à **canceled**.
-
-📖 [GitLab : `interruptible`](https://docs.gitlab.com/ci/yaml/#interruptible) · [`default`](https://docs.gitlab.com/ci/yaml/#default) · [Auto-cancel redundant pipelines](https://docs.gitlab.com/ci/pipelines/settings/#auto-cancel-redundant-pipelines)
-
-```hint
-Le mot-clé `default`, en haut du fichier, donne une valeur à tous les jobs : `default:` puis, indenté, `interruptible: true`. Vous pouvez y ranger aussi `image: python:3.13-slim`, à la place de la ligne `image` globale. Pour deux push rapprochés : publiez le fichier, puis, sans attendre, un commit vide avec `git commit --allow-empty -m "Second push"` et `git push`.
-```
-
-> ⚖️ Un job qui modifie quelque chose hors du pipeline, un déploiement par exemple, ne doit pas être interrompu en cours de route : on lui met `interruptible: false`. Le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) le fait pour son déploiement. Ici, `deploy:prod` hérite pour l'instant du `true` du `default`.
-
-````solution
-`.gitlab-ci.yml`, en haut du fichier, à la place de la ligne `image` :
+Voici une proposition qui le fait en une ligne pour tous les jobs. Dans `.gitlab-ci.yml`, mettez-la à la place de la ligne `image` du haut du fichier ; si vous avez déjà une section `default:`, ajoutez-y seulement `interruptible: true`.
 
 ```yaml
 default:
@@ -127,11 +139,131 @@ default:
   interruptible: true
 ```
 
-Puis :
+Pour la mettre à l'épreuve, ajoutez un déploiement d'essai. Avec `needs: []`, il n'attend aucun autre job et démarre tout de suite :
 
-```bash
-git commit -am "Pipelines interruptibles" && git push
-git commit --allow-empty -m "Second push" && git push
+```yaml
+deploy:staging:
+  stage: deploy
+  needs: []
+  script:
+    - echo "1/2 - nouvelle version copiée"
+    - sleep 60
+    - echo "2/2 - service redémarré"
+```
+
+Publiez les deux changements, ce qui lance un premier pipeline :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit -am "Pipelines interruptibles, déploiement essai" && git push
+```
+
+Ouvrez le pipeline, et attendez que le log de `deploy:staging` affiche `1/2 - nouvelle version copiée`. Poussez alors un second commit, vide, sans attendre la suite :
+
+```exec
+cd ~/byte-layers/git/ci-python/ipconvert && git commit --allow-empty -m "Second push" && git push
+```
+
+🧪 Le premier pipeline passe à **canceled** : les minutes de runner sont économisées, comme promis. Ouvrez maintenant le log de son job `deploy:staging`.
+
+```quiz
+title: "Qu'avez-vous observé ?"
+tracksProgress: true
+showNotice: false
+questions:
+  - prompt: "Dans quel état ce déploiement laisse-t-il le serveur ?"
+    answers:
+      - "Comme avant : GitLab annule aussi ce que le job a fait"
+      - "À jour : le job a fini avant d'être annulé"
+      - "Entre deux : la nouvelle version est copiée, le service n'a pas redémarré"
+    correct: 3
+    explanation: "Le log contient 1/2 et jamais 2/2. GitLab arrête le job là où il en est, il ne défait rien. Un test coupé se relance ; un déploiement coupé laisse un serveur à moitié à jour."
+```
+
+Cette fois, c'est à vous de conduire la correction, avec un objectif et la documentation.
+
+🚧 **À corriger**, dans `.gitlab-ci.yml` :
+
+- aucun déploiement, d'essai ou de production, ne peut être coupé ; les autres jobs restent interruptibles ;
+- prouvez-le avec deux push rapprochés, comme ci-dessus, et regardez ce que devient le premier pipeline ;
+- retirez ensuite `deploy:staging` et publiez.
+
+📖 [GitLab : `interruptible`](https://docs.gitlab.com/ci/yaml/#interruptible) · [`default`](https://docs.gitlab.com/ci/yaml/#default)
+
+```hint
+Une clé écrite dans un job l'emporte sur celle de `default`. Deux jobs sont concernés.
+```
+
+````solution
+`deploy:staging` et `deploy:prod` reçoivent la ligne `interruptible: false`. Après les deux push, le premier pipeline n'est plus annulé du tout : dès qu'un job non interruptible a démarré, GitLab laisse le pipeline finir. C'est le prix de la protection, et la raison de ne pas l'écrire sur tous les jobs.
+
+`.gitlab-ci.yml`, une fois `deploy:staging` retiré :
+
+```yaml
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  image: python:3.13-slim
+  interruptible: true
+
+cache:
+  paths:
+    - .venv/
+
+stages:
+  - build
+  - test
+  - scan
+  - deploy
+
+build-app:
+  stage: build
+  script:
+    - python -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+
+unit-test-job:
+  stage: test
+  needs: [build-app]
+  script:
+    - sleep 20
+    - .venv/bin/pytest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.py"
+        - "requirements*.txt"
+        - ".gitlab-ci.yml"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+fake-scan:
+  stage: scan
+  needs: [build-app]
+  script:
+    - sleep 20
+    - echo "scan ok"
+
+docker-build:
+  stage: build
+  script:
+    - echo "Un Dockerfile existe, l'image se construirait ici."
+  rules:
+    - exists:
+        - Dockerfile
+
+deploy:prod:
+  stage: deploy
+  interruptible: false
+  script:
+    - echo "Déploiement (factice) de $CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
 ```
 ````
 
@@ -145,24 +277,29 @@ esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -q 'interruptible: true' || { echo "Aucun job n'est déclaré interruptible."; exit 1; }
+echo "$Y" | sed -n '/^"*deploy:prod"*:/,/^$/p' | grep -q 'interruptible: false' || { echo "Un push pourrait encore couper deploy:prod : déclarez-le non interruptible."; exit 1; }
+echo "$Y" | grep -q '^"*deploy:staging' && { echo "deploy:staging est encore dans le fichier : retirez-le une fois l'essai fini."; exit 1; }
 IID=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/rules" 2>/dev/null | sed -E 's/^\[\{"id":[0-9]+,"iid":([0-9]+).*/\1/')
-OK=""
-for SHA in $(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | tr '{' '\n' | grep '"status":"canceled"' | sed -E 's/.*"sha":"([0-9a-f]+)".*/\1/'); do
-  curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=$SHA" 2>/dev/null | grep -q 'interruptible: true' && OK=1
+case "$IID" in ''|*[!0-9]*) echo "Aucune merge request ouverte depuis feat/rules."; exit 1 ;; esac
+CUT=""; KEPT=""
+for I in $(curl -fsS "$A/merge_requests/$IID/pipelines" 2>/dev/null | grep -o '"id":[0-9]*' | cut -d: -f2 | head -8); do
+  J=$(curl -fsS "$A/pipelines/$I/jobs" 2>/dev/null | tr '{' '\n' | grep '"name":"deploy:staging"')
+  case "$J" in *'"status":"canceled"'*) CUT=yes ;; *'"status":"success"'*) KEPT=yes ;; esac
 done
-[ -n "$OK" ] || { echo "Aucun pipeline de la merge request annulé depuis que les jobs sont interruptibles : poussez deux commits à quelques secondes d'intervalle, pendant que le premier pipeline tourne."; exit 1; }
-echo "Un pipeline dépassé a été annulé par le push suivant."
+[ -n "$CUT" ] || { echo "Aucun deploy:staging annulé dans la merge request : poussez le second commit pendant que ce job tourne."; exit 1; }
+[ -n "$KEPT" ] || { echo "Aucun deploy:staging n'est allé au bout : prouvez la correction avec deux push rapprochés, puis attendez la fin."; exit 1; }
+echo "Les pipelines dépassés s'annulent, les déploiements vont au bout."
 ```
 
-## 03.3 - Fusionner jusqu'à main
+## 03.3 - Fusionner jusqu'à main et déployer
 
 <!-- goal: observe -->
 
-Fusionnez la merge request de `feat/rules` dans `develop` : son pipeline est vert, cliquez sur **Merge**. Ici, la branche de fonctionnalité peut être supprimée à la fusion.
+Le job `deploy:prod` n'a encore jamais été vu dans un pipeline : sa règle le réserve à `main`.
 
-Puis ouvrez une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la à son tour, une fois son pipeline vert. La fusion lance un pipeline sur `main` : ouvrez-le dans **Build > Pipelines**. Le stage `deploy` contient `deploy:prod`, en gris, avec un bouton ▶ : sa règle l'a fait entrer, puisque `main` est la branche par défaut, et `when: manual` attend votre clic. Cliquez si vous voulez : le log affiche le commit court.
+Fusionnez la merge request de `feat/rules` dans `develop`, une fois son pipeline vert, avec **Merge**. Ouvrez ensuite une merge request de `develop` vers `main`, titre `Pipeline : règles et DAG`, et fusionnez-la de la même façon.
 
-Le pipeline de `main` est marqué **blocked** : tous ses autres jobs ont réussi, mais `when: manual` posé dans `rules` rend le job bloquant (`allow_failure: false` par défaut), et le pipeline attend votre clic pour se terminer. Avec `allow_failure: true` sur `deploy:prod`, il serait marqué **passed**.
+🧪 La fusion lance un pipeline sur `main` : ouvrez-le dans **Build > Pipelines**. `deploy:prod` y est, en attente, avec un bouton ▶. Une fois les autres jobs finis, regardez le statut du pipeline : **blocked**, ou **passed** si votre job a `allow_failure: true`. Est-ce ce que demandait la troisième phrase de votre consigne ? Cliquez sur ▶ : le log affiche le commit déployé.
 
 ```verify
 C=$(cat ~/byte-layers/git/ci-python/url 2>/dev/null)
@@ -172,15 +309,17 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=main" 2>/dev/null | grep -q 'needs: \[build-app\]' || { echo "main n'a pas encore le pipeline de ce lab : les deux merge requests sont-elles fusionnées ?"; exit 1; }
+M=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=main" 2>/dev/null)
+echo "$M" | grep -q 'needs:' || { echo "main n'a pas encore le pipeline de ce lab : les deux merge requests sont-elles fusionnées ?"; exit 1; }
 ID=$(curl -fsS "$A/pipelines?ref=main&per_page=1" 2>/dev/null | sed -E 's/^\[\{"id":([0-9]+).*/\1/')
 J=$(curl -fsS "$A/pipelines/$ID/jobs" 2>/dev/null)
-echo "$J" | grep -q '"name":"deploy:prod"' || { echo "Le dernier pipeline de main n'a pas deploy:prod : vérifiez sa règle."; exit 1; }
 echo "$J" | grep -q '"name":"unit-test-job"' || { echo "Le pipeline de main doit lancer unit-test-job : sa seconde règle vise la branche par défaut."; exit 1; }
-echo "main a son pipeline, avec les tests et deploy:prod qui attend un clic."
+D=$(echo "$J" | tr '{' '\n' | grep '"name":"deploy:prod"')
+[ -n "$D" ] || { echo "Le dernier pipeline de main n'a pas deploy:prod : vérifiez sa règle."; exit 1; }
+case "$D" in *'"status":"success"'*) echo "Déployé depuis main, d'un clic." ;; *) echo "deploy:prod attend encore : lancez-le avec son bouton, puis attendez sa fin."; exit 1 ;; esac
 ```
 
-Mettez votre clone à jour :
+Les fusions ont eu lieu sur GitLab. Ramenez `main` et `develop` dans votre clone :
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git switch develop && git pull
@@ -188,9 +327,15 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git s
 
 ## Récapitulatif
 
-- Un push sur une branche qui a une merge request peut lancer deux pipelines ; les quatre règles de **`workflow:rules`** n'en gardent qu'un.
-- **`rules`** fait entrer un job selon le contexte (`if`), les fichiers changés (`changes`, réservé aux merge requests) ou la présence d'un fichier (`exists`) ; `when: manual` l'y met sans le lancer.
-- **`needs`** fait démarrer un job dès que ses dépendances ont réussi : les jobs indépendants tournent en parallèle, même dans des stages différents.
-- **`interruptible: true`** et **Auto-cancel redundant pipelines** annulent le pipeline qu'un push plus récent rend inutile ; un déploiement, lui, ne doit pas s'interrompre : ici, `deploy:prod` hérite encore de `true`, et le lab suivant le corrige.
+Quatre réglages décident quand un pipeline et ses jobs tournent. Chacun peut être faux sans qu'aucun message ne le dise :
+
+| Réglage | Ce qu'il décide | L'erreur silencieuse à chercher |
+|---|---|---|
+| `workflow:rules` | si le pipeline existe | une règle générale placée avant l'exception |
+| `rules` dans un job | si le job entre dans le pipeline | un fichier oublié dans `changes` ; un `when: manual` bloquant que personne n'a demandé |
+| `needs` | quand le job démarre | une attente inutile entre deux stages |
+| `interruptible` | si un push peut couper le job | un déploiement qui hérite du `true` de `default` |
+
+Que la configuration vienne d'un collègue, d'un assistant ou de vous, la question est la même : que verrait-on si elle était fausse ? Quand la réponse est « rien », faites l'essai.
 
 Le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) repart de ce pipeline.

@@ -107,7 +107,7 @@ Puis posez sur `develop` le pipeline obtenu à la fin du lab 3, tiré du dépôt
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git switch develop
-curl -fsSL https://raw.githubusercontent.com/byte-layers/courses-git/main/gitlab-ci-python-rules-dag/kit/solutions/03/.gitlab-ci.yml -o .gitlab-ci.yml
+curl -fsSL https://raw.githubusercontent.com/byte-layers/courses-git/refs/tags/gitlab-ci-python-rules-dag/v2/gitlab-ci-python-rules-dag/kit/solutions/03/.gitlab-ci.yml -o .gitlab-ci.yml
 echo 'FROM python:3.13-slim' > Dockerfile
 git add . && git commit -m "Pipeline : règles et DAG" && git push
 ```
