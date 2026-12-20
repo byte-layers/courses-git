@@ -28,8 +28,16 @@ layers:
     summary: "Quand un job démarre : stages, needs, pipelines annulés"
     contents:
       - { slug: pipeline-dag }
+      - { slug: gitlab-ci-fast-pipeline, role: proof }
+  - title: "Sécuriser"
+    summary: "Chercher les failles, les secrets et le code risqué, puis bloquer le pipeline"
+    contents:
+      - { slug: gitlab-ci-security-scans, role: proof }
   - title: "Livrer"
     summary: "Construire l'image dans la CI, une review app par branche"
     contents:
       - { slug: container-build-in-ci }
+      - { slug: gitlab-ci-build-image }
       - { slug: review-apps }
+      - { slug: gitlab-review-environments }
+      - { slug: gitlab-ci-delivery-challenge, role: proof }

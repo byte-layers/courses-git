@@ -32,9 +32,24 @@ echo "Le kit est dans atelier/."
 
 ## 01.2 - Publier la calculatrice sur un projet neuf
 
-Les environnements du lab vivront dans un projet à eux. Sur gitlab.com, créez un projet **vide** : **New project**, **Create blank project**, nom `calculatrice-review`, visibilité **Public**, et **décochez** *Initialize repository with a README*. Public, parce que les vérifications du lab lisent l'API de GitLab sans connexion, et parce que gitlab.io ne sert sans connexion que les artefacts d'un projet public.
+Les environnements du lab vivront dans un projet à eux. Sur gitlab.com, créez un projet **vide** : **New project**, **Create blank project**, nom `calculatrice-review`, visibilité **Public**, et **décochez** *Initialize repository with a README*. Public, parce que les vérifications du lab lisent l'API de GitLab, qui montre les pipelines d'un projet public à tous, et parce que gitlab.io ne sert sans connexion que les artefacts d'un projet public.
 
 ![Le formulaire Create blank project de gitlab.com : nom calculatrice-review, visibilité Public, case Initialize repository with a README décochée (gitlab.com, décembre 2026)](assets/01-2-create-blank-project.webp)
+
+**Un jeton de lecture.** Les vérifications du lab et `pipeline.sh` lisent l'API de GitLab, qui ne liste les environnements d'un projet qu'à un utilisateur connecté. Il leur faut donc un **jeton d'accès personnel**, en lecture seule. Sur gitlab.com : votre avatar, **Edit profile**, **Personal access tokens**, **Generate token**, **Legacy token** ; un nom (`byte-layers-lab`), une expiration courte (une semaine), la seule portée **read_api**. Copiez le jeton `glpat-` affiché, puis rangez-le dans `atelier/.jeton-gitlab` ; la commande le lit au clavier sans l'afficher :
+
+```bash
+printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > atelier/.jeton-gitlab; chmod 600 atelier/.jeton-gitlab; unset T
+```
+
+| Morceau | Rôle |
+|---|---|
+| `stty -echo; read -r T; stty echo` | lit le jeton sans l'afficher, dans la variable `T` |
+| `printf '%s' "$T" > atelier/.jeton-gitlab` | l'écrit dans le fichier, sans retour à la ligne ; `pipeline.sh` l'y lit |
+| `chmod 600` | rend le fichier lisible par vous seul |
+| `unset T` | efface le jeton de la mémoire du terminal |
+
+⚖️ **Remarque.** Git ignore `atelier/`, et le jeton ne peut que lire, mais il lit tout ce que votre compte voit, projets privés compris. Il reste en clair sur votre disque jusqu'à son expiration : la fin du lab le supprime, et vous le révoquez sur gitlab.com.
 
 Les commandes qui entrent dans un dossier sont entre parenthèses, comme `(cd atelier/calculatrice && git status)`. Les parenthèses lancent la commande dans un sous-shell : le terminal reste à la racine du lab, et la commande suivante part du même endroit.
 

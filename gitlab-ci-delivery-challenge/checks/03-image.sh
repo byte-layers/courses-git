@@ -4,8 +4,11 @@
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
-echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : $F lance Docker in Docker (dind), qu'exclut le cahier des charges."; exit 1; }
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
+echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : le .gitlab-ci.yml de main sur GitLab lance Docker in Docker (dind), qu'exclut le cahier des charges. Corrigez-le, puis poussez main."; exit 1; }
 # Les images des jobs et des services ; une valeur $VARIABLE est résolue dans les variables du fichier
 I=$(echo "$Y" | awk '
   function ind(l) { match(l, /^[[:space:]]*/); return RLENGTH }
@@ -37,7 +40,6 @@ for i in $I; do
     *) echo "${i##*/}" | grep -q ':' || { echo "ÉCHEC : l'image $i n'a pas de tag : épinglez une version."; exit 1; } ;;
   esac
 done
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "registry/repositories?tags=true&per_page=100") || exit 1
 echo "$J" | grep -q "\"name\":\"$H\"" || { echo "ÉCHEC : le registre du projet n'a pas d'image taguée $H, le commit de main. Deploy > Container Registry montre les tags présents."; exit 1; }

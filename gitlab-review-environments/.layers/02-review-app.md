@@ -72,7 +72,7 @@ Dans la table des variables prédéfinies, cherchez celles qui décrivent la bra
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'deploy:review:' "$F" || { echo "Le job deploy:review est absent : copiez atelier/pipelines/02-review.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F : remplacez-le par le nom de la variable."; exit 1; }
-grep -qE '^    name: review/\$CI_COMMIT_REF_SLUG *(#.*)?$' "$F" || { echo "Le nom de l'environnement n'est pas review/\$CI_COMMIT_REF_SLUG. CI_COMMIT_REF_NAME garde les / et les majuscules du nom de la branche : il faut sa forme réduite."; exit 1; }
+grep -qE '^    name: review/\$CI_COMMIT_REF_SLUG *(#.*)?$' "$F" || { echo "Le nom de l'environnement n'est pas review/ suivi de la bonne variable. CI_COMMIT_REF_NAME garde les / et les majuscules du nom de la branche : il faut sa forme réduite."; exit 1; }
 echo "L'environnement portera le nom réduit de la branche."
 ```
 

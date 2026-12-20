@@ -4,7 +4,10 @@
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
 U=$(printf '\037')
 # Chaque bloc de premier niveau sur une ligne : nom, extends et texte, séparés par le caractère 0x1f.
 # Un nom entre guillemets ou suivi d'une ancre (&nom) est reconnu ; extends en ligne ou en liste.
@@ -25,7 +28,7 @@ for k in image config; do
     END { for (i=1;i<=NR;i++) { if (name[i] ~ /^\./ || name[i] ~ /^(variables|default|stages|workflow|include)$/) continue
           full=txt[i]; n=split(ext[i], es, ","); for (x=1;x<=n;x++) if (es[x]!="") full=full " " by[es[x]]
           if (full ~ R) print name[i] U full } }')
-  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans $F (écrit en clair dans le job ou dans le modèle qu'il étend directement)."; exit 1; }
+  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans le .gitlab-ci.yml de main sur GitLab (écrit en clair dans le job ou dans le modèle qu'il étend directement). Corrigez-le, puis poussez main."; exit 1; }
   echo "$M" | while IFS="$U" read -r n t; do
     echo "$t" | grep -qE -- '--exit-code[ =]1|TRIVY_EXIT_CODE:[[:space:]]*"?1' || { echo "ÉCHEC : le job $n lance trivy $k sans --exit-code 1 : il signale sans jamais faire échouer le job."; exit 1; }
     echo "$t" | grep -qE '\|\|[[:space:]]*(true|:|exit 0)([[:space:]]|$)|;[[:space:]]*(true|:)([[:space:]]|$)|exit_codes:' && { echo "ÉCHEC : le job $n peut laisser passer un échec (|| true, ; true ou allow_failure: exit_codes) : un scan doit bloquer."; exit 1; }
@@ -37,7 +40,6 @@ for k in image config; do
   JOBS="$JOBS$(echo "$M" | cut -d"$U" -f1)
 "
 done
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "pipelines?sha=$H&ref=main&per_page=1") || exit 1
 P=$(echo "$J" | sed -nE 's/^\[\{"id":([0-9]+).*/\1/p')

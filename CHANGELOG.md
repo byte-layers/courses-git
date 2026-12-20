@@ -2,6 +2,28 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## Labs Node de GitLab CI, v2 : un jeton de lecture partout, des messages plus justes — 2026-12-20
+
+`gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-ci-build-image` et `gitlab-review-environments`, après une relecture indépendante demandée par Boris.
+
+- **Les quatre labs** : `pipeline.sh` dit quand GitLab refuse le jeton (expiré, mal copié) au lieu de parler de visibilité, et n'envoie le jeton qu'en HTTPS, à un hôte nommé gitlab.
+- **`gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-review-environments`** : le jeton de lecture devient **nécessaire**. La v1 disait que le lab marche sans ; c'est faux, GitLab refuse sans connexion le log d'un job et la liste des environnements.
+- **`gitlab-ci-build-image`, `gitlab-review-environments`** : le jeton (facultatif dans le premier) est créé en 01.2 et supprimé en 05.3 ; le tag contient le `.gitignore` qui rend vraie la phrase « Git l'ignore ».
+- **`gitlab-ci-build-image`** : 04.1 et 04.2 vérifient que l'expérience a été jouée puis annulée.
+- **`gitlab-review-environments`** : les messages de l'étape 04 ne disent que ce qui est vérifié ; le lab 5 est cité au niveau attendu.
+- **`gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-review-environments`** : les messages d'échec orientent sans donner la valeur à trouver.
+- **`gitlab-ci-security-scans`** : l'objectif du contrat couvre l'étape 06.
+
+Outils essayés contre les projets de rejeu de la v1 sur gitlab.com (avec, sans, et avec un mauvais jeton) ; pas de nouveau rejeu entier, les gestes du lab n'ont pas changé.
+
+## gitlab-ci-delivery-challenge v2 : des contrôles qui lisent ce qui est publié — 2026-12-20
+
+Relecture indépendante des choix de la v1, demandée par Boris. Les contrôles 02, 03 et 04 lisent le `.gitlab-ci.yml` de `main` sur GitLab, et non plus le fichier local : un travail non poussé ne passe plus. Le contrôle 02 demande que les tests eux-mêmes partent sans attendre la construction ; `needs: []` sur la seule syntaxe ne suffit plus, sauf si la commande de test est dans un modèle étendu. La solution de la tâche 1 ne montre plus le `needs` et le cache de la tâche 2. Les prérequis citent les labs Node `gitlab-ci-fast-pipeline` et `gitlab-ci-security-scans` au lieu des labs Python. Une phrase dit quoi faire si l'image de base du `Dockerfile` vieillit. Contrôles 01 à 04 joués contre le pipeline final du rejeu de la v1 sur gitlab.com, et quatre cas justes ou faux du contrôle 02 joués en local ; pas de nouveau rejeu entier.
+
+## stacks/gitlab-ci v5 : les labs Node, du pipeline rapide à la livraison — 2026-12-20
+
+Le stack accueille les cinq contenus Node (calculatrice) : `gitlab-ci-fast-pipeline` dans « Accélérer », `gitlab-ci-security-scans` dans une nouvelle couche « Sécuriser », `gitlab-ci-build-image`, `gitlab-review-environments` et le challenge `gitlab-ci-delivery-challenge` dans « Livrer ».
+
 ## gitlab-ci-python-rules-dag v3 : des configurations à critiquer, un déploiement à commander — 2026-12-20
 
 Contrat validé par Boris le 2026-12-20, premier essai des « gestes de l'apprenant à l'ère de l'IA ». Nouveau titre. Trois configurations données ont un défaut que GitLab ne signale pas, à trouver et à corriger : `workflow:rules` mal ordonné (deux pipelines), `rules:changes` qui oublie `.gitlab-ci.yml` (vert sans tests), `interruptible` qui coupe un déploiement. `deploy:prod` part d'une consigne écrite par l'apprenant ; `needs` s'écrit à la main, après une prédiction. Contrôles plus tolérants sur l'écriture YAML, et un message quand GitLab limite les requêtes. Rejeu complet sur gitlab.com le 2026-12-20 (91 s puis 63 s avec `needs`), qui a fait remplacer une expérience : passer de Python 3.13 à 3.14 puis revenir cassait le cache `.venv`. Le rattrapage du lab 4 télécharge désormais le fichier du tag `gitlab-ci-python-rules-dag/v2`, inchangé pour ses lecteurs.

@@ -19,7 +19,7 @@ contract:
   goal_verbs: [configure, run, deploy, secure]
   level: intermediate
   profile: [learner, professional]
-  knows: ["workflow:rules, needs et cache par fichiers (gitlab-ci-python-rules-dag, gitlab-ci-python-cache-reuse)", "les scans Trivy (gitlab-ci-python-security ou gitlab-ci-build-image)", "gitlab-ci-build-image", "gitlab-review-environments"]
+  knows: ["workflow:rules, needs et cache par fichiers (gitlab-ci-fast-pipeline)", "les scans Trivy (gitlab-ci-security-scans)", "gitlab-ci-build-image", "gitlab-review-environments"]
   subject: ["workflow:rules", "needs", "cache:key:files", "scans", "Container Registry", "CI_COMMIT_SHA", "environment", "on_stop", "auto_stop_in"]
   delivery: platform
   proof: verify
@@ -57,7 +57,7 @@ Et une merge request, avec sa review app :
 
 ## Avant de commencer
 
-- **Ce qu'il faut savoir** : `workflow:rules`, `needs` et le cache par fichiers, que pratiquent les labs [GitLab CI : des jobs en DAG](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag) et [GitLab CI : réutiliser le cache](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse) ; les scans avec Trivy, du lab [GitLab CI : sécuriser le pipeline](https://byte-layers.com/fr/labs/gitlab-ci-python-security) ; l'image et le registre, du lab [Construire l'image Docker d'une app Node](https://byte-layers.com/fr/labs/gitlab-ci-build-image) ; les environnements de review, du lab [Une review app par merge request, qui s'arrête seule](https://byte-layers.com/fr/labs/gitlab-review-environments).
+- **Ce qu'il faut savoir** : `workflow:rules`, `needs` et le cache par fichiers, que pratique le lab [Un pipeline plus rapide, retouche par retouche](https://byte-layers.com/fr/labs/gitlab-ci-fast-pipeline) ; les scans avec Trivy, du lab [Chercher les failles d'une application Node, puis bloquer le pipeline](https://byte-layers.com/fr/labs/gitlab-ci-security-scans) ; l'image et le registre, du lab [Construire l'image Docker d'une app Node](https://byte-layers.com/fr/labs/gitlab-ci-build-image) ; les environnements de review, du lab [Une review app par merge request, qui s'arrête seule](https://byte-layers.com/fr/labs/gitlab-review-environments).
 - **Ce qu'il faut avoir** : un compte gitlab.com dont les **runners partagés** sont activés (gitlab.com demande de vérifier son identité avant le premier pipeline), Git avec une clé SSH déclarée sur gitlab.com, et `curl`. Node.js n'est pas nécessaire : tout tourne dans le pipeline.
 - **L'ordre compte** : chaque tâche reprend l'état laissé par la précédente.
 
@@ -89,7 +89,7 @@ printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > at
 | `chmod 600` | rend le fichier lisible par vous seul |
 | `unset T` | efface le jeton de la mémoire du terminal |
 
-> ⚖️ **Un jeton dans un fichier.** Git ignore `atelier/`, et le jeton ne peut que lire. Il reste en clair sur votre disque jusqu'à son expiration : la fin du challenge le supprime, et vous le révoquez sur gitlab.com.
+> ⚖️ **Un jeton dans un fichier.** Git ignore `atelier/`, et le jeton ne peut que lire, mais il lit tout ce que votre compte voit, projets privés compris. Il reste en clair sur votre disque jusqu'à son expiration : la fin du challenge le supprime, et vous le révoquez sur gitlab.com.
 
 # Tâche 1 : un pipeline par changement
 
@@ -146,7 +146,7 @@ esac
 ```
 
 ````solution
-Le début du pipeline de référence : le `workflow`, les stages, l'image par défaut et les trois jobs Node. Ils contiennent déjà le `needs` et le cache de la tâche 2.
+Le début du pipeline de référence : le `workflow`, les stages, l'image par défaut et les trois jobs Node. Le `needs` et le cache viennent à la tâche 2.
 
 `atelier/calculatrice/.gitlab-ci.yml` :
 
@@ -169,22 +169,12 @@ default:
   interruptible: true
 
 .npm:
-  cache:
-    key:
-      files:
-        - package-lock.json
-      prefix: npm
-    paths:
-      - .npm/
-    policy: pull
   before_script:
-    - npm ci --cache .npm --prefer-offline --ignore-scripts
+    - npm ci --ignore-scripts
 
 build-app:
   extends: .npm
   stage: build
-  cache:
-    policy: pull-push
   script:
     - npm run build
   artifacts:
@@ -195,19 +185,17 @@ build-app:
 lint:
   extends: .npm
   stage: test
-  needs: []
   script:
     - npm run lint
 
 unit-tests:
   extends: .npm
   stage: test
-  needs: []
   script:
     - npm test
 ```
 
-Le pipeline entier est dans `kit/solutions/calculatrice/.gitlab-ci.yml`, du dossier du challenge.
+Le pipeline entier est dans `kit/solutions/calculatrice/.gitlab-ci.yml`, du dossier du challenge : il contient aussi les réponses des tâches suivantes.
 ````
 
 # Tâche 2 : des jobs qui partent dès que possible
@@ -220,7 +208,7 @@ Dans `atelier/calculatrice/.gitlab-ci.yml`, faites partir les tests et la syntax
 
 **Critères :**
 
-1. Un job part sans attendre la fin du stage précédent : dans le pipeline du dernier commit de `main`, deux jobs de stages différents tournent en même temps, ou un job automatique déclare `needs: []`.
+1. Les tests partent sans attendre la construction : dans le pipeline du dernier commit de `main`, leur job tourne en même temps que celui de la construction, ou il déclare `needs: []` (écrit dans le job lui-même).
 2. Le cache npm des jobs Node a une clé `files:` qui cite `package-lock.json`.
 
 ```hint
@@ -232,24 +220,30 @@ Un stage attend la fin du précédent ; un job qui déclare `needs` n'attend que
 ```
 
 ```verify
-# Contrôle 02 : un job part sans attendre le stage précédent (needs), et le cache npm suit package-lock.json
+# Contrôle 02 : les tests partent sans attendre la construction (needs), et le cache npm suit package-lock.json
 # Poids : 2
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
-echo "$Y" | grep -A3 -E 'files:' | grep -q 'package-lock.json' || { echo "ÉCHEC : aucun cache: key: files: ne cite package-lock.json dans $F."; exit 1; }
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
+echo "$Y" | grep -A3 -E 'files:' | grep -q 'package-lock.json' || { echo "ÉCHEC : aucun cache: key: files: ne cite package-lock.json dans le .gitlab-ci.yml de main sur GitLab."; exit 1; }
+# Les jobs qui lancent les tests ; vide si la commande est dans un modèle étendu : tout job compte alors
+T=$(echo "$Y" | awk '/^[^[:space:]]/ { n=$0; sub(/:[[:space:]]*(&[^[:space:]]+)?[[:space:]]*$/, "", n); gsub(/["'\'']|[[:space:]]+$/, "", n) } /npm (run )?test/ && n !~ /^\./ { printf "|%s|", n }')
+# Les jobs qui lancent la construction, lus de la même façon
+B=$(echo "$Y" | awk '/^[^[:space:]]/ { n=$0; sub(/:[[:space:]]*(&[^[:space:]]+)?[[:space:]]*$/, "", n); gsub(/["'\'']|[[:space:]]+$/, "", n) } /npm run build/ && n !~ /^\./ { printf "|%s|", n }')
 # Un job qui n'est ni un modèle caché, ni manuel, ni un arrêt d'environnement, hors du premier stage, avec needs: []
-Z=$(echo "$Y" | awk '
-  function flush() { if (n!="" && n !~ /^(\.|default:|workflow:|variables:|stages:|include:)/ && z && !m && st!=first) print n }
+Z=$(echo "$Y" | awk -v T="$T" '
+  function flush() { if (n!="" && n !~ /^(\.|(default|workflow|variables|stages|include)$)/ && z && !m && st!=first && (T=="" || index(T, "|" n "|"))) print n }
   sl && /^[[:space:]]+-/ { v=$0; sub(/^[[:space:]]+-[[:space:]]*/, "", v); gsub(/["'\'']/, "", v); if (first=="" && v!=".pre") first=v; next }
   /^stages:[[:space:]]*\[/ { v=$0; sub(/^[^[]*\[/, "", v); sub(/\].*/, "", v); split(v, a, ","); for (k=1;k in a;k++) { x=a[k]; gsub(/[ "'\'']/, "", x); if (first=="" && x!=".pre") first=x } }
-  /^[^[:space:]]/ { flush(); n=$0; z=0; m=0; st="test"; sl=($0 ~ /^stages:[[:space:]]*$/); next }
+  /^[^[:space:]]/ { flush(); n=$0; sub(/:[[:space:]]*(&[^[:space:]]+)?[[:space:]]*$/, "", n); gsub(/["'\'']|[[:space:]]+$/, "", n); z=0; m=0; st="test"; sl=($0 ~ /^stages:[[:space:]]*$/); next }
   /^[[:space:]]+stage:/ { v=$0; sub(/^[[:space:]]+stage:[[:space:]]*/, "", v); gsub(/["'\'' ]/, "", v); st=v }
   /^[[:space:]]+needs:[[:space:]]*\[[[:space:]]*\]/ { z=1 }
   /when:[[:space:]]*manual|action:[[:space:]]*stop/ { m=1 }
   END { flush(); if (first=="") first="build" }' | head -1)
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "pipelines?sha=$H&ref=main&per_page=1") || exit 1
 P=$(echo "$J" | sed -nE 's/^\[\{"id":([0-9]+).*/\1/p')
@@ -257,11 +251,11 @@ P=$(echo "$J" | sed -nE 's/^\[\{"id":([0-9]+).*/\1/p')
 J=$(sh atelier/tools/api.sh "pipelines/$P/jobs?per_page=100") || exit 1
 R=$(echo "$J" | sed -E 's/(^\[|,)\{"id":/\n/g' \
   | sed -nE 's/^[0-9]+,"status":"[a-z_]+","stage":"([^"]+)","name":"([^"]+)".*"started_at":"([^"]+)","finished_at":"([^"]+)".*/\1|\2|\3|\4/p' \
-  | awk -F'|' '{ s[NR]=$1; n[NR]=$2; a[NR]=$3; b[NR]=$4 }
-    END { for (i=1;i<=NR;i++) for (j=1;j<=NR;j++) if (s[i]!=s[j] && a[j] < b[i] && a[i] < b[j]) { print n[i] " (" s[i] ") et " n[j] " (" s[j] ")"; exit } }')
+  | awk -F'|' -v T="$T" -v B="$B" '{ s[NR]=$1; n[NR]=$2; a[NR]=$3; b[NR]=$4 }
+    END { for (i=1;i<=NR;i++) for (j=1;j<=NR;j++) if (s[i]!=s[j] && (T=="" || index(T, "|" n[i] "|")) && (B=="" || index(B, "|" n[j] "|")) && a[j] < b[i] && a[i] < b[j]) { print n[i] " (" s[i] ") et " n[j] " (" s[j] ")"; exit } }')
 if [ -n "$R" ]; then echo "Contrôle 02 réussi : $R ont tourné en même temps, et le cache npm suit package-lock.json."
-elif [ -n "$Z" ]; then echo "Contrôle 02 réussi : ${Z%:} a needs: [] et part dès le début du pipeline, et le cache npm suit package-lock.json. (Dans le pipeline $P, la file des runners n'a pas fait se chevaucher deux stages.)"
-else echo "ÉCHEC : dans le pipeline $P de main, aucun job ne tourne en même temps qu'un job d'un autre stage, et aucun job automatique n'a needs: [] : chaque stage attend le précédent."; exit 1; fi
+elif [ -n "$Z" ]; then echo "Contrôle 02 réussi : $Z a needs: [] et part dès le début du pipeline, et le cache npm suit package-lock.json. (Dans le pipeline $P, la file des runners n'a pas fait se chevaucher deux stages.)"
+else echo "ÉCHEC : dans le pipeline $P de main, les tests ne tournent pas en même temps que la construction, et leur job n'a pas needs: [] : ils l'attendent."; exit 1; fi
 ```
 
 ````solution
@@ -337,8 +331,11 @@ Le registre attend un nom `$CI_REGISTRY_IMAGE:<tag>` et des identifiants : `$CI_
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
-echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : $F lance Docker in Docker (dind), qu'exclut le cahier des charges."; exit 1; }
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
+echo "$Y" | grep -qE 'docker:[^[:space:]]*dind' && { echo "ÉCHEC : le .gitlab-ci.yml de main sur GitLab lance Docker in Docker (dind), qu'exclut le cahier des charges. Corrigez-le, puis poussez main."; exit 1; }
 # Les images des jobs et des services ; une valeur $VARIABLE est résolue dans les variables du fichier
 I=$(echo "$Y" | awk '
   function ind(l) { match(l, /^[[:space:]]*/); return RLENGTH }
@@ -370,7 +367,6 @@ for i in $I; do
     *) echo "${i##*/}" | grep -q ':' || { echo "ÉCHEC : l'image $i n'a pas de tag : épinglez une version."; exit 1; } ;;
   esac
 done
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "registry/repositories?tags=true&per_page=100") || exit 1
 echo "$J" | grep -q "\"name\":\"$H\"" || { echo "ÉCHEC : le registre du projet n'a pas d'image taguée $H, le commit de main. Deploy > Container Registry montre les tags présents."; exit 1; }
@@ -421,7 +417,7 @@ L'image `aquasec/trivy` a pour point d'entrée `trivy` : vide-le (`entrypoint: [
 ```
 
 ```hint
-`--severity CRITICAL --ignore-unfixed` ne retient que les vulnérabilités critiques qu'une version corrige : celles qu'on peut traiter tout de suite.
+`--severity CRITICAL --ignore-unfixed` ne retient que les vulnérabilités critiques qu'une version corrige : celles qu'on peut traiter tout de suite. Si le scan en trouve une dans l'image de base, mettez à jour la ligne `FROM` du `Dockerfile` : elle fige une version exacte, qui vieillit.
 ```
 
 > ⚖️ **Deux seuils différents.** Sur l'image, `--ignore-unfixed` écarte les vulnérabilités qu'aucune version ne corrige encore : bloquer le pipeline sur elles le bloquerait sans rien qu'on puisse y faire. Sur le `Dockerfile`, chaque problème se corrige d'une ligne (un utilisateur non root, une image épinglée) : le seuil peut descendre à `HIGH`.
@@ -432,7 +428,10 @@ L'image `aquasec/trivy` a pour point d'entrée `trivy` : vide-le (`entrypoint: [
 D=atelier/calculatrice
 F="$D/.gitlab-ci.yml"
 [ -f "$F" ] || { echo "ÉCHEC : il n'y a pas de $F."; exit 1; }
-Y=$(sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//' "$F")
+# Le fichier lu est celui de main sur GitLab, celui que le pipeline a joué
+git -C "$D" fetch -q origin 2>/dev/null
+Y=$(git -C "$D" show origin/main:.gitlab-ci.yml 2>/dev/null | sed -E '/^[[:space:]]*#/d; s/[[:space:]]+#.*$//')
+[ -n "$Y" ] || { echo "ÉCHEC : main, sur GitLab, n'a pas de .gitlab-ci.yml : commitez-le et poussez main."; exit 1; }
 U=$(printf '\037')
 # Chaque bloc de premier niveau sur une ligne : nom, extends et texte, séparés par le caractère 0x1f.
 # Un nom entre guillemets ou suivi d'une ancre (&nom) est reconnu ; extends en ligne ou en liste.
@@ -453,7 +452,7 @@ for k in image config; do
     END { for (i=1;i<=NR;i++) { if (name[i] ~ /^\./ || name[i] ~ /^(variables|default|stages|workflow|include)$/) continue
           full=txt[i]; n=split(ext[i], es, ","); for (x=1;x<=n;x++) if (es[x]!="") full=full " " by[es[x]]
           if (full ~ R) print name[i] U full } }')
-  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans $F (écrit en clair dans le job ou dans le modèle qu'il étend directement)."; exit 1; }
+  [ -n "$M" ] || { echo "ÉCHEC : aucun job ne lance trivy $k dans le .gitlab-ci.yml de main sur GitLab (écrit en clair dans le job ou dans le modèle qu'il étend directement). Corrigez-le, puis poussez main."; exit 1; }
   echo "$M" | while IFS="$U" read -r n t; do
     echo "$t" | grep -qE -- '--exit-code[ =]1|TRIVY_EXIT_CODE:[[:space:]]*"?1' || { echo "ÉCHEC : le job $n lance trivy $k sans --exit-code 1 : il signale sans jamais faire échouer le job."; exit 1; }
     echo "$t" | grep -qE '\|\|[[:space:]]*(true|:|exit 0)([[:space:]]|$)|;[[:space:]]*(true|:)([[:space:]]|$)|exit_codes:' && { echo "ÉCHEC : le job $n peut laisser passer un échec (|| true, ; true ou allow_failure: exit_codes) : un scan doit bloquer."; exit 1; }
@@ -465,7 +464,6 @@ for k in image config; do
   JOBS="$JOBS$(echo "$M" | cut -d"$U" -f1)
 "
 done
-git -C "$D" fetch -q origin 2>/dev/null
 H=$(git -C "$D" rev-parse -q --verify origin/main) || { echo "ÉCHEC : main n'est pas sur GitLab."; exit 1; }
 J=$(sh atelier/tools/api.sh "pipelines?sha=$H&ref=main&per_page=1") || exit 1
 P=$(echo "$J" | sed -nE 's/^\[\{"id":([0-9]+).*/\1/p')

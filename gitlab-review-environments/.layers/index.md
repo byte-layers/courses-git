@@ -45,7 +45,7 @@ Chaque version du pipeline est **donnée** dans le kit : vous la lancez, vous ar
 | 04 | Voir deux déploiements tourner à la fois, puis un seul avec `resource_group` |
 | 05 | Déployer le vrai serveur sur votre propre runner, ranger |
 
-**Niveau** : vous savez lire un `.gitlab-ci.yml` avec `stages`, `needs`, `rules` et `artifacts`, et vous savez ouvrir une merge request. Vous avez lu le bit [Un environnement par branche](https://byte-layers.com/fr/bits/review-apps). L'étape 05 construit l'image Docker de la calculatrice sur votre poste : le lab [Construire, pousser et scanner l'image](https://byte-layers.com/fr/labs/gitlab-ci-build-image) la présente, sans être nécessaire. Le pipeline de départ, donné, est décrit à l'étape 01.
+**Niveau** : vous savez lire un `.gitlab-ci.yml` avec `stages`, `needs`, `rules` et `artifacts`, que pratique le lab [Un pipeline plus rapide, retouche par retouche](https://byte-layers.com/fr/labs/gitlab-ci-fast-pipeline), et vous savez ouvrir une merge request. Vous avez lu le bit [Un environnement par branche](https://byte-layers.com/fr/bits/review-apps). L'étape 05 construit l'image Docker de la calculatrice sur votre poste : le lab [Construire, pousser et scanner l'image](https://byte-layers.com/fr/labs/gitlab-ci-build-image) la présente, sans être nécessaire. Le pipeline de départ, donné, est décrit à l'étape 01.
 
 **Ce qu'il faut** : VS Code avec l'extension byte_layers, un compte gitlab.com, Git et `curl`. Pour l'étape 05 seulement : Docker sur votre poste et un runner GitLab qui y tourne, comme dans le lab [Un runner GitLab sur son poste](https://byte-layers.com/fr/labs/gitlab-runner-local).
 

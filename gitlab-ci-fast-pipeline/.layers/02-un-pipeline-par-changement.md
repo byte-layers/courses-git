@@ -148,7 +148,7 @@ workflow:
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q '^workflow:' "$F" || { echo "$F n'a pas de bloc workflow : copiez atelier/pipelines/02-workflow.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F : remplacez-le par le nom de la variable."; exit 1; }
-grep -qE '^    - if: \$CI_COMMIT_BRANCH && \$CI_OPEN_MERGE_REQUESTS *(#.*)?$' "$F" || { echo "La deuxième règle n'est pas \$CI_COMMIT_BRANCH && \$CI_OPEN_MERGE_REQUESTS : relisez le nom de la variable."; exit 1; }
+grep -qE '^    - if: \$CI_COMMIT_BRANCH && \$CI_OPEN_MERGE_REQUESTS *(#.*)?$' "$F" || { echo "La deuxième règle n'écarte pas encore une branche qui a une merge request ouverte : il manque la variable de GitLab qui liste ces merge requests."; exit 1; }
 echo "La règle écarte le pipeline de branche quand une merge request est ouverte."
 ```
 
