@@ -141,21 +141,21 @@ Lancez ensuite la commande ci-dessous.
 <details>
 <summary>Plusieurs sur la même connexion ? **Créer un token**</summary>
 
-Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet, et ce lab en fait une quarantaine. Seul, cela suffit en général. En salle, tout le monde partage la même connexion et la limite est atteinte dès la deuxième personne.
+Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet. Ce lab en fait une quarantaine, et chaque relance en ajoute. Seul, cela suffit en général. En salle, tout le monde partage la même connexion : deux personnes qui avancent dans la même heure peuvent déjà atteindre la limite.
 
-Un token personnel lève cette limite : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas.
+Un token personnel remplace cette limite par celle de votre compte, bien plus large : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas.
 
 Sur GitLab, cliquez sur votre avatar, **Edit profile**, puis **Access > Personal access tokens** dans le menu de gauche. Choisissez **Generate token > Legacy token**. Nommez-le `byte-layers`, gardez la date d'expiration proposée, et cochez la seule portée **read_api**, en lecture seule. Cliquez sur **Generate token**, puis copiez le token affiché.
 
 📖 [Personal access tokens, Create a personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/#create-a-personal-access-token)
 
-Enregistrez-le : lancez la commande, collez le token (rien ne s'affiche), puis appuyez sur Entrée.
+Enregistrez-le : lancez la commande, collez le token (sous Git Bash, clic droit ou Maj+Inser), puis appuyez sur Entrée. Rien ne s'affiche.
 
 ```exec
-read -rs T && printf '%s' "$T" > ~/byte-layers/git/ci-python/.jeton-gitlab && chmod 600 ~/byte-layers/git/ci-python/.jeton-gitlab; unset T
+read -rs T && (umask 077; printf '%s' "$T" > ~/byte-layers/git/ci-python/.jeton-gitlab); unset T
 ```
 
-> 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du clone et non dedans : Git ne peut pas le publier. `chmod 600` le rend lisible par vous seul, et `unset T` efface la variable.
+> 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du clone et non dedans : Git ne peut pas le publier. Sous macOS et Linux, `umask 077` crée ce fichier lisible par vous seul ; sous Windows, votre dossier personnel est déjà protégé. `unset T` efface la variable.
 
 Les vérifications l'utilisent dès que ce fichier existe.
 
@@ -177,11 +177,15 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
-curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
 case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
-  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
   401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
 esac
 curl -fsS "$A/repository/branches/feat%2Frules" >/dev/null 2>&1 || { echo "La branche feat/rules n'est pas sur GitLab."; exit 1; }
 M=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/rules" 2>/dev/null)
@@ -345,11 +349,15 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
-curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
 case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
-  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
   401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
 esac
 job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
