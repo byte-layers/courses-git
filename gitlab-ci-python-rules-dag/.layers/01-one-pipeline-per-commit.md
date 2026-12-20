@@ -138,6 +138,29 @@ Lancez ensuite la commande ci-dessous.
 
 </details>
 
+<details>
+<summary>Plusieurs sur la même connexion ? **Créer un token**</summary>
+
+Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet, et ce lab en fait une quarantaine. Seul, cela suffit en général. En salle, tout le monde partage la même connexion et la limite est atteinte dès la deuxième personne.
+
+Un token personnel lève cette limite : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas.
+
+Sur GitLab, cliquez sur votre avatar, **Edit profile**, puis **Access > Personal access tokens** dans le menu de gauche. Choisissez **Generate token > Legacy token**. Nommez-le `byte-layers`, gardez la date d'expiration proposée, et cochez la seule portée **read_api**, en lecture seule. Cliquez sur **Generate token**, puis copiez le token affiché.
+
+📖 [Personal access tokens, Create a personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/#create-a-personal-access-token)
+
+Enregistrez-le : lancez la commande, collez le token (rien ne s'affiche), puis appuyez sur Entrée.
+
+```exec
+read -rs T && printf '%s' "$T" > ~/byte-layers/git/ci-python/.jeton-gitlab && chmod 600 ~/byte-layers/git/ci-python/.jeton-gitlab; unset T
+```
+
+> 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du clone et non dedans : Git ne peut pas le publier. `chmod 600` le rend lisible par vous seul, et `unset T` efface la variable.
+
+Les vérifications l'utilisent dès que ce fichier existe.
+
+</details>
+
 Partez de `develop` à jour, créez la branche `feat/rules` et publiez-la :
 
 ```exec
@@ -154,6 +177,12 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
+curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+esac
 curl -fsS "$A/repository/branches/feat%2Frules" >/dev/null 2>&1 || { echo "La branche feat/rules n'est pas sur GitLab."; exit 1; }
 M=$(curl -fsS "$A/merge_requests?state=opened&source_branch=feat/rules" 2>/dev/null)
 echo "$M" | grep -q '"iid"' || { echo "Aucune merge request ouverte depuis feat/rules."; exit 1; }
@@ -316,7 +345,12 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
+curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+esac
 job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -q '^workflow:' || { echo "Le bloc workflow manque en tête de .gitlab-ci.yml."; exit 1; }

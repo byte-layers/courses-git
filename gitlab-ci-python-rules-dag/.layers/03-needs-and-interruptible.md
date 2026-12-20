@@ -113,7 +113,12 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
+curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+esac
 job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -q '^fake-scan:' || { echo "Le job fake-scan manque."; exit 1; }
@@ -282,7 +287,12 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
+curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+esac
 job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=feat%2Frules" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur feat/rules."; exit 1; }
 echo "$Y" | grep -qE 'interruptible: *true' || { echo "Aucun job n'est déclaré interruptible."; exit 1; }
@@ -330,7 +340,12 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
-[ "$(curl -s -o /dev/null -w '%{http_code}' "$A")" = 429 ] && { echo "GitLab limite le nombre de requêtes par heure : attendez un peu, puis relancez la vérification."; exit 1; }
+T=$(cat ~/byte-layers/git/ci-python/.jeton-gitlab 2>/dev/null); case "$H" in https://*) ;; *) T="" ;; esac
+curl() { if [ -n "$T" ]; then command curl -H "PRIVATE-TOKEN: $T" "$@"; else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+esac
 job() { echo "$Y" | tr -d "\"'" | awk -v k="$1:" '/^[^ #]/{f=(index($0,k)==1)} f'; }
 M=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=main" 2>/dev/null)
 echo "$M" | grep -q 'needs:' || { echo "main n'a pas encore le pipeline de ce lab : les deux merge requests sont-elles fusionnées ?"; exit 1; }
@@ -346,6 +361,12 @@ Les fusions ont eu lieu sur GitLab. Ramenez `main` et `develop` dans votre clone
 
 ```exec
 cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git switch develop && git pull
+```
+
+Si vous avez créé un token, supprimez-le : effacez le fichier, puis cliquez sur **Revoke** en face de `byte-layers`, dans **Edit profile > Access > Personal access tokens**.
+
+```exec
+rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
 
 ## Récapitulatif
