@@ -24,6 +24,10 @@ Relecture indépendante des choix de la v1, demandée par Boris. Les contrôles 
 
 Le stack accueille les cinq contenus Node (calculatrice) : `gitlab-ci-fast-pipeline` dans « Accélérer », `gitlab-ci-security-scans` dans une nouvelle couche « Sécuriser », `gitlab-ci-build-image`, `gitlab-review-environments` et le challenge `gitlab-ci-delivery-challenge` dans « Livrer ».
 
+## gitlab-ci-python-rules-dag v4 : un token GitLab facultatif pour les vérifications — 2026-12-20
+
+Sans token, gitlab.com accepte 60 lectures par heure pour une même connexion, et les vérifications du lab en font une quarantaine : une salle est bloquée dès deux personnes. Un pli de l'étape 01 fait créer un token personnel en lecture seule (`read_api`), rangé hors du clone. Les vérifications l'envoient s'il existe, sans l'afficher ni le mettre dans la ligne de commande, et disent quand la limite vient de GitLab. Le lab se termine par sa suppression. Essayé le 2026-12-20 sur gitlab.com, avec un token faux et un vrai.
+
 ## gitlab-ci-python-rules-dag v3 : des configurations à critiquer, un déploiement à commander — 2026-12-20
 
 Contrat validé par Boris le 2026-12-20, premier essai des « gestes de l'apprenant à l'ère de l'IA ». Nouveau titre. Trois configurations données ont un défaut que GitLab ne signale pas, à trouver et à corriger : `workflow:rules` mal ordonné (deux pipelines), `rules:changes` qui oublie `.gitlab-ci.yml` (vert sans tests), `interruptible` qui coupe un déploiement. `deploy:prod` part d'une consigne écrite par l'apprenant ; `needs` s'écrit à la main, après une prédiction. Contrôles plus tolérants sur l'écriture YAML, et un message quand GitLab limite les requêtes. Rejeu complet sur gitlab.com le 2026-12-20 (91 s puis 63 s avec `needs`), qui a fait remplacer une expérience : passer de Python 3.13 à 3.14 puis revenir cassait le cache `.venv`. Le rattrapage du lab 4 télécharge désormais le fichier du tag `gitlab-ci-python-rules-dag/v2`, inchangé pour ses lecteurs.

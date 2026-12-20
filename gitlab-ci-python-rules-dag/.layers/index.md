@@ -45,6 +45,6 @@ Ce lab travaille sur `ipconvert`, un petit script Python qui convertit des adres
 
 **Niveau** : vous avez écrit le pipeline à deux stages du lab [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline), ou vous dépliez « Récupérer le projet » à l'étape 01. Vous n'écrivez pas de Python. Le principe des stages et du graphe de jobs est dans le bit [Stages ou DAG : quand un job démarre](https://byte-layers.com/fr/bits/pipeline-dag).
 
-**Ce qu'il faut** : le projet `ipconvert` et son clone (`~/byte-layers/git/ci-python/ipconvert`), Git et `curl`. Un assistant de code est facultatif, à l'étape 02 seulement. **Sous Windows**, utilisez le terminal **Git Bash**.
+**Ce qu'il faut** : le projet `ipconvert` et son clone (`~/byte-layers/git/ci-python/ipconvert`), Git et `curl`. Un assistant de code est facultatif, à l'étape 02 seulement. En salle, prévoyez un token GitLab en lecture seule, pour les vérifications (étape 01). **Sous Windows**, utilisez le terminal **Git Bash**.
 
 L'aide diminue : les défauts des étapes 01 et 02 viennent avec une piste, celui de 03.2 avec un objectif et la documentation. Chaque correction a un indice, puis la solution en dernier recours.
