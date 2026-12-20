@@ -18,7 +18,7 @@ contract:
   goal_verbs: [run, observe, configure]
   level: intermediate
   profile: [learner, professional]
-  knows: ["review-apps", "gitlab-ci-build-image"]
+  knows: ["review-apps", "gitlab-ci-fast-pipeline"]
   subject: ["environment:name", "CI_COMMIT_REF_SLUG", "environment:url", "on_stop", "environment:action stop", "auto_stop_in", "resource_group", "pipeline de merge request", "Operate > Environments", "widget de MR"]
   scaffold: kit
   scaffold_reason: "Le pipeline de déploiement est donné ; le déploiement est simulé dans le tronc commun pour ne dépendre d'aucune machine, réel en fin de lab sur un runner à soi."
@@ -26,7 +26,7 @@ contract:
   exercise_reason: "Les environnements se comprennent en les voyant naître et s'arrêter : l'apprenant lance un pipeline donné, trouve deux valeurs (la variable qui nomme l'environnement par branche, le délai d'arrêt automatique), arrête l'environnement de trois façons et lance deux déploiements en même temps, pour voir ce que changent on_stop, auto_stop_in et resource_group."
   delivery: platform
   validated_by: boris
-  validated_on: 2026-12-13
+  validated_on: 2026-12-20
 ---
 
 La **calculatrice** est une petite application Node.js : des opérations (`add`, `subtract`, `multiply`) et un serveur HTTP qui les sert (`/add?a=2&b=3` répond `{"result":5}`). Son pipeline GitLab CI, donné dans le kit, la teste et livre une archive.
