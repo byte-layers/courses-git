@@ -139,6 +139,7 @@ Le tag du commit Node 16 est toujours là : le revert a ajouté une image saine 
 
 ```verify
 grep -q '^FROM node:24' atelier/calculatrice/Dockerfile || { echo "Le Dockerfile n'est pas revenu sur node:24 : relancez le bloc « Annuler le changement d'image de base »."; exit 1; }
+git -C atelier/calculatrice log --format=%s | grep -qF 'Revert "Image de base : Node 16"' || { echo "L'expérience n'a pas été jouée, ou pas annulée : publiez l'image de base ancienne, puis annulez ce commit (blocs ci-dessus)."; exit 1; }
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1
 echo "$OUT" | head -1 | grep -qE ' (success|failed)$' || { echo "Le dernier pipeline de main est encore en cours : relancez la vérification dans une minute."; exit 1; }
 echo "$OUT" | grep -q '^build-image success$' || { echo "build-image n'est pas vert sur le dernier pipeline : lisez la fin de son log."; exit 1; }
@@ -211,6 +212,7 @@ label: "Annuler le retrait de USER"
 
 ```verify
 grep -q '^USER node' atelier/calculatrice/Dockerfile || { echo "Le Dockerfile n'a plus USER node : relancez le bloc « Annuler le retrait de USER »."; exit 1; }
+git -C atelier/calculatrice log --format=%s | grep -qF 'Revert "Dockerfile sans USER"' || { echo "L'expérience n'a pas été jouée, ou pas annulée : publiez le Dockerfile sans USER, puis annulez ce commit (blocs ci-dessus)."; exit 1; }
 OUT=$(sh atelier/tools/pipeline.sh) || exit 1
 echo "$OUT" | head -1 | grep -qE ' (success|failed)$' || { echo "Le dernier pipeline de main est encore en cours : relancez la vérification dans une minute."; exit 1; }
 echo "$OUT" | grep -q '^trivy-config success$' || { echo "trivy-config n'est pas vert sur le dernier pipeline : le revert a-t-il été publié ?"; exit 1; }

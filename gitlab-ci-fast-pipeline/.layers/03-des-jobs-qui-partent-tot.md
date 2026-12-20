@@ -76,7 +76,7 @@ unit-tests:
 F=atelier/calculatrice/.gitlab-ci.yml
 grep -q 'needs: \[build-app, unit-tests\]' "$F" || { echo "$F n'est pas le pipeline de l'étape 03 : copiez atelier/pipelines/03-needs.yml (bloc ci-dessus), depuis le dossier du lab."; exit 1; }
 grep -q '____' "$F" && { echo "Il reste un blanc ____ dans $F."; exit 1; }
-[ "$(grep -cE '^  needs: \[ *\] *(#.*)?$' "$F")" -eq 2 ] || { echo "lint et unit-tests doivent avoir needs: [] tous les deux : une liste vide, entre crochets."; exit 1; }
+[ "$(grep -cE '^  needs: \[ *\] *(#.*)?$' "$F")" -eq 2 ] || { echo "lint et unit-tests attendent encore un job, ou l'un des deux seulement est changé : la valeur de needs est une liste, et elle ne doit citer aucun job."; exit 1; }
 echo "lint et unit-tests n'attendent plus aucun job."
 ```
 

@@ -35,7 +35,7 @@ echo "Le kit est dans atelier/."
 
 Sur gitlab.com, créez un projet **vide** : **New project**, **Create blank project**, nom `calculatrice-securite`, visibilité **Public**, et **décochez** *Initialize repository with a README*. Public, parce que `pipeline.sh` et les vérifications du lab lisent l'API de GitLab, qui montre les pipelines d'un projet public à tous.
 
-Les vérifications du lab et `pipeline.sh` lisent l'API de GitLab. Sans connexion, gitlab.com n'accepte que 60 requêtes par heure depuis une même adresse IP, et ce lab en fait davantage. Un **jeton d'accès personnel** en lecture seule lève cette limite. Sur gitlab.com : votre avatar, **Edit profile**, **Personal access tokens**, **Generate token**, **Legacy token** ; un nom (`byte-layers-lab`), une expiration courte (une semaine), la seule portée **read_api**. Copiez le jeton `glpat-` affiché, puis rangez-le dans `atelier/.jeton-gitlab` ; la commande le lit au clavier sans l'afficher :
+**Facultatif, mais conseillé : un jeton de lecture.** Les vérifications du lab et `pipeline.sh` lisent l'API de GitLab. Sans connexion, gitlab.com n'accepte que 60 requêtes par heure depuis une même adresse IP, et ce lab peut en faire davantage. Un **jeton d'accès personnel** en lecture seule relève cette limite. Sur gitlab.com : votre avatar, **Edit profile**, **Personal access tokens**, **Generate token**, **Legacy token** ; un nom (`byte-layers-lab`), une expiration courte (une semaine), la seule portée **read_api**. Copiez le jeton `glpat-` affiché, puis rangez-le dans `atelier/.jeton-gitlab` ; la commande le lit au clavier sans l'afficher :
 
 ```bash
 printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > atelier/.jeton-gitlab; chmod 600 atelier/.jeton-gitlab; unset T
@@ -50,7 +50,7 @@ printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > at
 
 Sans jeton, le lab marche aussi, mais une vérification peut répondre que GitLab limite les requêtes : il faut alors attendre jusqu'à une heure.
 
-⚖️ **Remarque.** Git ignore `atelier/`, et le jeton ne peut que lire. Il reste en clair sur votre disque jusqu'à son expiration : la fin du lab le supprime, et vous le révoquez sur gitlab.com.
+⚖️ **Remarque.** Git ignore `atelier/`, et le jeton ne peut que lire, mais il lit tout ce que votre compte voit, projets privés compris. Il reste en clair sur votre disque jusqu'à son expiration : la fin du lab le supprime, et vous le révoquez sur gitlab.com.
 
 Les commandes qui entrent dans un dossier sont entre parenthèses, comme `(cd atelier/calculatrice && git status)`. Les parenthèses lancent la commande dans un sous-shell : le terminal reste à la racine du lab, et la commande suivante part du même endroit.
 

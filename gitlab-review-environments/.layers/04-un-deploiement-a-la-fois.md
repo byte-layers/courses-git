@@ -63,7 +63,7 @@ A=$(git -C $C log --format=%H --grep='^Déploiement qui dure$' -1); B=$(git -C $
 [ -n "$A" ] && [ -n "$B" ] || { echo "Les deux commits de la section manquent sur cette branche : publiez le pipeline 04.1, puis le second commit pendant le déploiement (blocs ci-dessus)."; exit 1; }
 echo "$OUT" | grep -qE "^mr $A (canceled|failed)$" && { echo "Le pipeline du premier commit a été annulé ou a échoué : le second commit est sans doute parti avant que deploy:review tourne. Recommencez avec un commit vide : (cd atelier/calculatrice && git commit --allow-empty -m 'Déploiement qui dure' && git push), puis le second commit quand deploy:review est running."; exit 1; }
 for H in $A $B; do echo "$OUT" | grep -qE "^mr $H (success|running)$" || { echo "Le commit ${H%"${H#???????}"} n'a pas de pipeline de merge request réussi ou en cours : $(echo "$OUT" | grep "^mr $H" || echo aucun). Relancez la vérification dans une minute."; exit 1; }; done
-echo "Deux pipelines ont déployé review/puissance."
+echo "Deux pipelines de review/puissance sont partis, sans file d'attente."
 ```
 
 ## 04.2 - Mettre les déploiements en file avec resource_group
@@ -108,7 +108,7 @@ A=$(git -C $C log --format=%H --grep='^Un déploiement à la fois$' -1); B=$(git
 [ -n "$A" ] && [ -n "$B" ] || { echo "Les deux commits de la section manquent sur cette branche : publiez le pipeline 04.2, puis le second commit pendant le déploiement (blocs ci-dessus)."; exit 1; }
 echo "$OUT" | grep -qE "^mr $A (canceled|failed)$" && { echo "Le pipeline du premier commit a été annulé ou a échoué : le second commit est sans doute parti avant que deploy:review tourne. Recommencez avec un commit vide : (cd atelier/calculatrice && git commit --allow-empty -m 'Un déploiement à la fois' && git push), puis le second commit quand deploy:review est running."; exit 1; }
 for H in $A $B; do echo "$OUT" | grep -qE "^mr $H success$" || { echo "Le commit ${H%"${H#???????}"} n'a pas encore de pipeline de merge request vert : $(echo "$OUT" | grep "^mr $H" || echo aucun). Le second déploiement attend le premier ; relancez la vérification dans une minute ou deux."; exit 1; }; done
-echo "Les déploiements de review/puissance passent l'un après l'autre."
+echo "resource_group est en place, et les deux pipelines de review/puissance sont verts."
 ```
 
 ```quiz

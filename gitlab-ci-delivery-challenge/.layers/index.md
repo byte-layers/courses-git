@@ -89,7 +89,7 @@ printf 'Jeton : '; stty -echo; read -r T; stty echo; echo; printf '%s' "$T" > at
 | `chmod 600` | rend le fichier lisible par vous seul |
 | `unset T` | efface le jeton de la mémoire du terminal |
 
-> ⚖️ **Un jeton dans un fichier.** Git ignore `atelier/`, et le jeton ne peut que lire. Il reste en clair sur votre disque jusqu'à son expiration : la fin du challenge le supprime, et vous le révoquez sur gitlab.com.
+> ⚖️ **Un jeton dans un fichier.** Git ignore `atelier/`, et le jeton ne peut que lire, mais il lit tout ce que votre compte voit, projets privés compris. Il reste en clair sur votre disque jusqu'à son expiration : la fin du challenge le supprime, et vous le révoquez sur gitlab.com.
 
 # Tâche 1 : un pipeline par changement
 

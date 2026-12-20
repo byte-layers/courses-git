@@ -30,7 +30,7 @@ contract:
   validated_on: 2026-12-13
 ---
 
-La **calculatrice** est une petite API Node.js : un serveur HTTP qui additionne, soustrait ou multiplie deux nombres (`/add?a=2&b=3` répond `5`). Son pipeline GitLab CI, donné dans le kit, la teste et livre une archive : c'est celui que construisent les labs GitLab CI précédents de la série, sans leurs scans. En production, ce qu'on déploie est le plus souvent une **image de conteneur** : le code, ses dépendances et de quoi le lancer, dans un seul objet qu'un serveur ou un cluster télécharge et démarre. Ce lab fait construire cette image par le pipeline, la range dans le **Container Registry** du projet et la scanne avant qu'on s'en serve.
+La **calculatrice** est une petite API Node.js : un serveur HTTP qui additionne, soustrait ou multiplie deux nombres (`/add?a=2&b=3` répond `5`). Son pipeline GitLab CI, donné dans le kit, la teste et livre une archive : il reprend l'essentiel de celui des labs GitLab CI précédents de la série, sans leurs scans. En production, ce qu'on déploie est le plus souvent une **image de conteneur** : le code, ses dépendances et de quoi le lancer, dans un seul objet qu'un serveur ou un cluster télécharge et démarre. Ce lab fait construire cette image par le pipeline, la range dans le **Container Registry** du projet et la scanne avant qu'on s'en serve.
 
 Construire une image dans un job n'a rien d'évident : un job tourne déjà dans un conteneur, et `docker build` y demande un démon Docker qui n'y est pas. Le pipeline utilise **BuildKit rootless**, le moteur de construction de Docker lancé sans démon et sans droits root. Le bit [Construire une image dans un pipeline](https://byte-layers.com/fr/bits/container-build-in-ci) compare les façons de faire ; ce lab en pratique une.
 
@@ -44,7 +44,7 @@ Chaque version du pipeline est **donnée** dans le kit : vous la lancez, vous ca
 | 04 | Scanner l'image et le Dockerfile avec Trivy, les faire échouer exprès |
 | 05 | Construire sur votre propre runner, signer l'image, ranger |
 
-**Niveau** : vous savez écrire un Dockerfile et vous connaissez le cache de construction (stack Docker, [Le cache de construction](https://byte-layers.com/fr/skills/docker-build-cache)), et vous avez lu le bit [Construire une image dans un pipeline](https://byte-layers.com/fr/bits/container-build-in-ci). Vous savez lire un `.gitlab-ci.yml` avec `stages`, `needs`, `cache` et `artifacts`, et vous savez ce que font les scans d'un pipeline (SAST, analyse des dépendances, détection de secrets) : le pipeline de départ, donné, est décrit à l'étape 01.
+**Niveau** : vous savez écrire un Dockerfile et vous connaissez le cache de construction (stack Docker, [Le cache de construction](https://byte-layers.com/fr/skills/docker-build-cache)), et vous avez lu le bit [Construire une image dans un pipeline](https://byte-layers.com/fr/bits/container-build-in-ci). Vous savez lire un `.gitlab-ci.yml` avec `stages`, `needs`, `cache` et `artifacts`, et vous savez ce que font les scans d'un pipeline (SAST, analyse des dépendances, détection de secrets), que présente le lab [Chercher les failles d'une application Node](https://byte-layers.com/fr/labs/gitlab-ci-security-scans) : le pipeline de départ, donné, est décrit à l'étape 01.
 
 **Ce qu'il faut** : VS Code avec l'extension byte_layers, un compte gitlab.com, Git, `curl`, et Docker sur votre poste pour lancer l'image à l'étape 03 (Docker Desktop sous macOS et Windows).
 

@@ -49,6 +49,12 @@ docker images --format '{{.Repository}}:{{.Tag}}' | grep '/calculatrice-image' |
 
 Gardez le projet `calculatrice-image` et son registre : ils servent à déployer l'image dans un environnement. Si vous n'en avez plus besoin, **Settings**, **General**, **Advanced**, **Delete project** supprime le projet et ses images.
 
+Si vous avez créé un jeton en 01.2, supprimez son fichier, puis révoquez-le sur gitlab.com : **Edit profile**, **Personal access tokens**, **Revoke** sur sa ligne.
+
+```bash
+rm -f atelier/.jeton-gitlab
+```
+
 ## Récap
 
 - Vu `docker build` échouer dans un job, faute de démon, et pourquoi Docker-in-Docker demande un runner privilégié.

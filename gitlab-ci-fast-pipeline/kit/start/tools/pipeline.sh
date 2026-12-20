@@ -20,6 +20,8 @@ case "$R" in
   *) H=$(echo "$R" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$R" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 [ -z "$GITLAB_TOKEN" ] && [ -s atelier/.jeton-gitlab ] && GITLAB_TOKEN=$(cat atelier/.jeton-gitlab)
+# Le jeton ne part que vers GitLab, jamais vers un autre hôte
+case "$H" in *gitlab*) ;; *) GITLAB_TOKEN="" ;; esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
 get() {
   if [ -n "$GITLAB_TOKEN" ]; then O=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $GITLAB_TOKEN" "$1"); else O=$(curl -sS -w '\n%{http_code}' "$1"); fi
@@ -27,7 +29,8 @@ get() {
   case "$C" in
     200) printf '%s\n' "$B" ;;
     429) echo "GitLab limite les requêtes sans connexion (60 par heure et par adresse IP) : réessayez un peu plus tard." >&2; exit 1 ;;
-    401|403|404) echo "Le projet n'est pas visible sans connexion (code $C) : vérifiez l'adresse du remote, puis Settings > General > Visibility, passez-le en Public." >&2; exit 1 ;;
+    401) echo "GitLab refuse le jeton (401) : il a expiré ou il est mal copié ; recréez-le, ou supprimez atelier/.jeton-gitlab pour continuer sans." >&2; exit 1 ;;
+    403|404) echo "Le projet n'est pas visible sans connexion (code $C) : vérifiez l'adresse du remote, puis Settings > General > Visibility, passez-le en Public." >&2; exit 1 ;;
     *) echo "L'API de GitLab a répondu $C." >&2; exit 1 ;;
   esac
 }

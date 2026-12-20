@@ -146,6 +146,12 @@ Dans **Operate**, **Environments**, onglet **Stopped**, les environnements arrê
 
 Si vous ne gardez pas le runner de ce projet : **Settings**, **CI/CD**, **Runners**, supprimez-le, puis retirez-le du conteneur avec `docker exec gitlab-runner gitlab-runner verify --delete`. Le projet `calculatrice-review` peut rester : il ne consomme rien tant qu'aucun pipeline ne tourne.
 
+Si vous avez créé un jeton en 01.2, supprimez son fichier, puis révoquez-le sur gitlab.com : **Edit profile**, **Personal access tokens**, **Revoke** sur sa ligne.
+
+```bash
+rm -f atelier/.jeton-gitlab
+```
+
 ## Récap
 
 - Un job qui porte `environment:name` crée un **environnement** à son premier déploiement ; avec `review/$CI_COMMIT_REF_SLUG`, chaque branche a le sien.
