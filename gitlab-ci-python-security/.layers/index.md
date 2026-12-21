@@ -43,7 +43,7 @@ Vous travaillez sur une branche `feat/security`, avec une merge request ouverte 
 
 **Niveau** : vous avez fait le lab [Accélérer et factoriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-cache-reuse), ou vous dépliez « Récupérer le projet » à l'étape 01. Les trois familles de contrôles sont posées dans le bit [SAST, SCA, secrets, épinglage : sécuriser la chaîne logicielle](https://byte-layers.com/fr/bits/sast-sca-secrets) : ce lab les met dans le pipeline.
 
-**Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`. Les outils tournent dans les jobs, rien à installer sur votre poste.
+**Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`. En salle, prévoyez un token GitLab en lecture seule, pour les vérifications (étape 01). Les outils tournent dans les jobs, rien à installer sur votre poste.
 
 **Vos fichiers** vivent dans `~/byte-layers/git/ci-python/ipconvert`. Chaque « À écrire » donne la documentation de l'outil, un indice et la solution en dernier recours ; la section 06.1 est moins guidée.
 

@@ -117,6 +117,16 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
+esac
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=develop" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur develop."; exit 1; }
 echo "$Y" | grep -q 'build-app:' && echo "$Y" | grep -q 'unit-test-job:' || { echo "Le fichier de develop doit avoir les jobs build-app et unit-test-job."; exit 1; }
 echo "$Y" | grep -q 'stage: build' && echo "$Y" | grep -q 'stage: test' || { echo "build-app doit être dans le stage build, et unit-test-job dans le stage test."; exit 1; }
@@ -233,6 +243,16 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
+esac
 Y=$(curl -fsS "$A/repository/files/.gitlab-ci.yml/raw?ref=develop" 2>/dev/null) || { echo "Pas de .gitlab-ci.yml sur develop."; exit 1; }
 echo "$Y" | grep -A3 -E '^ *cache:' | grep -q '\.venv/' || { echo "Le fichier n'a pas de cache sur .venv/ : cache, puis paths (en haut du fichier, ou sous default:)."; exit 1; }
 echo "$Y" | sed -n '/^unit-test-job:/,/^$/p' | grep -q 'pip install' && { echo "unit-test-job réinstalle les dépendances : c'est le cache qui doit lui apporter .venv/."; exit 1; }
@@ -304,6 +324,16 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
+esac
 curl -fsS "$A/repository/files/.gitlab-ci.yml?ref=main" >/dev/null 2>&1 || { echo "main n'a pas encore le .gitlab-ci.yml : la merge request est-elle fusionnée ?"; exit 1; }
 curl -fsS "$A/issues?state=closed&in=title&search=push" 2>/dev/null | grep -q '"iid"' || { echo "L'issue « Tester automatiquement à chaque push » est encore ouverte : la description contenait-elle Closes suivi de son numéro ?"; exit 1; }
 S=$(curl -fsS "$A/pipelines?ref=main&per_page=1" 2>/dev/null | sed -E 's/.*"status":"([a-z_]+)".*/\1/')
@@ -312,6 +342,13 @@ case "$S" in
   failed) echo "Le pipeline de main a échoué : lisez le log du job en rouge."; exit 1 ;;
   *) echo "Le pipeline de main est encore « $S » : relancez la vérification dans une minute."; exit 1 ;;
 esac
+```
+
+Si vous avez créé un token, gardez-le pour le lab suivant, qui s'en sert de la même façon. Si vous vous arrêtez là, supprimez-le : effacez le fichier, puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
+
+```exec
+label: "Je m'arrête là : supprimer le token"
+rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
 
 ## Récapitulatif

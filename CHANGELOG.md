@@ -2,6 +2,12 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## Labs Python de GitLab CI : un token GitLab facultatif dans toute la stack — 2026-12-21
+
+`gitlab-python-project-setup` v3, `gitlab-ci-python-first-pipeline` v5, `gitlab-ci-python-rules-dag` v5, `gitlab-ci-python-cache-reuse` v3, `gitlab-ci-python-security` v3.
+
+Le token facultatif du lab 3 (v4) passe dans les quatre autres labs. Sans token, gitlab.com accepte 60 lectures par heure pour une même connexion ; les labs en font de 20 à 60. À l'étape 01 de chaque lab, un pli fait créer un token personnel en lecture seule (`read_api`), rangé hors du clone ; les 47 vérifications l'envoient s'il existe, par l'entrée de `curl`, et disent quand la limite vient de GitLab (429), quand le token est refusé (401) ou n'a pas la bonne portée (403). Les labs 1 à 4 proposent de garder le token pour le lab suivant, le lab 5 le fait supprimer. Au lab 1, une vérification contrôle sans connexion que les issues restent visibles de tous. Sans token, les 47 vérifications donnent la même sortie qu'avant (comparées sur un projet de test le 2026-12-21).
+
 ## Labs Node de GitLab CI, v2 : un jeton de lecture partout, des messages plus justes — 2026-12-20
 
 `gitlab-ci-fast-pipeline`, `gitlab-ci-security-scans`, `gitlab-ci-build-image` et `gitlab-review-environments`, après une relecture indépendante demandée par Boris.
