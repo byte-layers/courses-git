@@ -195,6 +195,7 @@ cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git s
 Si vous avez créé un token, gardez-le pour le lab suivant, qui s'en sert de la même façon. Si vous vous arrêtez là, supprimez-le : effacez le fichier, puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
 
 ```exec
+label: "Je m'arrête là : supprimer le token"
 rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
 

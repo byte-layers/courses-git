@@ -43,10 +43,10 @@ Avant le pipeline, il faut un projet bien rangé. Dans ce lab, vous le préparez
 
 - un compte sur [gitlab.com](https://gitlab.com/), gratuit, ou une instance GitLab à vous qui fonctionne ;
 - Git, avec une [clé SSH ajoutée à votre compte GitLab](https://docs.gitlab.com/user/ssh/), ou un jeton d'accès personnel pour pousser en HTTPS ;
-- `curl` pour les vérifications ; il est livré avec Git Bash sous Windows. En salle, prévoyez un token GitLab en lecture seule, pour les vérifications (étape 01).
+- `curl` pour les vérifications ; il est livré avec Git Bash sous Windows. En salle, prévoyez aussi un second token, en lecture seule (portée `read_api`), pour les vérifications (étape 01).
 
 Python n'est pas nécessaire sur votre poste : à partir du lab suivant, c'est le pipeline qui lance les tests.
 
-**Vos fichiers** vivent dans `~/byte-layers/git/ci-python`. Le projet doit rester **public** : les vérifications lisent son état par l'API publique de GitLab, sans jeton. Gardez-le à la fin : les labs [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) et suivants repartent de ce projet.
+**Vos fichiers** vivent dans `~/byte-layers/git/ci-python`. Le projet doit rester **public** : les vérifications lisent son état par l'API publique de GitLab, sans connexion. Gardez-le à la fin : les labs [GitLab CI : lancer les tests d'un projet Python à chaque push](https://byte-layers.com/fr/labs/gitlab-ci-python-first-pipeline) et suivants repartent de ce projet.
 
 **Sous Windows**, tapez les commandes dans le terminal **Git Bash**, livré avec Git.

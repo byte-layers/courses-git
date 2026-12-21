@@ -121,9 +121,9 @@ Lancez ensuite la commande ci-dessous.
 <details>
 <summary>Plusieurs sur la même connexion ? **Créer un token**</summary>
 
-Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet. Ce lab en fait près de 50, et chaque relance en ajoute. Seul, vous pouvez déjà l'atteindre en relançant souvent. En salle, tout le monde partage la même connexion et la limite arrive vite.
+Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet. Ce lab en fait une cinquantaine, et chaque relance en ajoute. Seul, vous pouvez déjà l'atteindre en relançant souvent. En salle, tout le monde partage la même connexion et la limite arrive vite.
 
-Un token personnel remplace cette limite par celle de votre compte, bien plus large : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas.
+Un token personnel remplace cette limite par celle de votre compte, bien plus large : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas. Si vous poussez en HTTPS avec un token, créez-en un second : celui-ci ne doit que lire.
 
 Si vous avez gardé le token d'un lab précédent, le fichier existe déjà : il n'y a rien à faire.
 
@@ -139,7 +139,7 @@ read -rs T && mkdir -p ~/byte-layers/git/ci-python && (umask 077; printf '%s' "$
 
 > 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du clone et non dedans : Git ne peut pas le publier. Sous macOS et Linux, `umask 077` crée ce fichier lisible par vous seul ; sous Windows, votre dossier personnel est déjà protégé. `unset T` efface la variable.
 
-Les vérifications l'utilisent dès que ce fichier existe.
+Les vérifications l'utilisent dès que ce fichier existe, si l'adresse du projet est en HTTPS ou en SSH.
 
 </details>
 

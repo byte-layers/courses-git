@@ -178,6 +178,7 @@ J'ai passé le projet en privé ou je l'ai supprimé, ou il est sur une instance
 Si vous avez créé un token, supprimez-le : effacez le fichier, puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
 
 ```exec
+label: "Supprimer le token"
 rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
 

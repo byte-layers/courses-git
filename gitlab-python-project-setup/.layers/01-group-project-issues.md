@@ -38,7 +38,7 @@ Depuis la page du groupe, cliquez sur **New project**, puis **Create blank proje
 
 Laissez décochées les cases d'analyse de sécurité : le lab [Sécuriser le pipeline Python](https://byte-layers.com/fr/labs/gitlab-ci-python-security) les remplace par des jobs que vous écrirez vous-même. Validez avec **Create project**.
 
-GitLab connaît trois niveaux de **visibilité** : **Private**, visible des seuls membres ; **Internal**, de tout compte connecté à l'instance ; **Public**, de tout le monde, même sans compte. Ce lab demande **Public** parce que ses vérifications lisent le projet par l'API sans jeton.
+GitLab connaît trois niveaux de **visibilité** : **Private**, visible des seuls membres ; **Internal**, de tout compte connecté à l'instance ; **Public**, de tout le monde, même sans compte. Ce lab demande **Public** parce que ses vérifications lisent le projet par l'API sans connexion, comme les labs suivants.
 
 > ⚖️ Un vrai script d'équipe, avec ses adresses internes, se range dans un projet **Private** ; un projet public est lu par des robots qui cherchent des secrets et des adresses. Gardez ici un contenu d'exemple.
 
@@ -93,7 +93,7 @@ echo "Le projet $P est public et a son README sur main."
 
 Les vérifications lisent votre projet sur GitLab. Sans token, GitLab accepte 60 lectures par heure pour une même connexion internet. Ce lab en fait environ 25, et chaque relance en ajoute. Seul, cela suffit en général. En salle, tout le monde partage la même connexion : deux personnes qui avancent dans la même heure peuvent déjà atteindre la limite.
 
-Un token personnel remplace cette limite par celle de votre compte, bien plus large : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas.
+Un token personnel remplace cette limite par celle de votre compte, bien plus large : GitLab compte alors vos lectures sur votre compte, pas sur la connexion. Il ne sert qu'aux vérifications ; le reste du lab ne change pas. Si vous poussez en HTTPS avec un token, créez-en un second : celui-ci ne doit que lire.
 
 Sur GitLab, cliquez sur votre avatar, **Edit profile**, puis **Access > Personal access tokens** dans le menu de gauche. Choisissez **Generate token > Legacy token**. Nommez-le `byte-layers`, gardez la date d'expiration proposée, et cochez la seule portée **read_api**, en lecture seule. Cliquez sur **Generate token**, puis copiez le token affiché.
 
@@ -105,9 +105,9 @@ Enregistrez-le : lancez la commande, collez le token (sous Git Bash, clic droit 
 read -rs T && mkdir -p ~/byte-layers/git/ci-python && (umask 077; printf '%s' "$T" > ~/byte-layers/git/ci-python/.jeton-gitlab); unset T
 ```
 
-> 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du clone et non dedans : Git ne peut pas le publier. Sous macOS et Linux, `umask 077` crée ce fichier lisible par vous seul ; sous Windows, votre dossier personnel est déjà protégé. `unset T` efface la variable.
+> 🔍 **Comprendre la commande** : `read -rs T` lit une ligne au clavier sans l'afficher, dans la variable `T`. `printf` l'écrit dans `.jeton-gitlab`, à côté du futur clone et non dedans : Git ne pourra pas le publier. Sous macOS et Linux, `umask 077` crée ce fichier lisible par vous seul ; sous Windows, votre dossier personnel est déjà protégé. `unset T` efface la variable.
 
-Les vérifications l'utilisent dès que ce fichier existe.
+Les vérifications l'utilisent dès que ce fichier existe, si l'adresse du projet est en HTTPS ou en SSH.
 
 </details>
 
@@ -148,6 +148,7 @@ case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
 esac
 I1=$(curl -fsS "$A/issues/1" 2>/dev/null) || { echo "L'issue #1 n'existe pas, ou les issues ne sont pas visibles sans connexion."; exit 1; }
 I2=$(curl -fsS "$A/issues/2" 2>/dev/null) || { echo "L'issue #2 n'existe pas encore."; exit 1; }
+if [ -n "$JETON" ]; then case "$(command curl -s -o /dev/null -w '%{http_code}' "$A/issues/1")" in 200|429) ;; *) echo "Les issues ne sont pas visibles sans connexion : vérifiez leur réglage dans Settings > General > Visibility, project features, permissions."; exit 1 ;; esac; fi
 echo "$I1" | grep -qi '"title":"[^"]*IPv4' || { echo "L'issue #1 doit parler de retrouver l'IPv4 : vérifiez l'ordre de création."; exit 1; }
 echo "$I2" | grep -qi '"title":"[^"]*push' || { echo "L'issue #2 doit parler des tests à chaque push."; exit 1; }
 echo "Les issues #1 et #2 sont en place."
