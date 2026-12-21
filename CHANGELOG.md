@@ -2,6 +2,15 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## gitlab-ci-delivery-challenge v3 : deux blocs de commande enfin visibles — 2026-12-21
+
+Retouche de forme, sans changement de geste ni de contrôle : relecture des parties modifiées, pas de rejeu.
+
+- **Introduction** : le bloc qui copie le kit s'affichait sur le site avec son libellé (`label:`) et la ligne `---` dans la commande, car le site rend l'introduction en markdown brut. Le libellé est retiré ; la phrase qui précède dit ce que fait la commande.
+- **Pour finir** : l'étape n'avait aucune section, et le site y montrait `<!-- exec:0 -->` à la place du bloc qui supprime le jeton. Une section « Ranger le jeton et le projet » le porte maintenant, avec son titre.
+
+Un libellé `label:` suivi de `---` reste pris en charge dans un bloc `exec` placé dans une section : les labs 5 à 8 en ont, ils s'affichent comme titre du bloc.
+
 ## Labs Python de GitLab CI : la suppression du token sans libellé — 2026-12-21
 
 `gitlab-python-project-setup` v4, `gitlab-ci-python-first-pipeline` v6, `gitlab-ci-python-rules-dag` v6, `gitlab-ci-python-cache-reuse` v4, `gitlab-ci-python-security` v4. La ligne `label:` ajoutée aux blocs de suppression du token s'affichait sur le site comme une commande, et le bouton l'aurait lancée : les blocs `exec` n'ont pas de libellé. La condition passe dans la phrase qui précède (« Seulement si vous vous arrêtez là »).
