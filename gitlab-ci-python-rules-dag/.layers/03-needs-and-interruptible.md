@@ -375,12 +375,15 @@ Les fusions ont eu lieu sur GitLab. Ramenez `main` et `develop` dans votre clone
 cd ~/byte-layers/git/ci-python/ipconvert && git switch main && git pull && git switch develop && git pull
 ```
 
-Si vous avez créé un token, gardez-le pour le lab suivant, qui s'en sert de la même façon. Si vous vous arrêtez là, supprimez-le : effacez le fichier, puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
+Si vous avez créé un token, gardez-le pour le lab suivant, qui s'en sert de la même façon.
+
+Seulement si vous vous arrêtez là, supprimez-le. Effacez d'abord le fichier :
 
 ```exec
-label: "Je m'arrête là : supprimer le token"
 rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
+
+Puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
 
 ## Récapitulatif
 
