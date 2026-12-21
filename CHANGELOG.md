@@ -2,6 +2,10 @@
 
 Un tag = une version publiée sur byte-layers.com. Les versions avant ce fichier sont dans les tags.
 
+## Labs Python de GitLab CI : la suppression du token sans libellé — 2026-12-21
+
+`gitlab-python-project-setup` v4, `gitlab-ci-python-first-pipeline` v6, `gitlab-ci-python-rules-dag` v6, `gitlab-ci-python-cache-reuse` v4, `gitlab-ci-python-security` v4. La ligne `label:` ajoutée aux blocs de suppression du token s'affichait sur le site comme une commande, et le bouton l'aurait lancée : les blocs `exec` n'ont pas de libellé. La condition passe dans la phrase qui précède (« Seulement si vous vous arrêtez là »).
+
 ## Labs Python de GitLab CI : un token GitLab facultatif dans toute la stack — 2026-12-21
 
 `gitlab-python-project-setup` v3, `gitlab-ci-python-first-pipeline` v5, `gitlab-ci-python-rules-dag` v5, `gitlab-ci-python-cache-reuse` v3, `gitlab-ci-python-security` v3.

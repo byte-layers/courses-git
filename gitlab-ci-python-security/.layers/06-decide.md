@@ -175,12 +175,13 @@ Pour aller plus loin, trois pistes qui sortent de ce lab : SonarQube, qui ajoute
 J'ai passé le projet en privé ou je l'ai supprimé, ou il est sur une instance locale
 ```
 
-Si vous avez créé un token, supprimez-le : effacez le fichier, puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
+Si vous avez créé un token, supprimez-le. Effacez d'abord le fichier :
 
 ```exec
-label: "Supprimer le token"
 rm -f ~/byte-layers/git/ci-python/.jeton-gitlab
 ```
+
+Puis, dans **Edit profile > Access > Personal access tokens**, ouvrez le menu **⋮** en face de `byte-layers`, choisissez **Revoke** et confirmez.
 
 ## Récapitulatif
 
