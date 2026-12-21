@@ -627,9 +627,9 @@ esac
 
 Votre pipeline livre la calculatrice : un pipeline par changement, des jobs qui partent dès qu'ils peuvent, des scans qui bloquent, une image par commit et une review app par merge request. Pour aller plus loin, sans contrôle : mettez le déploiement de la review app dans un vrai conteneur, comme l'étape 05 du lab [Une review app par merge request](https://byte-layers.com/fr/labs/gitlab-review-environments), ou ajoutez un job qui retague l'image `:<sha>` du commit de `main` en `:main` sans la reconstruire.
 
-## Ranger
+## Ranger le jeton et le projet
 
-Pour ranger, supprimez le jeton de votre disque, puis révoquez-le sur gitlab.com (**Edit profile**, **Personal access tokens**, le menu ⋮ de sa ligne, **Revoke**) :
+Supprimez le jeton de votre disque, puis révoquez-le sur gitlab.com (**Edit profile**, **Personal access tokens**, le menu ⋮ de sa ligne, **Revoke**) :
 
 ```exec
 label: "Supprimer le jeton"
