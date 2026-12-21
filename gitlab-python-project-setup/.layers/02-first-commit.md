@@ -95,6 +95,16 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
+esac
 for F in ipconvert.py test_ipconvert.py requirements.txt .gitignore; do
   curl -fsS "$A/repository/files/$F?ref=main" >/dev/null 2>&1 || { echo "$F n'est pas sur main : le git push a-t-il réussi ?"; exit 1; }
 done
@@ -169,6 +179,16 @@ case "$C" in
   *) H=$(echo "$C" | sed -E 's#^(https?://)([^/@]*@)?([^/]+)/.*#\1\3#'); P=$(echo "$C" | sed -E 's#^https?://[^/]+/##') ;;
 esac
 A="$H/api/v4/projects/$(echo "$P" | sed -E 's#\.git$##; s#/#%2F#g')"
+JETON=~/byte-layers/git/ci-python/.jeton-gitlab; case "$H" in https://*) [ -s "$JETON" ] || JETON="" ;; *) JETON="" ;; esac
+curl() { if [ -n "$JETON" ]; then command curl -H @- "$@" <<EOF
+PRIVATE-TOKEN: $(cat "$JETON")
+EOF
+else command curl "$@"; fi; }
+case "$(curl -s -o /dev/null -w '%{http_code}' "$A")" in
+  429) if [ -n "$JETON" ]; then echo "GitLab limite les lectures de votre compte : attendez une minute, puis relancez la vérification."; else echo "GitLab limite les lectures sans token : 60 par heure pour une même connexion internet. Votre travail n'est pas en cause. Attendez, ou créez un token (« Plusieurs sur la même connexion ? », étape 01)."; fi; exit 1 ;;
+  401) echo "GitLab refuse le token de ~/byte-layers/git/ci-python/.jeton-gitlab : il a expiré ou il est mal copié. Recréez-le, ou supprimez ce fichier."; exit 1 ;;
+  403) echo "Le token de ~/byte-layers/git/ci-python/.jeton-gitlab n'a pas la portée read_api : recréez-le avec cette seule portée, ou supprimez ce fichier."; exit 1 ;;
+esac
 curl -fsS "$A/repository/files/.gitignore/raw?ref=main" 2>/dev/null | grep -qx 'notes.txt' || { echo "La ligne notes.txt n'est pas dans le .gitignore de main : le dernier git push a-t-il réussi ?"; exit 1; }
 if curl -fsS "$A/repository/files/notes.txt?ref=main" >/dev/null 2>&1; then echo "notes.txt est sur GitLab : il a été ajouté avant la ligne du .gitignore."; exit 1; fi
 echo "notes.txt reste sur votre poste, .gitignore est à jour sur main."

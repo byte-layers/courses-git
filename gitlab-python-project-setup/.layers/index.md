@@ -43,7 +43,7 @@ Avant le pipeline, il faut un projet bien rangé. Dans ce lab, vous le préparez
 
 - un compte sur [gitlab.com](https://gitlab.com/), gratuit, ou une instance GitLab à vous qui fonctionne ;
 - Git, avec une [clé SSH ajoutée à votre compte GitLab](https://docs.gitlab.com/user/ssh/), ou un jeton d'accès personnel pour pousser en HTTPS ;
-- `curl` pour les vérifications ; il est livré avec Git Bash sous Windows.
+- `curl` pour les vérifications ; il est livré avec Git Bash sous Windows. En salle, prévoyez un token GitLab en lecture seule, pour les vérifications (étape 01).
 
 Python n'est pas nécessaire sur votre poste : à partir du lab suivant, c'est le pipeline qui lance les tests.
 

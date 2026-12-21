@@ -40,7 +40,7 @@ Vous travaillez sur une branche `feat/cache`, avec une merge request ouverte ver
 
 **Niveau** : vous avez fait le lab [Décider quand un job tourne](https://byte-layers.com/fr/labs/gitlab-ci-python-rules-dag), ou vous dépliez « Récupérer le projet » à l'étape 01. La différence entre cache et artefact est posée dans le bit [Cache ou artefacts : partager des fichiers entre jobs](https://byte-layers.com/fr/bits/cache-vs-artifacts) : ce lab la fait constater.
 
-**Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`.
+**Ce qu'il faut** : le projet `ipconvert` et son clone, Git et `curl`. En salle, prévoyez un token GitLab en lecture seule, pour les vérifications (étape 01).
 
 **Vos fichiers** vivent dans `~/byte-layers/git/ci-python/ipconvert`. Chaque « À écrire » donne la documentation de GitLab, un indice et la solution en dernier recours ; les sections 03.1 et 04.3 sont moins guidées.
 
